@@ -19,6 +19,23 @@ INSTALL_ON_PAPER = (
     f'<a href="{ORIGIN}agents/#install">theotherdude.net/agents/#install</a>.</p>'
 )
 
+# Preserve published blog bookmarks without copying the retired articles into the manual.
+BLOG_BOOKMARKS = (
+    "index", "100-simulated-routers", "500-devices-broke-the-api", "free-tier-cap",
+    "not-posting-on-reddit", "not-stable-software", "snmp-works",
+    "what-you-can-do-today", "why-this-exists",
+    "v9-10-0", "v9-11-0", "v9-11-1", "v9-11-2", "v9-12-0", "v9-12-1", "v9-12-2",
+    "v9-12-3", "v9-12-4", "v9-13-1", "v9-15-0", "v9-15-2", "v9-15-3", "v9-15-4",
+)
+BLOG_REDIRECT = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The Other Dude V10</title>
+<meta name="robots" content="noindex">
+<script>location.replace(location.protocol === "file:" ? "../index.html" : "../")</script>
+<noscript><meta http-equiv="refresh" content="0;url=../index.html"></noscript>
+</head><body><a href="../index.html">The Other Dude V10 homepage</a></body></html>
+"""
+
 # Fragments published by installed help, the setup tool and earlier operator checklists.
 SECTIONS = {
     "api": {"ai-agent-access": "api-keys"},
@@ -426,6 +443,8 @@ def write_web(checkout, target, tasks, steps, validate):
     output["agents/index.html"] = page(AGENT_GUIDES, "".join(operator), "../", TASK_SCRIPT)
     output["llms.txt"] = "\n".join(short) + "\n"
     output["llms-full.txt"] = "\n\n".join(plain) + "\n"
+    for slug in BLOG_BOOKMARKS:
+        output[f"blog/{slug}.html"] = BLOG_REDIRECT
     output["404.html"] = page(
         "Page not found",
         '<p>Choose a topic in the <a href="docs.html">V10 manual</a> or open the '

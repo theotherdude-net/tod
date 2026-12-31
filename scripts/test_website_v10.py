@@ -522,6 +522,18 @@ class Publication(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("External asset", result.stderr)
 
+    def test_old_blog_bookmarks_lead_home_without_republishing_posts(self):
+        bookmarks = {path.name: path.read_text() for path in (self.site / "blog").glob("*.html")}
+        self.assertEqual(len(bookmarks), 23)
+        for name in ("index.html", "why-this-exists.html", "v9-12-1.html", "v9-15-4.html"):
+            self.assertIn(name, bookmarks)
+        self.assertEqual(len(set(bookmarks.values())), 1)
+        redirect = bookmarks["index.html"]
+        self.assertIn('<meta http-equiv="refresh" content="0;url=../index.html">', redirect)
+        self.assertIn('<a href="../index.html">', redirect)
+        self.assertNotIn("/blog/", (self.site / "sitemap.xml").read_text())
+        self.assertNotIn('http-equiv="refresh"', (self.site / "404.html").read_text())
+
     def test_no_staging_or_legacy_pages(self):
         self.assertEqual({p.name for p in (self.site / "agents").iterdir()}, {"V10", "index.html"})
         self.assertNotIn("tod10-launch", self.html)

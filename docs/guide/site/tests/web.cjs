@@ -1,5 +1,12 @@
 const { exercise, assert, fs, path, save } = require('./common.cjs')
 exercise(async (p, url, file) => {
+  async function followBlogBookmark(page, route) {
+    await page.goto(new URL('blog/' + route, url).href, { waitUntil: 'commit' })
+    await page.waitForURL(url, { waitUntil: 'domcontentloaded' })
+    assert.ok(await page.isVisible('#home h1'), route)
+  }
+  await followBlogBookmark(p, 'index.html')
+  await followBlogBookmark(p, 'v9-12-1.html?from=archive#manual')
   const routes = {
     'docs.html': 'manual',
     'docs.html#dude-maps': 'manual/dude-import',
@@ -95,6 +102,7 @@ exercise(async (p, url, file) => {
     return r.abort()
   })
   try {
+    await followBlogBookmark(staticPage, 'why-this-exists.html')
     await staticPage.goto(new URL('docs.html', url).href)
     assert.ok(await staticPage.isVisible('a[href="docs/unifi.html"]'))
     await staticPage.click('a[href="docs/unifi.html"]')

@@ -21,6 +21,7 @@ Only the new output folder goes to Pages. The build checks its contents, links, 
 | Task illustrations and their descriptions | `site/captures/` and `site/captures/captions.json` |
 | Narration timing, posters or caption tracks | `media/full.*` and `media/router.*` |
 | Light default, saved website appearance and dark mode | `site/appearance.js` |
+| Retired blog links to the homepage | `BLOG_BOOKMARKS` in `site/web.py` |
 | Reader layout, video controls or search | `site/shell.html`, `site/site.css` and `site/site.js` |
 | Printed layout | `print/` for installation, `site/print.cjs` and `site/print.css` for the product manual |
 
