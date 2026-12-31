@@ -241,23 +241,44 @@ jobs:
             GRANT USAGE ON SCHEMA public TO poller_user;
           "
 
+      - name: Start isolated migration and collector fixtures
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          # Schema tests create cluster-wide roles. Collector tests own their streams.
+          # Use fresh containers on this runner's Docker bridge without published ports.
+          POSTGRES_PASSWORD=$(python -c 'import secrets; print(secrets.token_hex(24))')
+          export POSTGRES_PASSWORD
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          docker run -d --name ci-empty -e POSTGRES_DB=tod_empty -e POSTGRES_PASSWORD \
+            "$(docker inspect -f '{{.Image}}' ci-postgres)"
+          docker run -d --name ci-collector "$(docker inspect -f '{{.Image}}' ci-nats)" -js -sd /data
+          db=$(docker inspect -f '{{.NetworkSettings.Networks.bridge.IPAddress}}' ci-empty)
+          broker=$(docker inspect -f '{{.NetworkSettings.Networks.bridge.IPAddress}}' ci-collector)
+          [[ -n "$db" && -n "$broker" && "$db" != "$broker" ]]
+          until pg_isready -h "$db" -U postgres -d tod_empty; do sleep 2; done
+          echo "TOD_EMPTY_TEST_DB=postgresql+asyncpg://postgres:$POSTGRES_PASSWORD@$db:5432/tod_empty" >> "$GITHUB_ENV"
+          echo "TEST_COLLECTOR_NATS_URL=nats://$broker:4222" >> "$GITHUB_ENV"
+
       - name: Check CI broker readiness from the runner
         timeout-minutes: 1
         run: |
           python - <<'PYTHON'
           import asyncio
+          import os
           import nats
 
-          async def ready():
-              client = await nats.connect("nats://127.0.0.1:4222", connect_timeout=2,
-                                          max_reconnect_attempts=5, reconnect_time_wait=1)
+          async def ready(url):
+              client = await nats.connect(url, connect_timeout=2, max_reconnect_attempts=5,
+                                          reconnect_time_wait=1)
               try:
                   await client.flush(timeout=2)
                   await client.jetstream().account_info()
               finally:
                   await client.close()
 
-          asyncio.run(ready())
+          for name in ("NATS_URL", "TEST_COLLECTOR_NATS_URL"):
+              asyncio.run(ready(os.environ[name]))
           PYTHON
 
       - name: Migrate the test database and configure the service login
@@ -266,7 +287,7 @@ jobs:
 
       - name: Run backend tests
         working-directory: backend
-        run: python -m pytest tests/ -x -v --tb=short
+        run: python -m pytest tests/ -x -v --tb=short -ra --durations=10
 
   poller-test:
     name: Test Go Poller

@@ -150,6 +150,35 @@ def test_backend_ci_provisions_jetstream_before_running_tests():
     )
 
 
+def test_backend_ci_isolates_cluster_wide_roles_and_collector_streams():
+    steps = workflow("ci")["jobs"]["backend-test"]["steps"]
+    scripts = [step.get("run", "") for step in steps]
+    setup = next((s for s in scripts if "TOD_EMPTY_TEST_DB=" in s), "")
+    assert "TEST_COLLECTOR_NATS_URL=" in setup
+    assert "TOD_EMPTY_TEST_DB=postgresql+asyncpg://" in setup
+    assert "TEST_COLLECTOR_NATS_URL=nats://" in setup
+    assert "$GITHUB_ENV" in setup
+    # The disposable cluster and collector must never share the main test
+    # database or broker. Reuse the checked images without exposing host ports.
+    image = "docker inspect -f '{{.Image}}'"
+    address = "docker inspect -f '{{.NetworkSettings.Networks.bridge.IPAddress}}'"
+    for name, original in [("ci-empty", "ci-postgres"), ("ci-collector", "ci-nats")]:
+        assert f"--name {name}" in setup
+        assert f"{image} {original}" in setup
+        assert f"{address} {name}" in setup
+    assert "-js" in setup and "pg_isready" in setup
+    assert " -p " not in setup and "--publish" not in setup
+    readiness = next(
+        i for i, script in enumerate(scripts) if ".jetstream().account_info()" in script
+    )
+    assert "TEST_COLLECTOR_NATS_URL" in scripts[readiness]
+    assert (
+        scripts.index(setup)
+        < readiness
+        < next(i for i, s in enumerate(scripts) if "python -m pytest tests/ -x" in s)
+    )
+
+
 def test_ci_exercises_deployment_database_and_openbao_versions():
     services = yaml.safe_load((ROOT / "docker-compose.yml").read_text())["services"]
     chart = yaml.safe_load((ROOT / "infrastructure/helm/values.yaml").read_text())
