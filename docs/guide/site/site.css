@@ -479,12 +479,12 @@ html[data-page="guide"],html[data-page="guide"] body {height:100svh;overflow:hid
   .places a {min-height:44px;padding-inline:7px;color:var(--accent)}
   .tools button,#movies {width:44px;height:44px}
   .brand {container-type:inline-size;width:100%;gap:7px;font-size:.975rem}
-  @container (max-width:11rem) {
+  @container (max-width:12.75rem) {
     .brand > span {display:none}
     .brand small::before {content:"TOD ";color:var(--ink);font-weight:600;font-size:1rem}
   }
-  @container (max-width:5.5rem) {.brand small span {display:none}}
-  @container (max-width:3.5rem) {.brand small {display:none}}
+  @container (max-width:6.5rem) {.brand small span {display:none}}
+  @container (max-width:4.25rem) {.brand small {display:none}}
   .brand small {font-size:.825rem}
   .brand svg {width:24px;height:24px}
   .groups {grid-template-columns:minmax(0,1fr);gap:26px;margin-top:28px}
@@ -571,7 +571,7 @@ html[data-page="guide"],html[data-page="guide"] body {height:100svh;overflow:hid
   #next .icon,#prev .icon {display:none}
   .pager .action {min-width:64px}
   .media-bar .modes button {font-size:.84rem;gap:3px;padding-inline:7px}
-  .video-tools label span {display:none}
+  .video-tools label span span {display:none}
   .saves .flat {font-size:.88rem}
   .pitch .action {font-size:.91rem}
 }
@@ -612,7 +612,7 @@ html[data-page="guide"],html[data-page="guide"] body {height:100svh;overflow:hid
   .pager {padding-top:4px}
   .pager .action,#jump {min-height:35px;padding-block:4px}
   .video-tools label {font-size:.78rem}
-  .video-tools label span,#cc span {display:none}
+  .video-tools label span span,#cc span {display:none}
   #cc {padding-inline:4px}
   #shot-caption {font-size:.78rem}
   #speed {font-size:.8rem;min-height:32px;padding-inline:4px}
@@ -625,6 +625,14 @@ html[data-page="guide"],html[data-page="guide"] body {height:100svh;overflow:hid
   .media-bar .modes button {font-size:.77rem;padding-inline:6px}
   #zoom,#replay {width:32px;min-width:27px;padding:0}
   #pause {width:14px;height:14px;margin-right:4px}
+  @container (max-width:15rem) {
+    .media-bar .modes button {padding-inline:4px}
+    #watch .icon {display:none}
+    #watch span {white-space:normal;text-wrap:balance;line-height:1.1}
+    .video-tools label {display:flex;align-items:center;white-space:normal;text-wrap:balance;
+      line-height:1.12;min-height:36px;padding:0}
+    #pause {flex:none}
+  }
 }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {transition:none!important;animation:none!important}

@@ -157,8 +157,8 @@
             <button id="show-shot" aria-pressed="true">Screenshot</button>
             <button id="watch" aria-pressed="false"><svg class="icon"><use href="#ic-play"/></svg><span>Watch</span></button>
           </div>
-          <button id="zoom" class="flat"><svg class="icon"><use href="#ic-enlarge"/></svg><span>Enlarge</span></button>
-          <button id="replay" class="flat" hidden><svg class="icon"><use href="#ic-replay"/></svg><span>Replay</span></button>
+          <button id="zoom" class="flat" aria-label="Enlarge screenshot"><svg class="icon"><use href="#ic-enlarge"/></svg><span>Enlarge</span></button>
+          <button id="replay" class="flat" aria-label="Replay step" hidden><svg class="icon"><use href="#ic-replay"/></svg><span>Replay</span></button>
         </div>
         <div id="stage">
           <button id="picture" aria-label="Enlarge screenshot"><img alt=""></button>
@@ -177,7 +177,7 @@
           </div>
         </div>
         <div class="video-tools" hidden>
-          <label><input type="checkbox" id="pause">Pause after <span>each </span>step</label>
+          <label><input type="checkbox" id="pause" aria-label="Pause after each step"><span>Pause after <span>each </span>step</span></label>
           <button id="cc" title="Show captions" aria-label="Captions" class="flat" aria-pressed="false"><svg class="icon"><use href="#ic-cc"/></svg><span>Captions</span></button>
           <select id="speed" aria-label="Playback speed">
             <option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option>
