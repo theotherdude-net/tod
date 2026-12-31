@@ -1,0 +1,1579 @@
+{
+  "chapters": [
+    {
+      "id": "start",
+      "title": "Before you start",
+      "scene": "welcome",
+      "steps": [
+        {
+          "id": "goal",
+          "title": "Install The Other Dude V10",
+          "scene": "welcome",
+          "context": "Linux and RouterOS",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Install TOD on an empty Linux server. Connect one MikroTik router over WireGuard, then check that its readings update."
+            },
+            {
+              "type": "image",
+              "key": "tour-fleet",
+              "alt": "Six of 36 devices are offline in an example network.",
+              "caption": "This is a sample network. Yours starts empty."
+            },
+            {
+              "type": "details",
+              "title": "What can I monitor?",
+              "phoneOpen": true,
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "View traffic across MikroTik routers, SNMP devices, UniFi sites and Proxmox servers. Open **Incidents** to see related alerts and recent changes together."
+                },
+                {
+                  "type": "image",
+                  "key": "tour-incident",
+                  "alt": "Six devices at Harbor Point in one incident.",
+                  "caption": "Compare the event times before deciding what to investigate."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "gather",
+          "title": "Get the files and access",
+          "scene": "prepare",
+          "context": "On your computer",
+          "blocks": [
+            {
+              "type": "bullets",
+              "items": [
+                "From the release package, put the **V10 source archive** and its **trusted SHA-256 file** in a new `tod-files` folder inside Downloads. Keep both filenames.",
+                "Use a fresh **Ubuntu Server 24.04 LTS** host with x86-64, at least 4 GB RAM, internet, Docker and a domain pointing to it.",
+                "Choose a web server to handle HTTPS. This example uses **Caddy 2** on the TOD host.",
+                "Get the SSH address, host fingerprint and an account with `sudo` and Docker access.",
+                "Have a **RouterOS 7** test router, authorized access in WinBox and a separate monitoring login."
+              ]
+            },
+            {
+              "type": "image",
+              "key": "prepare",
+              "alt": "V10 prerequisites for the server and router.",
+              "caption": "Have the files and both logins ready."
+            },
+            {
+              "type": "note",
+              "title": "Already running TOD?",
+              "text": "To check services, test HTTPS or add a collector, run `python3 setup.py` in the existing installation. For an upgrade, follow **Updating** in `docs/DEPLOYMENT.md`."
+            },
+            {
+              "type": "details",
+              "title": "Check the files",
+              "phoneOpen": true,
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Look for one `tod-*.tar.gz` archive and its matching `.tar.gz.sha256` file. The asterisk stands for the build number. If your browser unpacked the archive, download the compressed original again."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "linux",
+      "title": "Prepare Linux",
+      "scene": "host",
+      "steps": [
+        {
+          "id": "host-check",
+          "title": "Sign in to the server",
+          "scene": "host",
+          "context": "On your computer",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "In Terminal or PowerShell, replace `user` and `server` with your SSH login and address. Press **Enter**. On first connection, match the fingerprint before accepting it."
+            },
+            {
+              "type": "code",
+              "label": "Your computer · edit first",
+              "text": "ssh user@server",
+              "copy": false
+            },
+            {
+              "type": "p",
+              "text": "This window now runs commands on Linux. Check the host and installed tools."
+            },
+            {
+              "type": "code",
+              "label": "Linux · check the server",
+              "text": "hostname\nuname -m\nfree -h\ndocker version --format '{{.Server.Version}}'\ndocker compose version\ndocker buildx version\npython3 --version\ngit --version\ncurl --version",
+              "copy": true
+            },
+            {
+              "type": "image",
+              "key": "linux",
+              "alt": "Linux tools and expected versions beside each check.",
+              "caption": "The final two checks apply only to the Caddy example."
+            },
+            {
+              "type": "check",
+              "text": "Look for `x86_64`, Docker Engine 24+, Compose 2.17 or later, Buildx, Python 3.10+, Git and curl."
+            },
+            {
+              "type": "details",
+              "title": "Using Caddy?",
+              "blocks": [
+                {
+                  "type": "code",
+                  "label": "Linux · Caddy only",
+                  "text": "caddy version\nsystemctl is-active caddy",
+                  "copy": true
+                },
+                {
+                  "type": "check",
+                  "text": "Look for version 2 and `active`."
+                }
+              ]
+            },
+            {
+              "type": "warning",
+              "title": "Before installing",
+              "text": "Confirm TCP 80 and 443 reach your web server. Reserve UDP 51820 for WireGuard. Have the upstream firewall block public access to TCP 3000, 8001 and 2222."
+            },
+            {
+              "type": "details",
+              "title": "Check DNS and the firewall",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Ask for an **A** record pointing to the server’s public IPv4 address. On your computer, run `nslookup` followed by your hostname. Check any IPv6 record and gateway forwarding too. Docker can bypass ufw rules on the host."
+                },
+                {
+                  "type": "link",
+                  "text": "Caddy’s HTTPS requirements",
+                  "url": "https://caddyserver.com/docs/automatic-https"
+                },
+                {
+                  "type": "link",
+                  "text": "Docker and firewalls",
+                  "url": "https://docs.docker.com/engine/network/packet-filtering-firewalls/"
+                }
+              ]
+            },
+            {
+              "type": "details",
+              "title": "Check for an existing installation",
+              "blocks": [
+                {
+                  "type": "code",
+                  "label": "Linux · list existing resources",
+                  "text": "docker ps -a\ndocker volume ls",
+                  "copy": true
+                },
+                {
+                  "type": "p",
+                  "text": "If you find TOD containers or data, stop and check with the server owner."
+                }
+              ]
+            },
+            {
+              "type": "details",
+              "title": "Missing a tool?",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Use OpenSSH on your computer. Ask the server owner to install Python 3, Git, curl, tar, gzip, coreutils, nano, Docker with Buildx and Compose, and your web server. Repeat the checks."
+                },
+                {
+                  "type": "link",
+                  "text": "Install Docker Engine on Ubuntu",
+                  "url": "https://docs.docker.com/engine/install/ubuntu/"
+                },
+                {
+                  "type": "link",
+                  "text": "Install Caddy on Ubuntu",
+                  "url": "https://caddyserver.com/docs/install#debian-ubuntu-raspbian"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "send-files",
+          "title": "Copy both files to Linux",
+          "scene": "transfer",
+          "context": "Two terminal windows",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "In the **server window**, make a private directory. Stop if it already exists."
+            },
+            {
+              "type": "code",
+              "label": "Linux · create the folder",
+              "text": "mkdir -m 700 ~/tod-v10",
+              "copy": true
+            },
+            {
+              "type": "p",
+              "text": "Open a **second terminal on your computer**. Stay signed out of SSH there. Substitute the same `user@server` and keep the colon."
+            },
+            {
+              "type": "code",
+              "label": "Your computer · edit first",
+              "text": "cd ~/Downloads\nscp -r tod-files user@server:tod-v10/",
+              "copy": false
+            },
+            {
+              "type": "image",
+              "key": "transfer",
+              "alt": "The first window creates a server directory. The second sends tod-files.",
+              "caption": "Run scp locally, from Downloads."
+            },
+            {
+              "type": "check",
+              "text": "Wait for both transfers to finish. Switch back to the server window."
+            },
+            {
+              "type": "details",
+              "title": "Downloads is somewhere else",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Open a local terminal in the folder containing `tod-files` and run only the `scp` line. It transfers everything inside that folder."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "verify-files",
+          "title": "Verify the download",
+          "scene": "archive",
+          "context": "On the Linux server",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Run this in the server window. The asterisk matches the build number automatically."
+            },
+            {
+              "type": "code",
+              "label": "Linux · compare the checksum",
+              "text": "cd ~/tod-v10/tod-files && sha256sum -c tod-*.tar.gz.sha256",
+              "copy": true
+            },
+            {
+              "type": "image",
+              "key": "checksum",
+              "alt": "The checksum check and expected OK result.",
+              "caption": "The archive name on your server includes the build number."
+            },
+            {
+              "type": "check",
+              "text": "Continue only if the archive name is followed by `OK`."
+            },
+            {
+              "type": "details",
+              "title": "Missing file or failed checksum",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Check `pwd` and `ls -l`. For a mismatch, get a fresh archive and trusted checksum for the same build. Keep the original filenames."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "extract",
+          "title": "Unpack and start setup",
+          "scene": "unpack",
+          "context": "On the Linux server",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "From `tod-files`, extract the verified archive into a new `app` directory and check the base version."
+            },
+            {
+              "type": "code",
+              "label": "Linux · extract and check",
+              "text": "mkdir ../app &&\ntar -xzf tod-*.tar.gz -C ../app --strip-components=1 &&\ncd ../app &&\ncat VERSION",
+              "copy": true
+            },
+            {
+              "type": "p",
+              "text": "If all four commands succeeded and the version starts with `10.`, run setup."
+            },
+            {
+              "type": "code",
+              "label": "Linux · start setup",
+              "text": "python3 setup.py",
+              "copy": true
+            },
+            {
+              "type": "image",
+              "key": "unpack",
+              "alt": "Extract the source, change directories and start the installer.",
+              "caption": "Keep the app directory. It holds configuration and data."
+            },
+            {
+              "type": "check",
+              "text": "Look for **Install TOD V10**. Stop if setup reports a port conflict or finds an existing installation."
+            },
+            {
+              "type": "details",
+              "title": "Return after reconnecting",
+              "blocks": [
+                {
+                  "type": "code",
+                  "label": "Linux · installation directory",
+                  "text": "cd ~/tod-v10/app",
+                  "copy": true
+                },
+                {
+                  "type": "p",
+                  "text": "If setup stopped, check what it wrote before restarting. Preserve `.env.prod` and your data."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "setup",
+      "title": "Run setup",
+      "scene": "build",
+      "steps": [
+        {
+          "id": "build-mode",
+          "title": "Choose how to install",
+          "scene": "build",
+          "context": "In Linux setup",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "**Recommended** pulls pre-built images, generates both passwords and selects the compact database. It uses HTTPS to encrypt browser traffic. This guide builds from the archive."
+            },
+            {
+              "type": "steps",
+              "items": [
+                "To follow this example, enter `2` for **Customize**. Press **Enter** after each answer.",
+                "At **Send anonymous diagnostics?**, enter `n` to skip. Enter `y` to send setup results and system details to `telemetry.theotherdude.net`.",
+                "At **Build Mode**, enter `2` for **Build from source**."
+              ]
+            },
+            {
+              "type": "image",
+              "key": "build",
+              "alt": "Recommended and Customize, followed by the two build options.",
+              "caption": "Customize lets you choose each setting. You can edit either path before installing."
+            }
+          ]
+        },
+        {
+          "id": "passwords",
+          "title": "Choose a database profile",
+          "scene": "db",
+          "context": "In Linux setup",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "In **Customize**, enter a unique **PostgreSQL superuser password** of at least 12 characters. Save it in your password manager."
+            },
+            {
+              "type": "p",
+              "text": "Choose the PostgreSQL container’s memory limit. Leave RAM for the other services."
+            },
+            {
+              "type": "bullets",
+              "items": [
+                "`compact` · 512 MiB for a small fleet. Press **Enter** to use it here.",
+                "`standard` · 1 GiB for frequent polling.",
+                "`large` · 2 GiB for heavier queries or more interfaces."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Enter your **Admin email**. Leave **Admin password** blank and press **Enter** to generate the web login password."
+            },
+            {
+              "type": "image",
+              "key": "database",
+              "alt": "PostgreSQL memory profiles followed by the web administrator prompts.",
+              "caption": "Setup writes the generated password to FIRST_ADMIN_PASSWORD in .env.prod."
+            }
+          ]
+        },
+        {
+          "id": "site-name",
+          "title": "Enter your domain",
+          "scene": "domain",
+          "context": "In Linux setup",
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                "At **Configure SMTP now?**, type `n`. Add outgoing mail later in **Settings → This installation → System email** for password resets.",
+                "For **Production domain**, enter just the hostname. Replace `tod.example.org` with yours.",
+                "At **Use HTTPS?**, enter `y` to encrypt browser traffic. Your web server needs a certificate for your domain. Choose **No** only for an isolated lab using plain HTTP.",
+                "At **Operator terminal**, press **Enter** twice. The defaults (`127.0.0.1`, port `2222`) allow direct access to the text dashboard only from the TOD server."
+              ]
+            },
+            {
+              "type": "image",
+              "key": "domain",
+              "alt": "The example uses HTTPS at tod.example.org and accepts both SSH dashboard defaults.",
+              "caption": "Leave out the protocol, port and path."
+            },
+            {
+              "type": "details",
+              "title": "What is the operator terminal?",
+              "phoneOpen": true,
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "It’s an optional SSH dashboard for devices, alerts and traffic. These settings leave browser access and your Linux session unchanged."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "confirm-install",
+          "title": "Choose your web server",
+          "scene": "proxy",
+          "context": "In Linux setup",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Answer `y` to generate a reverse proxy draft. Choose your web server software. For this example, enter `1` for **Caddy**."
+            },
+            {
+              "type": "p",
+              "text": "The other choices are `2` nginx, `3` Apache, `4` HAProxy and `5` Traefik. Choose `6` **Skip** to supply your own configuration."
+            },
+            {
+              "type": "image",
+              "key": "proxy",
+              "alt": "Choices for the web server and optional Caddy activation.",
+              "caption": "The example keeps a draft so you can review it first."
+            },
+            {
+              "type": "p",
+              "text": "If **Activate Caddy after installation?** appears, press **Enter** to follow the manual example."
+            },
+            {
+              "type": "details",
+              "title": "Let setup activate Caddy",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "On a fresh host with a running Caddy 2 service and an empty or stock Caddyfile, review the site name and ports. Answer `y` to let setup validate, back up and reload the configuration. If it succeeds, skip the manual Caddy step."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "review-install",
+          "title": "Review and install",
+          "scene": "collector",
+          "context": "In Linux setup",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "**Receive syslog, SNMP traps and traffic flows?** Press **Enter** to skip the collector. Device polling still works. To enable the collector, type `y`. Enter a private IPv4 address on the TOD server that your routers can reach."
+            },
+            {
+              "type": "image",
+              "key": "collector-review",
+              "alt": "Collector choices. The example server address is 192.0.2.10. Check the site and administrator email before installing.",
+              "caption": "To add the collector later, run `python3 setup.py --collector` in the installation folder."
+            },
+            {
+              "type": "steps",
+              "items": [
+                "Check the administrator email, domain and settings. Press `E` to **Edit**, `Q` to **Cancel** or **Enter** to install.",
+                "Keep this session open. The build can take several minutes. Enter your Linux password if `sudo` requests it."
+              ]
+            },
+            {
+              "type": "check",
+              "text": "Wait for **All checked services are running.** Note the draft path. Skip **Test HTTPS** until the web server is ready."
+            },
+            {
+              "type": "details",
+              "title": "If you chose yes · Syslog example",
+              "phoneOpen": true,
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "For syslog, allow **UDP 514** on the upstream firewall only from trusted routers to the TOD server. In WinBox, send logs to that address and port. We use `192.0.2.10`. In TOD, assign the sender and refresh broker permissions. Send a new test message and check **Stored**."
+                },
+                {
+                  "type": "link",
+                  "url": "#manual/syslog",
+                  "printPage": 70,
+                  "text": "Product manual · Send RouterOS logs to TOD"
+                }
+              ]
+            },
+            {
+              "type": "details",
+              "title": "The build stopped",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Check the first error for a download, disk or permission issue. Preserve `.env.prod` and the data. Check the services in the next step."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https",
+      "title": "Enable HTTPS",
+      "scene": "ready",
+      "steps": [
+        {
+          "id": "readiness",
+          "title": "Check the services",
+          "scene": "ready",
+          "context": "On the Linux server",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "To repeat the check, run `python3 setup.py` in `~/tod-v10/app` and choose `1` **Check services**. For the details shown here, run the following commands."
+            },
+            {
+              "type": "code",
+              "label": "Linux · readiness check",
+              "text": "docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod ps -a\ncurl -fsS http://127.0.0.1:8001/health/ready",
+              "copy": true
+            },
+            {
+              "type": "image",
+              "key": "ready",
+              "alt": "The compose service list and local API readiness check.",
+              "caption": "This example runs without a collector."
+            },
+            {
+              "type": "check",
+              "text": "The migration should exit with code 0. Look for running services and `\"status\":\"healthy\"`."
+            },
+            {
+              "type": "details",
+              "title": "If you enabled the collector",
+              "phoneOpen": true,
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Use **Check services** or include the collector settings when listing containers."
+                },
+                {
+                  "type": "code",
+                  "label": "Linux · with the collector",
+                  "text": "docker compose -f docker-compose.yml -f docker-compose.prod.yml \\\n  -f docker-compose.collector.yml --env-file .env.prod \\\n  --env-file .env.collector --profile collector ps -a",
+                  "copy": true
+                }
+              ]
+            },
+            {
+              "type": "details",
+              "title": "No healthy response",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Give startup another minute. A 503 means a required service is unavailable. Check PostgreSQL, Redis, NATS, OpenBao and the API. For another service, replace `api` with its name."
+                },
+                {
+                  "type": "code",
+                  "label": "Linux · private log review",
+                  "text": "docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod logs --tail=40 api",
+                  "copy": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "caddy-site",
+          "title": "Activate the Caddy draft",
+          "scene": "caddy",
+          "context": "On the Linux server",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "**Caddy only.** If setup activated your site, go to **Test the HTTPS address**. For another web server, apply its own HTTPS configuration and then test it."
+            },
+            {
+              "type": "p",
+              "text": "Review the draft. If there is more than one, use `cat` with the exact path setup printed."
+            },
+            {
+              "type": "code",
+              "label": "Linux · review the draft",
+              "text": "cat proxy-drafts/tod-caddy-*.caddy",
+              "copy": true
+            },
+            {
+              "type": "p",
+              "text": "Check your domain, `{$API_HOST:127.0.0.1}:8001` for the API and `{$FRONTEND_HOST:127.0.0.1}:3000` for the site. Keep the braces."
+            },
+            {
+              "type": "p",
+              "text": "Back up the active file. If prompted to overwrite, answer `n` and stop."
+            },
+            {
+              "type": "code",
+              "label": "Linux · keep a backup",
+              "text": "sudo cp -ip /etc/caddy/Caddyfile /etc/caddy/Caddyfile.before-tod",
+              "copy": true
+            },
+            {
+              "type": "p",
+              "text": "Copy from the line that starts with your hostname and `{` through the last `}`. Skip the comments above it. Type the next command to keep your clipboard intact."
+            },
+            {
+              "type": "code",
+              "label": "Linux · open the active file",
+              "text": "sudo nano /etc/caddy/Caddyfile",
+              "copy": false
+            },
+            {
+              "type": "p",
+              "text": "Stop if the hostname is already there. Otherwise, paste on a new line at the end. Save with **Ctrl+O**, **Enter**, then exit with **Ctrl+X**."
+            },
+            {
+              "type": "code",
+              "label": "Linux · reload only if validation succeeds",
+              "text": "sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile &&\nsudo systemctl reload caddy",
+              "copy": true
+            },
+            {
+              "type": "image",
+              "key": "caddy",
+              "alt": "Draft, backup path, active Caddyfile and validation commands.",
+              "caption": "Keep other sites intact."
+            },
+            {
+              "type": "details",
+              "title": "Validation or reload failed",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Check the reported line for a missing brace or duplicate hostname. Compare the backup before restoring anything. Validate again before reloading."
+                },
+                {
+                  "type": "link",
+                  "text": "How Caddy validates a file",
+                  "url": "https://caddyserver.com/docs/command-line#caddy-validate"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "site-check",
+          "title": "Test the HTTPS address",
+          "scene": "secure",
+          "context": "In your browser",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Run `python3 setup.py` on the server and choose `2` **Test HTTPS**. Then open `https://tod.example.org/api/health` in your browser with your own hostname."
+            },
+            {
+              "type": "image",
+              "key": "secure",
+              "alt": "Browser showing the status field from the public health endpoint.",
+              "caption": "The address ends in /api/health."
+            },
+            {
+              "type": "check",
+              "text": "Look for `\"status\":\"ok\"`. Keep this tab open."
+            },
+            {
+              "type": "warning",
+              "title": "Certificate warning?",
+              "text": "Stop before signing in. Check the domain, DNS, certificate and access to the web server on TCP 80 and 443."
+            },
+            {
+              "type": "details",
+              "title": "The wrong page opens with Caddy",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "If you see HTML, check that Caddy preserves `/api/`. For a 502, repeat the readiness check and compare the two destinations in the active file."
+                },
+                {
+                  "type": "code",
+                  "label": "Linux · private Caddy log",
+                  "text": "sudo journalctl -u caddy -n 40 --no-pager",
+                  "copy": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "account",
+      "title": "First sign-in",
+      "scene": "password",
+      "steps": [
+        {
+          "id": "first-password",
+          "title": "Find the admin password",
+          "scene": "password",
+          "context": "On the Linux server",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "As the user who ran setup, type this in `~/tod-v10/app`."
+            },
+            {
+              "type": "code",
+              "label": "Linux · view only",
+              "text": "nano -v .env.prod",
+              "copy": false
+            },
+            {
+              "type": "p",
+              "text": "Press **Ctrl+W**, search for `FIRST_ADMIN_PASSWORD=` and press **Enter**. Save everything after the first `=` on that line in your password manager. Exit with **Ctrl+X**."
+            },
+            {
+              "type": "image",
+              "key": "password",
+              "alt": "Location of FIRST_ADMIN_PASSWORD with its value hidden.",
+              "caption": "Keep a protected backup of the file."
+            },
+            {
+              "type": "details",
+              "title": "Can’t see the file?",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Run `pwd` and `ls -l .env.prod`. A leading dot hides the file in a normal directory listing. If it is missing, check the setup output before proceeding."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "first-login",
+          "title": "Use the first-time option",
+          "scene": "login",
+          "context": "In your browser",
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                "Remove `/api/health` from the verified site address. Enter your admin email and generated password.",
+                "Click **First time signing in, or no Secret Key?**",
+                "When the link changes to **Use Secret Key sign-in**, click **Sign in**."
+              ]
+            },
+            {
+              "type": "image",
+              "key": "login",
+              "alt": "First-time link between Password and Sign in.",
+              "caption": "Use the TOD account you created during setup."
+            },
+            {
+              "type": "details",
+              "title": "Already asked for a Secret Key?",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Choose **Set up this account** for a new account. For an existing account, use the key in your saved Emergency Kit."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "enroll",
+          "title": "Create your Secret Key",
+          "scene": "key",
+          "context": "In your browser",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "On a new browser, you need your password and your Secret Key to open the vault. Your browser creates the key and shows it **only once**."
+            },
+            {
+              "type": "steps",
+              "items": [
+                "**Remember this device** is optional. Leave it off on a shared computer.",
+                "Choose **Create my Secret Key**."
+              ]
+            },
+            {
+              "type": "image",
+              "key": "create",
+              "alt": "Secure your account dialog with the create button highlighted.",
+              "caption": "The key appears in the next window. Leave it open while you save a copy."
+            },
+            {
+              "type": "check",
+              "text": "A password reset can’t unlock your old vault. Keep the Emergency Kit somewhere you can reach if you lose this computer."
+            }
+          ]
+        },
+        {
+          "id": "emergency-kit",
+          "title": "Save the Emergency Kit",
+          "scene": "kit",
+          "context": "In your browser",
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                "Click **Download PDF**. In the print window, choose **Save as PDF**. Keep it separate from your password.",
+                "**Open the saved PDF**. Check your email and sign-in address. Compare the full Secret Key with the one in TOD.",
+                "Return to TOD. Tick the box and click **I Have Saved My Emergency Kit**."
+              ]
+            },
+            {
+              "type": "image",
+              "key": "kit",
+              "alt": "Download PDF, confirmation box and save button in the Emergency Kit dialog.",
+              "caption": "Keep this window open until you’ve checked the saved file."
+            },
+            {
+              "type": "image",
+              "key": "kit-file",
+              "alt": "Emergency Kit with email, sign-in URL and a masked Secret Key.",
+              "caption": "Only the example hides the key. If yours is missing or cut off, save another copy before confirming."
+            },
+            {
+              "type": "details",
+              "title": "No print dialog?",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Allow pop-ups for your TOD site and click **Download PDF** again. If you restart setup for this account, save the new kit. The old one won’t work."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "organization",
+          "title": "Name your organization",
+          "scene": "org",
+          "context": "In The Other Dude",
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                "Enter the **Organization Name** that owns this router. Click **Continue**.",
+                "On **Add your first device**, scroll down and click **Skip**. You’ll enable VPN first."
+              ]
+            },
+            {
+              "type": "image",
+              "key": "organization",
+              "alt": "Organization Name field with Harbor as the example.",
+              "caption": "Contact Email is optional."
+            },
+            {
+              "type": "image",
+              "key": "skip",
+              "alt": "Skip link at the bottom of the device form.",
+              "caption": "Skip takes you to Overview."
+            },
+            {
+              "type": "details",
+              "title": "Change the generated password",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Open **gear → Settings → Your account → Change password**. Supply your current password and key if asked. Confirm the new password and click **Change Password**."
+                },
+                {
+                  "type": "p",
+                  "text": "Sign in again and update your password manager. Editing `.env.prod` won’t change your login."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vpn",
+      "title": "Enable VPN",
+      "scene": "gear",
+      "steps": [
+        {
+          "id": "find-vpn",
+          "title": "Open VPN settings",
+          "scene": "gear",
+          "context": "In The Other Dude",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Check the organization at the top left. Open the **gear** at the top right, then select **VPN** in Settings."
+            },
+            {
+              "type": "image",
+              "key": "settings",
+              "alt": "The organization selector and gear in the top bar.",
+              "caption": "Select the organization that owns this router."
+            },
+            {
+              "type": "image",
+              "key": "vpn-tab",
+              "alt": "VPN tab in the Settings row.",
+              "caption": "This tunnel will carry monitoring traffic."
+            }
+          ]
+        },
+        {
+          "id": "vpn-on",
+          "title": "Turn on WireGuard",
+          "scene": "enable",
+          "context": "In The Other Dude",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Click **Enable VPN** once. Note the **Subnet** for the network check later."
+            },
+            {
+              "type": "image",
+              "key": "enable",
+              "alt": "Enable VPN button before any routers are connected.",
+              "caption": "TOD assigns this organization a tunnel network."
+            },
+            {
+              "type": "check",
+              "text": "Look for **On**. With an empty network, **0 of 0 routers connected** is correct."
+            }
+          ]
+        },
+        {
+          "id": "endpoint",
+          "title": "Check the server address",
+          "scene": "endpoint",
+          "context": "In The Other Dude",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Can the router reach **Server address** over UDP? If so, keep it. Otherwise, choose **Change**, enter the public DNS name or IPv4 address and port, then **Save**."
+            },
+            {
+              "type": "image",
+              "key": "endpoint",
+              "alt": "Server address and Change control.",
+              "caption": "The default port is 51820."
+            },
+            {
+              "type": "image",
+              "key": "change",
+              "alt": "Save button beside the revised example address.",
+              "caption": "Leave out https:// and any path."
+            },
+            {
+              "type": "note",
+              "title": "Check the UDP path",
+              "text": "Confirm outbound UDP on the router and inbound UDP on the server’s port. If a gateway translates the server address, forward that UDP port to the server."
+            },
+            {
+              "type": "details",
+              "title": "The site uses a web proxy",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The HTTPS address may only carry web traffic. Use a name or IPv4 address that reaches WireGuard. Existing routers keep their previous settings until you update them."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "device",
+      "title": "Add a router",
+      "scene": "devices",
+      "steps": [
+        {
+          "id": "open-add",
+          "title": "Start from Overview",
+          "scene": "devices",
+          "context": "In The Other Dude",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Click **Overview**, then **Add a device** under **No devices yet**. Keep this window open."
+            },
+            {
+              "type": "image",
+              "key": "add",
+              "alt": "Add a device button in the empty organization.",
+              "caption": "Check router access before filling in the form."
+            },
+            {
+              "type": "details",
+              "title": "Already added this router?",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Open **gear → VPN**. Click **Setup** beside the router. If it appears only in Devices, use **VPN → Add router** and select the saved device. Check its polling address separately."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "router-access",
+          "title": "Check access in WinBox",
+          "scene": "routercheck",
+          "context": "In WinBox",
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                "Connect to the router’s known management address with an authorized account. Check the name and RouterOS 7 version.",
+                "Open **IP → Services → api-ssl**. Check **Enabled**, TCP `8729` and the assigned certificate.",
+                "Under **System → Users**, confirm a separate monitoring account. The `tod-monitor` user belongs to a group with only `read` and `api` checked. This account cannot open WinBox or SSH."
+              ]
+            },
+            {
+              "type": "image",
+              "key": "win-login",
+              "alt": "WinBox login for an isolated example router.",
+              "caption": "Use your usual trusted connection to the router."
+            },
+            {
+              "type": "image",
+              "key": "win-services",
+              "alt": "IP menu with Services highlighted.",
+              "caption": "In WinBox, open IP, then Services."
+            },
+            {
+              "type": "image",
+              "key": "routercheck",
+              "alt": "WinBox shows api-ssl enabled on port 8729 with a certificate.",
+              "caption": "Allow monitoring through the tunnel. Keep management ports private."
+            },
+            {
+              "type": "image",
+              "key": "win-user",
+              "alt": "The tod-monitor user belongs to tod-read in the Users list.",
+              "caption": "Use this account in TOD. Keep your configuration login separate."
+            },
+            {
+              "type": "image",
+              "key": "win-policy",
+              "alt": "Read and api checked in the custom group’s policy list.",
+              "caption": "The built-in read group grants extra permissions."
+            },
+            {
+              "type": "warning",
+              "title": "Missing access?",
+              "text": "If the certificate says `none` or the account is missing, ask the router administrator to finish setup before continuing."
+            },
+            {
+              "type": "details",
+              "title": "WinBox and account requirements",
+              "phoneOpen": true,
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "These screens use WinBox 4.5 with an isolated RouterOS lab. Connect before adding this router to TOD. The sample addresses are for documentation only."
+                },
+                {
+                  "type": "link",
+                  "text": "MikroTik downloads",
+                  "url": "https://mikrotik.com/download"
+                },
+                {
+                  "type": "link",
+                  "text": "RouterOS users and policies",
+                  "url": "https://manual.mikrotik.com/docs/authentication-authorization-accounting/user/"
+                },
+                {
+                  "type": "link",
+                  "text": "RouterOS API and certificates",
+                  "url": "https://manual.mikrotik.com/docs/developer-guides/api/"
+                },
+                {
+                  "type": "link",
+                  "text": "Secure router access",
+                  "url": "https://manual.mikrotik.com/docs/getting-started/securing-your-router/"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "choose-vpn",
+          "title": "Select the VPN tab",
+          "scene": "choice",
+          "context": "In The Other Dude",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Back in **Add Device**, choose **A device by address**. Switch from **RouterOS** to **VPN**."
+            },
+            {
+              "type": "image",
+              "key": "by-address",
+              "alt": "A device by address at the top of the Add Device dialog.",
+              "caption": "Choose the first option."
+            },
+            {
+              "type": "image",
+              "key": "vpn-form",
+              "alt": "VPN tab beside RouterOS and SNMP.",
+              "caption": "TOD assigns the tunnel address."
+            },
+            {
+              "type": "details",
+              "title": "Missing VPN tab?",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Return to **gear → VPN**. Check your organization and look for **On**. Then reopen Add Device."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "device-details",
+          "title": "Enter the monitoring login",
+          "scene": "details",
+          "context": "In The Other Dude",
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                "For **Device Hostname**, use a recognizable name such as `Harbor-GW`.",
+                "Replace `admin` in **RouterOS Username** with the monitoring account. Enter its **RouterOS Password**.",
+                "Click **Next** once. Leave the three commands on screen."
+              ]
+            },
+            {
+              "type": "image",
+              "key": "details",
+              "alt": "Harbor-GW with the example tod-monitor login.",
+              "caption": "The form saves the account before the connection can be tested."
+            },
+            {
+              "type": "details",
+              "title": "Closed the wizard?",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Check **gear → VPN → Routers**. An organization administrator or super administrator can choose **Setup** beside the saved name."
+                },
+                {
+                  "type": "image",
+                  "key": "reopen",
+                  "alt": "The Connect dialog for an existing router.",
+                  "caption": "Use Done here, then check Connected in the list."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "router",
+      "title": "Paste in RouterOS",
+      "scene": "switch",
+      "steps": [
+        {
+          "id": "review-block",
+          "title": "Check the three commands",
+          "scene": "switch",
+          "context": "TOD and WinBox",
+          "blocks": [
+            {
+              "type": "warning",
+              "title": "Use your own commands",
+              "text": "The values below are invented. Your wizard includes a private key and a preshared key. Keep the block off shared screens, chats and clipboard history."
+            },
+            {
+              "type": "p",
+              "text": "Leave the wizard open beside WinBox. Back up the router and keep a second way to reach it. Stop for any conflict."
+            },
+            {
+              "type": "steps",
+              "items": [
+                "**Interface**. Check that `wg-portal` and the router’s listen port are free.",
+                "**Peer**. Match the server and port to **VPN → Server address**. Check `allowed-address` for overlap with local networks.",
+                "**Address**. Compare the router’s tunnel address with the one above the commands."
+              ]
+            },
+            {
+              "type": "image",
+              "key": "copy",
+              "alt": "Add Device showing the complete three-line command block.",
+              "caption": "A slash starts each command. Long lines wrap."
+            },
+            {
+              "type": "commands",
+              "lines": [
+                "/interface wireguard add name=wg-portal listen-port=13231 private-key=\"DEMOPrivateOnlyAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\"",
+                "/interface wireguard peers add interface=wg-portal public-key=\"QdxyKyFWI+n96JH8nmjAYILZD4O1L/bPzA22ERiNzHk=\" endpoint-address=198.51.100.20 endpoint-port=51820 allowed-address=192.0.2.0/24 persistent-keepalive=25 preshared-key=\"DEMOPresharedOnlyAAAAAAAAAAAAAAAAAAAAAAAAAA=\"",
+                "/ip address add address=192.0.2.2/24 interface=wg-portal"
+              ]
+            },
+            {
+              "type": "details",
+              "title": "Back up before making changes",
+              "phoneOpen": true,
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "In **Files → Backup**, set a name and a strong password. Leave **Don’t Encrypt** unchecked. Click **Backup Config**. Download the encrypted file, store it off the router and secure the password separately."
+                },
+                {
+                  "type": "image",
+                  "key": "win-backup",
+                  "alt": "WinBox Backup Config dialog with encryption enabled.",
+                  "caption": "Check the selected router before creating a backup."
+                },
+                {
+                  "type": "link",
+                  "text": "MikroTik backup instructions",
+                  "url": "https://manual.mikrotik.com/docs/getting-started/configuration-management/backup/"
+                }
+              ]
+            },
+            {
+              "type": "details",
+              "title": "Where to check for conflicts",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Inspect **Interfaces** and **WireGuard** for names, peers and ports. Compare **IP → Addresses** and **IP → Routes** with the proposed subnet. Ask the router administrator to resolve conflicts before proceeding."
+                },
+                {
+                  "type": "link",
+                  "text": "MikroTik WireGuard reference",
+                  "url": "https://manual.mikrotik.com/docs/virtual-private-networks/wireguard/"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "copy-own",
+          "title": "Copy from your wizard",
+          "scene": "copy",
+          "context": "In The Other Dude",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Check the router name. Click **Copy commands** once and leave the wizard open."
+            },
+            {
+              "type": "image",
+              "key": "copied",
+              "alt": "Copied appears next to Copy commands in TOD.",
+              "caption": "Wait for Copied before switching windows."
+            },
+            {
+              "type": "details",
+              "title": "No Copied message?",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Allow clipboard access for your verified HTTPS site. Keep the commands in the wizard until the copy succeeds."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paste",
+          "title": "Paste once in WinBox",
+          "scene": "prompt",
+          "context": "In WinBox",
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                "Click **New Terminal** in WinBox. Match the router name after `@` with your target. Here it’s `Harbor-GW`.",
+                "At an empty router prompt, right-click and choose **Paste** once. This sends all three commands."
+              ]
+            },
+            {
+              "type": "image",
+              "key": "win-terminal",
+              "alt": "New Terminal near the bottom of the WinBox sidebar.",
+              "caption": "Use the router terminal. Leave the Linux window alone."
+            },
+            {
+              "type": "image",
+              "key": "paste-menu",
+              "alt": "WinBox terminal menu with Paste highlighted.",
+              "caption": "The first two commands can run as soon as you paste."
+            },
+            {
+              "type": "note",
+              "title": "Only line 3 is visible?",
+              "text": "WinBox can hide lines with keys. Here it shows only the address command. **Do not paste again.** Check the cursor, then verify all three changes."
+            }
+          ]
+        },
+        {
+          "id": "last-line",
+          "title": "Check the cursor",
+          "scene": "enter",
+          "context": "In the router terminal",
+          "blocks": [
+            {
+              "type": "bullets",
+              "items": [
+                "**Cursor after the command**. If it sits after `interface=wg-portal` on the last line, press **Enter** once.",
+                "**New prompt below**. The last line has already run. Skip Enter."
+              ]
+            },
+            {
+              "type": "image",
+              "key": "pasted",
+              "alt": "Cursor at the end of the address command in WinBox.",
+              "caption": "Only line 3 is visible here. The cursor is still at the end of the command."
+            },
+            {
+              "type": "image",
+              "key": "prompt",
+              "alt": "A fresh Harbor-GW prompt under the submitted address line.",
+              "caption": "Check for errors. Do not paste the block again."
+            },
+            {
+              "type": "check",
+              "text": "Continue only after the prompt returns without errors."
+            },
+            {
+              "type": "details",
+              "title": "A line failed",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Stop. Leave the session open. Check the interface and peer under **WireGuard** and the assigned address in **IP → Addresses**. Have the administrator identify the missing change. Share only error text with all keys removed."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "address-check",
+          "title": "Verify all three commands",
+          "scene": "verify",
+          "context": "In WinBox",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "**Line 3 · Tunnel address.** At the new prompt, type this command and press **Enter**. Compare the address and prefix with your wizard."
+            },
+            {
+              "type": "code",
+              "label": "RouterOS · display only",
+              "text": "/ip address print where interface=wg-portal",
+              "copy": true
+            },
+            {
+              "type": "image",
+              "key": "address",
+              "alt": "Address printout with 192.0.2.2/24 on wg-portal.",
+              "caption": "In this example, line 3 assigned 192.0.2.2/24 to wg-portal."
+            },
+            {
+              "type": "image",
+              "key": "win-iprow",
+              "alt": "The same address under IP and Addresses in WinBox.",
+              "caption": "You can confirm the same value in IP → Addresses."
+            },
+            {
+              "type": "p",
+              "text": "**Line 1 · Interface.** Open **WireGuard**. Match the name and listen port with the first command."
+            },
+            {
+              "type": "image",
+              "key": "win-wg",
+              "alt": "WinBox WireGuard table showing wg-portal and listen port 13231.",
+              "caption": "The router listens on port 13231 in this example."
+            },
+            {
+              "type": "p",
+              "text": "**Line 2 · Peer.** Choose **Peers**. Find the same interface and match the server’s endpoint and port with the second command."
+            },
+            {
+              "type": "image",
+              "key": "win-peers",
+              "alt": "WinBox Peers table showing the server endpoint 198.51.100.20 and port 51820.",
+              "caption": "Here the server is 198.51.100.20 on port 51820. Use the values from your wizard."
+            },
+            {
+              "type": "check",
+              "text": "When all three match, clear the commands from your clipboard. Return to the open wizard in TOD."
+            },
+            {
+              "type": "details",
+              "title": "Something is missing or different?",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Stop and check the router name, any error text and which entries exist. Keep the session open. Correct only the missing change with the router administrator."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Verify monitoring",
+      "scene": "back",
+      "steps": [
+        {
+          "id": "confirm-tunnel",
+          "title": "Wait for the connection",
+          "scene": "back",
+          "context": "In The Other Dude",
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                "In the wizard, click **I’ve pasted the commands**. TOD waits for a WireGuard handshake.",
+                "When you see your router’s name and **is connected**, click **Finish**."
+              ]
+            },
+            {
+              "type": "image",
+              "key": "confirm",
+              "alt": "I’ve pasted the commands button in Add Device.",
+              "caption": "Return to the same wizard."
+            },
+            {
+              "type": "image",
+              "key": "connected",
+              "alt": "Harbor-GW is connected, with Finish highlighted.",
+              "caption": "You can add downstream devices later."
+            },
+            {
+              "type": "details",
+              "title": "Reopened Setup?",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Click **Done**. Check the router’s status under **gear → VPN**."
+                }
+              ]
+            },
+            {
+              "type": "details",
+              "title": "Still waiting?",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Check the address line and compare the peer endpoint with **VPN → Server address**. Verify DNS, outbound UDP, the server firewall and port forwarding."
+                },
+                {
+                  "type": "p",
+                  "text": "If needed, choose **Close (device saved, connect later)**. Resume from the saved row in VPN."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "handshake",
+          "title": "Check the handshake",
+          "scene": "status",
+          "context": "In The Other Dude",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Open **gear → VPN → Routers**. Compare the address with the one in WinBox. TOD omits `/24` here."
+            },
+            {
+              "type": "image",
+              "key": "vpn-status",
+              "alt": "Connected beside Harbor-GW and the tunnel address.",
+              "caption": "Click the router name to check polling."
+            },
+            {
+              "type": "check",
+              "text": "**Connected** means the most recent handshake was less than three minutes ago."
+            },
+            {
+              "type": "details",
+              "title": "Other connection states",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "**Last seen** on this page means an older handshake. **Never connected** means none has arrived. Check the endpoint and UDP path."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "monitoring",
+          "title": "Confirm fresh readings",
+          "scene": "seen",
+          "context": "In The Other Dude",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "On the router’s **Overview**, check **Last seen**, **CPU Load** and **Memory Usage**. Wait a minute, refresh and compare."
+            },
+            {
+              "type": "image",
+              "key": "readings",
+              "alt": "At 15:50, Harbor-GW shows 7% CPU load.",
+              "caption": "First reading at 15:50. CPU load is 7%."
+            },
+            {
+              "type": "image",
+              "key": "readings-new",
+              "alt": "At 15:51, the same router shows 16% CPU load.",
+              "caption": "One minute later, Last seen advances and CPU load is 16%."
+            },
+            {
+              "type": "check",
+              "text": "Look for a newer **Last seen** time and fresh readings. A value can stay the same between polls."
+            },
+            {
+              "type": "details",
+              "title": "Connected but no readings?",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Check the saved address, **IP → Services → api-ssl**, port 8729, the certificate, monitoring permissions and tunnel access."
+                },
+                {
+                  "type": "p",
+                  "text": "To fix the login, open the router’s three-dot menu → **Edit device**. Enter **Username** and **Password**, then **Save Changes**. Blank fields keep the previous values."
+                },
+                {
+                  "type": "p",
+                  "text": "Check the poller in **gear → System health**. If the certificate changed, verify the fingerprint separately with the router administrator before accepting it."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

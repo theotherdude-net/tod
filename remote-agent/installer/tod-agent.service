@@ -1,0 +1,24 @@
+[Unit]
+Description=TOD remote polling agent
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/lib/tod-agent/tod-agent /etc/tod-agent/agent.json
+User=tod-agent
+Group=tod-agent
+UMask=0077
+Restart=on-failure
+RestartPreventExitStatus=2
+RestartSec=15
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/tod-agent
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target

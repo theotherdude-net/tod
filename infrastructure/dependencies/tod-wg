@@ -1,0 +1,98 @@
+#!/bin/sh
+# s6 service. Never execute files from the API-writable configuration volume.
+set -eu
+umask 077
+dir=/config/wg_confs
+collector_address() {
+    [ "${TOD_COLLECTOR:-0}" = 1 ] || return 0
+    # Accept just one IPv4 result. Nothing from DNS is evaluated by a shell.
+    getent hosts collector 2>/dev/null | awk '
+        $1 ~ /^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$/ {
+            split($1,a,".")
+            for (i=1;i<=4;i++) if (a[i]>255 || length(a[i])>3) {bad=1; exit}
+            if (a[1]==0 || a[1]==127 || a[1]>=224) {bad=1; exit}
+            if (address && address!=$1) bad=1
+            address=$1
+        }
+        END {if (address && !bad) print address}'
+}
+collector_rules() {
+    [ -n "$collector" ] || return 0
+    # WireGuard authenticates the configured AllowedIPs on wg0. Never open
+    # a subnet. Bind each /32 to its own gateway and the isolated output link.
+    awk -F. -v table="$1" -v dest="$collector" '
+        BEGIN {pub[1]=514; pub[2]=162; pub[3]=2055; pub[4]=6343
+               dst[1]=5514; dst[2]=5162; dst[3]=2055; dst[4]=6343}
+        {
+            gateway="10.10." $3 ".1"
+            for (i=1; i<=4; i++) {
+                if (table=="nat")
+                    print "-A TOD-COLLECT -i wg0 -s", $0, "-d", gateway, "-p udp --dport", pub[i], "-j DNAT --to-destination", dest ":" dst[i]
+                else
+                    print "-A TOD-FWD -i wg0 -o todvpn0 -s", $0, "-d", dest, "-p udp --dport", dst[i], "-m conntrack --ctstate DNAT --ctorigdst", gateway, "--ctorigdstport", pub[i], "-j ACCEPT"
+            }
+        }' /run/tod-senders
+}
+sync_routes() {
+    wg show wg0 allowed-ips | tr ' \t,' '\n' | awk -F. '
+        /^10\.10\.[0-9]+\.[0-9]+\/32$/ && $3>0 && $3<256 && $4+0>1 && $4+0<255' |
+        sort -u >/run/tod-senders
+    cut -d. -f3 /run/tod-senders | sort -un >/run/tod-tenants
+    collector=$(collector_address)
+    iptables -w -N TOD-FWD 2>/dev/null || iptables -w -S TOD-FWD >/dev/null
+    iptables -w -C FORWARD -j TOD-FWD 2>/dev/null || iptables -w -I FORWARD -j TOD-FWD
+    {
+        echo '*filter'
+        echo '-F TOD-FWD'
+        collector_rules filter
+        # No transit from other gateway interfaces onto the trusted link.
+        echo '-A TOD-FWD -o todvpn0 -j DROP'
+        # Deny a retired mapping even if an old UDP conntrack entry remains.
+        echo '-A TOD-FWD -i wg0 -m conntrack --ctstate DNAT --ctdir ORIGINAL -j DROP'
+        echo '-A TOD-FWD -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT'
+        echo '-A TOD-FWD -i wg0 -j DROP'
+        echo COMMIT
+    } | iptables-restore -w --noflush
+    iptables -w -t nat -N TOD-COLLECT 2>/dev/null || iptables -w -t nat -S TOD-COLLECT >/dev/null
+    iptables -w -t nat -C PREROUTING -i wg0 -j TOD-COLLECT 2>/dev/null ||
+        iptables -w -t nat -I PREROUTING -i wg0 -j TOD-COLLECT
+    iptables -w -t nat -N TOD-WG 2>/dev/null || iptables -w -t nat -S TOD-WG >/dev/null
+    iptables -w -t nat -C POSTROUTING -o wg0 -j TOD-WG 2>/dev/null ||
+        iptables -w -t nat -I POSTROUTING -o wg0 -j TOD-WG
+    {
+        echo '*nat'
+        echo '-F TOD-COLLECT'
+        collector_rules nat
+        echo '-F TOD-WG'
+        while read -r tenant; do
+            echo "-A TOD-WG -d 10.10.$tenant.0/24 -j SNAT --to-source 10.10.$tenant.1"
+        done </run/tod-tenants
+        echo COMMIT
+    } | iptables-restore -w --noflush
+}
+if [ "${1:-}" = "--test-routes" ]; then sync_routes; exit; fi
+export TOD_WG_STARTED="$(date +%s)"
+sleep 5
+first=yes
+while :; do
+    if [ -s "$dir/wg0.conf" ]; then
+        if ! ip link show wg0 >/dev/null 2>&1; then
+            ip link add wg0 type wireguard
+            first=yes
+        fi
+        if [ "$first" = yes ] || [ -f "$dir/.reload" ]; then
+            rm -f "$dir/.reload"
+            wg-quick strip "$dir/wg0.conf" >/run/tod.conf
+            wg syncconf wg0 /run/tod.conf 2>/dev/null
+            rm -f /run/tod.conf
+            ip address replace 10.10.0.1/16 dev wg0
+            sync_routes
+            ip link set wg0 up
+            first=no
+        elif [ "${TOD_COLLECTOR:-0}" = 1 ] && [ "$(collector_address)" != "$collector" ]; then
+            sync_routes
+        fi
+        tod-peer-health || echo "Retrying peer status next cycle" >&2
+    fi
+    sleep 5
+done

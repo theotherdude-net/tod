@@ -1,0 +1,142 @@
+{{- if .Values.postgres.enabled }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "tod.fullname" . }}-postgres-init
+  labels:
+    {{- include "tod.componentLabels" (dict "context" . "component" "postgres") | nindent 4 }}
+data:
+  init.sql: |
+    -- Enable TimescaleDB (required for hypertables)
+    CREATE EXTENSION IF NOT EXISTS timescaledb;
+
+    -- app_user role (RLS enforced, DML only)
+    \getenv app_role APP_USER
+    \getenv app_pw APP_USER_PASSWORD
+    SELECT format('CREATE ROLE %I WITH LOGIN PASSWORD %L', :'app_role', :'app_pw')
+      WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'app_role')
+    \gexec
+
+    GRANT CONNECT ON DATABASE {{ .Values.postgres.auth.database }} TO :"app_role";
+    GRANT USAGE ON SCHEMA public TO :"app_role";
+    -- Alembic assigns table privileges explicitly to the app_user runtime role.
+    {{- if ne .Values.postgres.auth.appUsername "app_user" }}
+    SELECT 'CREATE ROLE app_user NOLOGIN'
+      WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'app_user')
+    \gexec
+    GRANT app_user TO :"app_role";
+    {{- end }}
+
+    -- poller_user role (bypasses RLS for cross-tenant device polling)
+    \getenv poller_pw POLLER_USER_PASSWORD
+    SELECT format('CREATE ROLE poller_user WITH LOGIN PASSWORD %L NOSUPERUSER NOCREATEDB NOCREATEROLE BYPASSRLS', :'poller_pw')
+      WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'poller_user')
+    \gexec
+
+    GRANT CONNECT ON DATABASE {{ .Values.postgres.auth.database }} TO poller_user;
+    GRANT USAGE ON SCHEMA public TO poller_user;
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "tod.fullname" . }}-postgres
+  labels:
+    {{- include "tod.componentLabels" (dict "context" . "component" "postgres") | nindent 4 }}
+spec:
+  serviceName: {{ include "tod.fullname" . }}-postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "tod.componentSelectorLabels" (dict "context" . "component" "postgres") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "tod.componentSelectorLabels" (dict "context" . "component" "postgres") | nindent 8 }}
+    spec:
+      containers:
+        - name: postgres
+          image: "{{ .Values.postgres.image.repository }}:{{ .Values.postgres.image.tag }}"
+          imagePullPolicy: {{ .Values.postgres.image.pullPolicy }}
+          ports:
+            - name: postgres
+              containerPort: 5432
+              protocol: TCP
+          env:
+            - name: POSTGRES_DB
+              value: {{ .Values.postgres.auth.database | quote }}
+            - name: POSTGRES_USER
+              value: {{ .Values.postgres.auth.username | quote }}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "tod.fullname" . }}-secrets
+                  key: DB_PASSWORD
+            - name: APP_USER
+              value: {{ .Values.postgres.auth.appUsername | quote }}
+            - name: APP_USER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "tod.fullname" . }}-secrets
+                  key: DB_APP_PASSWORD
+            - name: POLLER_USER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "tod.fullname" . }}-secrets
+                  key: DB_POLLER_PASSWORD
+          volumeMounts:
+            - name: postgres-data
+              mountPath: /var/lib/postgresql/data
+            - name: init-scripts
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+          resources:
+            {{- toYaml .Values.postgres.resources | nindent 12 }}
+          startupProbe:
+            exec:
+              command: [pg_isready, -h, 127.0.0.1, -U, postgres, -d, tod]
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            exec:
+              command: [pg_isready, -h, 127.0.0.1, -U, postgres, -d, tod]
+            periodSeconds: 10
+            failureThreshold: 5
+          readinessProbe:
+            exec:
+              command: [pg_isready, -h, 127.0.0.1, -U, postgres, -d, tod]
+            periodSeconds: 5
+            failureThreshold: 3
+      volumes:
+        - name: init-scripts
+          configMap:
+            name: {{ include "tod.fullname" . }}-postgres-init
+  volumeClaimTemplates:
+    - metadata:
+        name: postgres-data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        {{- if .Values.postgres.storageClass }}
+        storageClassName: {{ .Values.postgres.storageClass | quote }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.postgres.storage }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "tod.fullname" . }}-postgres
+  labels:
+    {{- include "tod.componentLabels" (dict "context" . "component" "postgres") | nindent 4 }}
+spec:
+  clusterIP: None
+  ports:
+    - name: postgres
+      port: {{ .Values.postgres.service.port }}
+      targetPort: postgres
+      protocol: TCP
+  selector:
+    {{- include "tod.componentSelectorLabels" (dict "context" . "component" "postgres") | nindent 4 }}
+{{- end }}

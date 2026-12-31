@@ -1,0 +1,21 @@
+{
+ "device_time": "2026-11-18T08:43:49Z",
+ "device_time_text": "Nov 18 10:43:49",
+ "drift_seconds": -11,
+ "severity": 3,
+ "program": "system,error,critical",
+ "message": "login failure for user guest from 192.0.2.17 via ssh",
+ "attributes": {
+  "host": "MikroTik",
+  "cef_vendor": "MikroTik",
+  "cef_product": "CHR QEMU Standard PC (i440FX + PIIX, 1996)",
+  "cef_version": "7.25.1",
+  "cef_class": "10",
+  "dvchost": "MikroTik",
+  "dvc": "192.0.2.30",
+  "app": "ssh",
+  "duser": "guest",
+  "outcome": "failure",
+  "src": "192.0.2.17"
+ }
+}

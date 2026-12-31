@@ -1,0 +1,158 @@
+{
+  "Start here": {
+    "First steps": [
+      "quickstart",
+      "evaluate",
+      "user-guide",
+      "release-notes",
+      "agent-install"
+    ],
+    "Your account": [
+      "sign-in",
+      "phone",
+      "account"
+    ],
+    "About TOD": [
+      "licensing",
+      "support"
+    ]
+  },
+  "Overview": {
+    "Overview": [
+      "overview"
+    ],
+    "Alerts": [
+      "alert-inbox"
+    ],
+    "Incidents": [
+      "incidents"
+    ]
+  },
+  "Network": {
+    "Devices": [
+      "devices",
+      "device-health",
+      "remote-access",
+      "logs-and-traps"
+    ],
+    "Sites and wireless": [
+      "sites",
+      "wireless",
+      "site-alerts"
+    ],
+    "Topology and map": [
+      "topology",
+      "dude-import",
+      "dude-monitoring"
+    ],
+    "Traffic": [
+      "traffic",
+      "link-health",
+      "traffic-flows"
+    ],
+    "Checks": [
+      "checks"
+    ]
+  },
+  "Changes": {
+    "Configuration": [
+      "changes",
+      "templates",
+      "bulk-commands"
+    ],
+    "Router backups": [
+      "scheduled-backups",
+      "configuration-comparison",
+      "restore-device"
+    ],
+    "Planned work": [
+      "firmware",
+      "certificates",
+      "maintenance"
+    ]
+  },
+  "Records": {
+    "Reports": [
+      "reports"
+    ],
+    "Audit log": [
+      "audit"
+    ],
+    "Transparency": [
+      "security"
+    ]
+  },
+  "Settings": {
+    "Your account": [
+      "terminal"
+    ],
+    "Alert rules": [
+      "channels",
+      "alerts",
+      "link-alerts"
+    ],
+    "Connected services": [
+      "unifi",
+      "unifi-devices",
+      "proxmox",
+      "remote-agent",
+      "agent-build"
+    ],
+    "Logs, traps and flows": [
+      "syslog",
+      "traps",
+      "flow-setup",
+      "sender",
+      "source-health"
+    ],
+    "VPN": [
+      "wireguard-services",
+      "downstream-monitoring"
+    ],
+    "People": [
+      "organizations",
+      "users"
+    ],
+    "Health": [
+      "fleet-health",
+      "capacity-forecast",
+      "system-health"
+    ],
+    "Organization settings": [
+      "credentials",
+      "snmp-templates"
+    ]
+  },
+  "Server": {
+    "Installation": [
+      "deployment",
+      "https",
+      "configuration",
+      "system-email"
+    ],
+    "Collector": [
+      "collector",
+      "collector-settings",
+      "grants",
+      "remote-telemetry",
+      "telemetry-recovery"
+    ],
+    "Recovery": [
+      "server-backup",
+      "install-and-upgrade",
+      "server-restore"
+    ]
+  },
+  "API": {
+    "API access": [
+      "api",
+      "api-keys"
+    ],
+    "Permissions": [
+      "api-key-routes"
+    ],
+    "Local AI companion": [
+      "local-agent"
+    ]
+  }
+}

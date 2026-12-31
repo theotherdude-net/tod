@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alerts · The Other Dude</title>
+<meta name="description" content="Notification channels, alert rules and maintenance windows.">
+<link rel="canonical" href="https://theotherdude.net/docs/alerts.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script src="../appearance.js"></script>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-mono-v20-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../palette.css">
+<link rel="stylesheet" href="../palette-system.css">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+<button type="button" class="menu" popovertarget="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<a class="brand" href="../index.html"><span><svg viewBox="0 0 40 40" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" d="M20 2 38 20 20 38 2 20Z M20 9 31 20 20 31 9 20Z"/><path fill="currentColor" d="m20 13 2.7 4.3L27 20l-4.3 2.7L20 27l-2.7-4.3L13 20l4.3-2.7z"/></svg></span>The Other Dude</a>
+</header>
+<nav id="nav" class="sidebar" popover aria-label="Site">
+<p id="nav-0">Product</p>
+<ul aria-labelledby="nav-0">
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../index.html#install">Install</a></li>
+<li><a href="../index.html#pricing">License and price</a></li>
+<li><a href="../index.html#help">Help</a></li>
+<li><a href="https://github.com/theotherdude-net/tod">Source code</a></li>
+</ul>
+<p id="nav-1">Manual</p>
+<ul aria-labelledby="nav-1">
+<li><a href="../docs.html">Contents</a></li>
+</ul>
+<p id="nav-2">Set up</p>
+<ul aria-labelledby="nav-2">
+<li><a href="quickstart.html">Quick start</a></li>
+<li><a href="https.html">HTTPS</a></li>
+<li><a href="install-and-upgrade.html">Install and upgrade</a></li>
+<li><a href="release-notes.html">Release notes</a></li>
+<li><a href="deployment.html">Deployment guide</a></li>
+<li><a href="configuration.html">Configuration</a></li>
+</ul>
+<p id="nav-3">Everyday work</p>
+<ul aria-labelledby="nav-3">
+<li><a href="devices.html">Devices and sites</a></li>
+<li><a href="alerts.html" aria-current="page">Alerts</a></li>
+<li><a href="incidents.html">Incidents</a></li>
+<li><a href="link-health.html">Link health</a></li>
+<li><a href="remote-access.html">Remote access</a></li>
+<li><a href="terminal.html">Operator terminal</a></li>
+<li><a href="logs-and-traps.html">Logs and traps</a></li>
+<li><a href="traffic-flows.html">Traffic flows</a></li>
+<li><a href="firmware.html">Firmware</a></li>
+<li><a href="configuration-comparison.html">Compare backups</a></li>
+<li><a href="scheduled-backups.html">Scheduled backups</a></li>
+<li><a href="user-guide.html">User guide</a></li>
+</ul>
+<p id="nav-4">Connect</p>
+<ul aria-labelledby="nav-4">
+<li><a href="unifi.html">UniFi</a></li>
+<li><a href="proxmox.html">Proxmox VE</a></li>
+<li><a href="local-agent.html">Local AI companion (experimental)</a></li>
+<li><a href="remote-agent.html">Remote agent</a></li>
+<li><a href="downstream-monitoring.html">Devices behind a gateway</a></li>
+<li><a href="wireguard-services.html">WireGuard forwarding</a></li>
+<li><a href="dude-import.html">Import from The Dude</a></li>
+</ul>
+<p id="nav-5">Administer</p>
+<ul aria-labelledby="nav-5">
+<li><a href="collector.html">Collector</a></li>
+<li><a href="telemetry-recovery.html">Telemetry recovery</a></li>
+<li><a href="capacity-forecast.html">Capacity forecast</a></li>
+<li><a href="security.html">Security model</a></li>
+<li><a href="licensing.html">Licensing</a></li>
+</ul>
+<p id="nav-6">API</p>
+<ul aria-labelledby="nav-6">
+<li><a href="api.html">API reference</a></li>
+<li><a href="api-keys.html">API keys</a></li>
+<li><a href="api-key-routes.html">API key permissions</a></li>
+</ul>
+</nav>
+<main id="main">
+<article class="prose">
+<h1 id="get-alerted">Get alerted</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#send-alerts-somewhere-add-a-channel">Send alerts somewhere: add a channel</a></li><li><a href="#create-a-rule">Create a rule</a></li><li><a href="#alert-on-link-health">Alert on link health</a></li><li><a href="#alert-on-a-whole-site">Alert on a whole site</a></li><li><a href="#work-through-alerts">Work through alerts</a></li><li><a href="#alerts-of-every-organization">Alerts of every organization</a></li><li><a href="#plan-maintenance">Plan maintenance</a></li><li><a href="#limits">Limits</a></li><li><a href="#api">API</a></li></ul></details>
+<p>An alert rule watches one reading on your devices and opens an alert when it crosses a limit. A notification channel is where TOD sends the news. A maintenance window keeps planned work from paging anyone. Use this page to set up all three and to work through the alerts that come in.</p>
+<p>Viewers can read alerts and rules. Changing rules, channels and maintenance windows needs the operator role. A super admin first selects the organization in the header.</p>
+<p>Logs, traps and traffic flows do not open alerts in this version.</p>
+<h2 id="send-alerts-somewhere-add-a-channel">Send alerts somewhere: add a channel</h2>
+<p>Without a channel an alert still appears on the <strong>Alerts</strong> page. Nobody is told.</p>
+<ol>
+<li><p>Open <strong>Alert rules</strong> and find <strong>Channels</strong>.</p></li>
+<li><p>Choose <strong>Add Channel</strong> and choose its kind.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Kind</th><th scope="col">You enter</th></tr></thead><tbody><tr><td>Email</td><td>The SMTP host, user name and password of your mail server, whether to use TLS, the sender and the recipient</td></tr><tr><td>Webhook</td><td>A URL. TOD posts the alert to it.</td></tr><tr><td>Slack</td><td>A Slack incoming webhook URL</td></tr></tbody></table></div></li>
+<li><p>Save it, then send a test from the channel's row.</p></li>
+</ol>
+<p>"The test was sent." means the mail server or the URL accepted the test. For email, look in the inbox as well: accepted is not the same as delivered. A test that fails gives its reason beside the channel.</p>
+<p>Your system administrator may restrict where notifications can go. If a test to a correct address fails, ask whether the destination is approved. Test every channel again after an upgrade.</p>
+<h2 id="create-a-rule">Create a rule</h2>
+<ol>
+<li><p>Open <strong>Alert rules</strong> and choose <strong>Add Rule</strong>.</p></li>
+<li><p>Choose what it <strong>Applies to</strong>: the entire organization, one site, one device group or one tag.</p></li>
+<li><p>Choose the <strong>Metric</strong>, the <strong>Operator</strong> and the <strong>Threshold</strong>.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Metric</th><th scope="col">Reading</th></tr></thead><tbody><tr><td>CPU Load (%)</td><td>Processor load</td></tr><tr><td>Memory Used (%)</td><td>Memory in use</td></tr><tr><td>Disk Used (%)</td><td>Storage in use</td></tr><tr><td>Temperature</td><td>The device's temperature reading</td></tr><tr><td>Signal Strength (dBm)</td><td>Wireless signal</td></tr><tr><td>CCQ (%)</td><td>Wireless connection quality</td></tr><tr><td>Client Count</td><td>Connected wireless clients</td></tr></tbody></table></div></li>
+<li><p>Set <strong>Duration (consecutive checks)</strong>. With 3, the reading must be over the limit on three polls in a row before the alert opens. One good reading starts the count again. A higher number means fewer false alarms and a later alert.</p></li>
+<li><p>Choose the <strong>Severity</strong>: critical, warning or info.</p></li>
+<li><p>Under <strong>Tell</strong>, tick the channels that should hear about it.</p></li>
+<li><p>Choose <strong>Preview matches</strong> to see which devices would match now, then save. Link health rules have no preview: see <a href="#alert-on-link-health">alert on link health</a>.</p></li>
+</ol>
+<p>The preview uses the latest readings from the last 10 minutes. It ignores the duration, overrides and maintenance, and it sends nothing. It answers "is my threshold sensible", not "who will be paged".</p>
+<p>Each organization also has a default rule, <strong>Device Offline</strong>, marked "(default)". You can choose its channels. With none ticked it tells every channel, unlike other rules.</p>
+<h3 id="what-you-should-see">What you should see</h3>
+<p>The rule is in the list with its condition and is enabled. When a device crosses the limit for the set number of polls, an alert appears on the <strong>Alerts</strong> page and each ticked channel gets a message. When the reading returns to normal the alert closes by itself and moves to <strong>History</strong>.</p>
+<h3 id="when-it-does-not-work">When it does not work</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">What you see</th><th scope="col">What it means</th></tr></thead><tbody><tr><td>A device is over the limit and no alert opens</td><td>The duration has not been reached yet, the rule is disabled, the rule's scope does not include the device, or the device is not being polled. Compare with <strong>Preview matches</strong>.</td></tr><tr><td>An alert opened and nobody was told</td><td>The rule has no channel ticked, the device was in a maintenance window, or the alert is flapping.</td></tr><tr><td>An alert opens and closes again and again, and notifications stop</td><td>Flapping. After five changes of state in ten minutes TOD stops notifying for that rule and device, and keeps recording. Raise the duration or move the threshold.</td></tr><tr><td>"Preview unavailable. Retry before saving."</td><td>The preview could not be loaded. Try it again before you save, so you know what the rule matches.</td></tr></tbody></table></div>
+<h2 id="alert-on-link-health">Alert on link health</h2>
+<p>Three metrics in the <strong>Metric</strong> list watch the interfaces of a device. They are the findings of <a href="link-health.html">link health</a>: how often a link went down, whether errors keep rising, and whether a link runs slower than usual. Each is measured over the last 15 minutes on the worst interface of each device.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Metric</th><th scope="col">Reading</th></tr></thead><tbody><tr><td>Link-downs in 15 minutes</td><td>How many times an interface went down</td></tr><tr><td>Intervals in a row with link errors rising</td><td>How many polls in a row the error count grew</td></tr><tr><td>Link speed below its 24-hour median (%)</td><td>How far below its usual speed an interface runs. A new rule starts at &gt;= 10</td></tr></tbody></table></div>
+<p>Every organization has one default rule for each, marked "(default)" in the rule list: "Link-downs in 15 minutes &gt;= 3 for 1 check", "Intervals in a row with link errors rising &gt;= 3 for 1 check" and "Link speed below its 24-hour median (%) &gt;= 10 for 1 check". They are warnings with no channel ticked, so they open alerts and notify nobody until you tick a channel. A default rule cannot be deleted. Disable it to turn it off.</p>
+<p>These rules differ from the others in three ways.</p>
+<ul>
+<li>Only <strong>&gt;</strong> and <strong>&gt;=</strong> are offered.</li>
+<li>A healthy link measures zero, so a rule that is true at zero is refused: "A healthy link measures zero, so this rule would always be true. Raise the threshold."</li>
+<li>There is no <strong>Preview matches</strong> button. The form says "There is no preview for link health rules. The device page shows the values." Look at the <a href="link-health.html#read-the-panel"><strong>Link health</strong> panel</a> in the device's <strong>Traffic</strong> section.</li>
+</ul>
+<p>The duration counts differently too: "Alert fires when the 15-minute measure passes the threshold on this many checks in a row."</p>
+<p>A device that TOD cannot measure does not open one of these alerts. Over SNMP, TOD reads link state and speed, not errors, so the errors rule never opens or clears an alert for such a device. Link-downs on an SNMP device are counted only from the traps and log lines it sends to TOD. See <a href="logs-and-traps.html">receive logs and traps</a>.</p>
+<p>This section was read from the code. The RouterOS readings behind these metrics were not checked on a router.</p>
+<h2 id="alert-on-a-whole-site">Alert on a whole site</h2>
+<p>A threshold rule looks at one device. A site rule looks at a site as a whole. Use it for "a quarter of this tower is down".</p>
+<ol>
+<li><p>Open the site and its <strong>Alerts</strong> tab.</p></li>
+<li><p>Choose <strong>New rule</strong>, give it a name and choose what to <strong>Watch for</strong> and the threshold.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Watch for</th><th scope="col">Fires when</th></tr></thead><tbody><tr><td>Share of devices offline</td><td>More than this share of the site's devices is offline</td></tr><tr><td>Number of devices offline</td><td>More than this number of the site's devices is offline</td></tr></tbody></table></div></li>
+<li><p>Choose <strong>Save</strong>.</p></li>
+</ol>
+<p>TOD checks site rules every 5 minutes by default. A condition must hold on two checks in a row before the alert is confirmed, so expect up to about 10 minutes.</p>
+<p>Site alerts are listed on the site's <strong>Alerts</strong> tab with the rules. The site rule code sends nothing to notification channels in this version: someone has to look.</p>
+<p>Two more rule types exist for one sector of a site: the sector's average signal over the last 10 minutes, and a drop in its client count compared with an hour earlier. The web form on the site page does not offer them. They can be created through the API only.</p>
+<h2 id="work-through-alerts">Work through alerts</h2>
+<p>Open <strong>Alerts</strong>. The first tab lists alerts that are open now.</p>
+<ul>
+<li><strong>Find</strong> an alert by device, site, rule or message, or filter by severity and by acknowledgement. Sort newest or oldest first.</li>
+<li><strong>Acknowledge</strong> an alert to show others that someone is on it. Acknowledging does not close it. You can select several and acknowledge them together.</li>
+<li><strong>Silence</strong> an alert for 15 minutes, 1 hour, 4 hours, 8 hours or 24 hours when you know about it and do not want to hear more for a while.</li>
+<li><strong>Maintenance</strong> lists alerts that are open on devices inside a maintenance window.</li>
+<li><strong>History</strong> lists past alerts with when each fired and when it resolved.</li>
+</ul>
+<p>"No active alerts" with planned work under way is expected: look under <strong>Maintenance</strong>.</p>
+<h2 id="alerts-of-every-organization">Alerts of every organization</h2>
+<p>A super admin sees the alerts of all organizations in one list: choose <strong>All organizations</strong> in the header and open <strong>Alerts</strong>. Each row names its organization, and search, filters, sorting, maintenance and history work as they do for one.</p>
+<p>Acknowledging or silencing acts in the organization of that alert. When you acknowledge several at once and one is refused, the others still go through. The refused alert stays selected and is named.</p>
+<p>The list covers up to 200 organizations and the first 1,000 alerts in the order you chose. Filter, or choose an organization, to reach the rest. Incidents, alert rules and channels still need one organization.</p>
+<h2 id="plan-maintenance">Plan maintenance</h2>
+<p>A maintenance window is a period during which alerts on the chosen devices do not notify.</p>
+<ol>
+<li>Open <strong>Maintenance</strong> and create a window. From the device list you can also tick devices and choose <strong>Maintenance</strong>.</li>
+<li>Give it a name, a <strong>Start</strong> and an end.</li>
+<li>Choose the devices, or <strong>All Devices</strong>.</li>
+<li>Leave alert suppression on. Add notes if you like, such as the reason or a ticket number.</li>
+<li>Choose <strong>Create Window</strong>.</li>
+</ol>
+<p>During the window TOD still polls and still records every alert and every recovery. Those alerts are on the <strong>Maintenance</strong> tab of the <strong>Alerts</strong> page. An alert that first opened during the window and is still open when the window ends is delivered then. One that opened and recovered inside the window is never sent.</p>
+<p>A window has one start and one end. Windows do not repeat: create a new one for each period.</p>
+<h2 id="limits">Limits</h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Limit</th><th scope="col">Value</th></tr></thead><tbody><tr><td>Rule scope</td><td>The organization, or one site, one device group or one tag</td></tr><tr><td>Condition</td><td>One metric, one comparison (<code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>), one threshold</td></tr><tr><td>Duration</td><td>Counted in polls, not minutes. The time it stands for depends on how often the device is polled.</td></tr><tr><td>Flapping</td><td>Five changes of state in ten minutes stop notifications for that rule and device</td></tr><tr><td>Silence</td><td>15 minutes to 24 hours</td></tr><tr><td>Preview</td><td>Readings from the last 10 minutes</td></tr></tbody></table></div>
+<h2 id="api">API</h2>
+<p>An API key with <code>alerts:read</code> can read alerts and rules. One with <code>alerts:write</code> can change rules and channels and resolve alerts. See <a href="api-keys.html">API keys</a> and the <a href="api-key-routes.html">route list</a>.</p>
+<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/10/alerts.md">Source of this page</a></p>
+</article>
+</main>
+</body>
+</html>

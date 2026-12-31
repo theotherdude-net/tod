@@ -1,0 +1,19 @@
+FROM rust:1.93-alpine AS build
+RUN apk add --no-cache musl-dev
+WORKDIR /src
+COPY Cargo.toml Cargo.lock ./
+COPY src src
+RUN cargo build --locked --release
+
+FROM alpine:3.25
+# adduser locks the account, and sshd refuses a locked one. sshd_config still allows keys only.
+RUN apk upgrade --no-cache && apk add --no-cache openssh-server openssh-keygen \
+    && rm -f /etc/ssh/ssh_host_* && adduser -D -s /bin/sh -u 1001 tod && passwd -d tod && mkdir -p /run/sshd
+COPY --from=build /src/target/release/tod /usr/local/bin/tod
+COPY gateway/sshd_config /etc/ssh/tod_config
+# sshd runs lookup as tod, even when the build checkout has a private umask.
+COPY --chmod=0755 gateway/start gateway/lookup /usr/local/bin/
+RUN sed -i '/^AuthorizedKeysFile/d' /etc/ssh/tod_config && printf '%s\n' \
+    'AuthorizedKeysFile none' 'AuthorizedKeysCommand /usr/local/bin/lookup %f' \
+    'AuthorizedKeysCommandUser tod' >> /etc/ssh/tod_config
+ENTRYPOINT ["/usr/local/bin/start"]

@@ -1,0 +1,17 @@
+apiVersion: v2
+name: tod
+description: The Other Dude — MikroTik fleet management platform
+type: application
+version: 2.0.0
+appVersion: "10.0.0"
+kubeVersion: ">=1.28.0-0"
+keywords:
+  - mikrotik
+  - network
+  - fleet-management
+  - monitoring
+home: https://theotherdude.net
+sources:
+  - https://github.com/theotherdude-net/tod
+maintainers:
+  - name: The Other Dude

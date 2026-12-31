@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remote agent · The Other Dude</title>
+<meta name="description" content="Poll a site that TOD cannot reach directly.">
+<link rel="canonical" href="https://theotherdude.net/docs/remote-agent.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script src="../appearance.js"></script>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-mono-v20-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../palette.css">
+<link rel="stylesheet" href="../palette-system.css">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+<button type="button" class="menu" popovertarget="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<a class="brand" href="../index.html"><span><svg viewBox="0 0 40 40" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" d="M20 2 38 20 20 38 2 20Z M20 9 31 20 20 31 9 20Z"/><path fill="currentColor" d="m20 13 2.7 4.3L27 20l-4.3 2.7L20 27l-2.7-4.3L13 20l4.3-2.7z"/></svg></span>The Other Dude</a>
+</header>
+<nav id="nav" class="sidebar" popover aria-label="Site">
+<p id="nav-0">Product</p>
+<ul aria-labelledby="nav-0">
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../index.html#install">Install</a></li>
+<li><a href="../index.html#pricing">License and price</a></li>
+<li><a href="../index.html#help">Help</a></li>
+<li><a href="https://github.com/theotherdude-net/tod">Source code</a></li>
+</ul>
+<p id="nav-1">Manual</p>
+<ul aria-labelledby="nav-1">
+<li><a href="../docs.html">Contents</a></li>
+</ul>
+<p id="nav-2">Set up</p>
+<ul aria-labelledby="nav-2">
+<li><a href="quickstart.html">Quick start</a></li>
+<li><a href="https.html">HTTPS</a></li>
+<li><a href="install-and-upgrade.html">Install and upgrade</a></li>
+<li><a href="release-notes.html">Release notes</a></li>
+<li><a href="deployment.html">Deployment guide</a></li>
+<li><a href="configuration.html">Configuration</a></li>
+</ul>
+<p id="nav-3">Everyday work</p>
+<ul aria-labelledby="nav-3">
+<li><a href="devices.html">Devices and sites</a></li>
+<li><a href="alerts.html">Alerts</a></li>
+<li><a href="incidents.html">Incidents</a></li>
+<li><a href="link-health.html">Link health</a></li>
+<li><a href="remote-access.html">Remote access</a></li>
+<li><a href="terminal.html">Operator terminal</a></li>
+<li><a href="logs-and-traps.html">Logs and traps</a></li>
+<li><a href="traffic-flows.html">Traffic flows</a></li>
+<li><a href="firmware.html">Firmware</a></li>
+<li><a href="configuration-comparison.html">Compare backups</a></li>
+<li><a href="scheduled-backups.html">Scheduled backups</a></li>
+<li><a href="user-guide.html">User guide</a></li>
+</ul>
+<p id="nav-4">Connect</p>
+<ul aria-labelledby="nav-4">
+<li><a href="unifi.html">UniFi</a></li>
+<li><a href="proxmox.html">Proxmox VE</a></li>
+<li><a href="local-agent.html">Local AI companion (experimental)</a></li>
+<li><a href="remote-agent.html" aria-current="page">Remote agent</a></li>
+<li><a href="downstream-monitoring.html">Devices behind a gateway</a></li>
+<li><a href="wireguard-services.html">WireGuard forwarding</a></li>
+<li><a href="dude-import.html">Import from The Dude</a></li>
+</ul>
+<p id="nav-5">Administer</p>
+<ul aria-labelledby="nav-5">
+<li><a href="collector.html">Collector</a></li>
+<li><a href="telemetry-recovery.html">Telemetry recovery</a></li>
+<li><a href="capacity-forecast.html">Capacity forecast</a></li>
+<li><a href="security.html">Security model</a></li>
+<li><a href="licensing.html">Licensing</a></li>
+</ul>
+<p id="nav-6">API</p>
+<ul aria-labelledby="nav-6">
+<li><a href="api.html">API reference</a></li>
+<li><a href="api-keys.html">API keys</a></li>
+<li><a href="api-key-routes.html">API key permissions</a></li>
+</ul>
+</nav>
+<main id="main">
+<article class="prose">
+<h1 id="remote-polling-agent">Remote polling agent</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#install-on-linux-with-systemd">Install on Linux with systemd</a></li><li><a href="#install-the-windows-service">Install the Windows service</a></li><li><a href="#run-a-check-from-the-poller">Run a check from the poller</a></li><li><a href="#bundle-local-downloads">Bundle local downloads</a></li><li><a href="#build-and-upgrade">Build and upgrade</a></li><li><a href="#prepare-a-dedicated-account">Prepare a dedicated account</a></li><li><a href="#enroll-from-connected-services">Enroll from Connected services</a></li><li><a href="#file-managed-nagios-deployments">File-managed Nagios deployments</a></li></ul></details>
+<p>Use a remote poller when the TOD server cannot reach a site directly. Install one agent at the site and pair it with the organization that owns the devices.</p>
+<p>The <a href="https://github.com/theotherdude-net/tod/tree/v10.0.0/remote-agent">Rust agent</a> runs under a dedicated unprivileged account. The target packages are Linux x64 and ARM64, and Windows x64. Check which builds are available for your version before you start. Each site needs outbound HTTPS to TOD and local access to its approved targets. The executable includes native SNMPv3 and v2c, SQLite and TLS. Only optional Nagios checks need separately installed programs. Complete the server migration before pairing. The host administrator controls the plugins and all arguments. TOD assigns names and device addresses. The host independently approves what runs. Normal polling opens no inbound listener. Remote UDP receipt is experimental and has no supported sender setup in this version. Use the <a href="collector.html">central collector</a> for logs, traps and flows. The agent accepts no shell command field, plugin uploads or Nagios configuration imports.</p>
+<h2 id="install-on-linux-with-systemd">Install on Linux with systemd</h2>
+<p>Use the installer for the machine at the site. Run <code>uname -m</code> if unsure. <code>x86_64</code> uses <strong>x64</strong>, <code>aarch64</code> uses <strong>ARM64</strong>. Verify the file against the checksum supplied with the same build. Use a new account and service on a clean systemd host. For an existing manual installation, use the upgrade instructions below.</p>
+<ol>
+<li>Download the installer first. Then enroll the site in Connected services and transfer <code>agent.json</code> to the same directory. The installer needs the standard Linux account tools, <code>runuser</code>, GNU file utilities, gzip and tar. The binary and unit are included.</li>
+<li>For Linux x64 run <code>sudo sh ./TOD-Agent-V10-linux-x64.<wbr>run ./agent.<wbr>json</code>. Substitute <code>arm64</code> for <code>x64</code> on ARM64. Confirm the displayed address and enrollment ID before creating the local account. Paste the separate pairing code at the hidden prompt.</li>
+<li>Wait for <strong>Connected</strong>. Check <code>systemctl status tod-agent.<wbr>service</code> and the last contact under <strong>Remote pollers</strong>. Use the same installer without a file to resume. For an expired code, revoke the old enrollment, generate a new one and rerun with its new file. A paired host refuses a replacement file.</li>
+</ol>
+<p>The service runs as <code>tod-agent</code>. Its read-only configuration is <code>/etc/<wbr>tod-agent/<wbr>agent.<wbr>json</code>. Private state lives in <code>/var/<wbr>lib/<wbr>tod-agent</code>. Add approved targets locally and restart the unit after changes. The packaged unit writes only to private state and temporary storage. Keep profiles outside home directories.</p>
+<p>Run the new installer with <code>--update</code> to keep the account, configuration, token, queue and running state. Use <code>--remove</code> to stop and remove the service and program. This keeps the private state and service account for recovery. Revoke the enrollment in TOD before retiring the host. The options <code>--help</code>, <code>--license</code> and <code>--verify</code> work without sudo. The embedded checksum checks for damage. Compare the installer to an independently trusted checksum before running it.</p>
+<h2 id="install-the-windows-service">Install the Windows service</h2>
+<p>Use the matching Windows x64 setup program on a Windows host with a desktop. Verify its SHA-256 against the copy from your distributor. Confirm administrative elevation for installation. The service runs under the Windows virtual account <code>NT SERVICE\TODAgent</code>. Pairing prompts use the separate code from TOD. No password is required for this virtual account.</p>
+<ol>
+<li>Open <strong>TOD Agent Setup</strong> on the remote machine before generating a code. In TOD, select Windows when enrolling the site. Transfer the downloaded <code>agent.json</code> to the host.</li>
+<li>Choose <strong>Browse</strong>. Check the HTTPS address and ID. Paste the one-time code and choose <strong>Install and pair</strong>. Confirm the server. Wait for <strong>Connected</strong> and check the last contact in TOD.</li>
+<li>In Windows <strong>Services</strong>, check <strong>TOD Agent</strong>. Setup enables automatic startup after the first successful contact. The program and <code>agent.json</code> are in <code>Program Files\TOD Agent</code>. Only the dedicated <code>State</code> folder is writable by the service.</li>
+</ol>
+<p>Run the installer again for <strong>Update or repair</strong>. A pending first contact can be retried with the retained token. For a rejected code with no token, use a fresh enrollment and file. Stop the service before editing approved targets, then start it again. Use <strong>Remove</strong> or Windows <strong>Installed apps</strong> to unregister the service. Configuration and private state remain. Revoke the enrollment separately in TOD.</p>
+<h2 id="run-a-check-from-the-poller">Run a check from the poller</h2>
+<p>Pairing alone leaves service checks off. Choose a TCP service that the server and poller can both reach. On the poller host, stop <strong>TOD Agent</strong> or <code>tod-agent.<wbr>service</code>. As an administrator, edit <code>agent.json</code> in <code>Program Files\TOD Agent</code> on Windows or <code>/etc/<wbr>tod-agent</code> on Linux.</p>
+<p>Add this top-level field, separated from the other fields by a comma. Replace the example with the service address. Keep <code>/32</code> to approve one IPv4 address.</p>
+<pre><code><span>"check_targets": {
+</span><span>  "networks": ["192.0.2.33/32"]
+</span><span>}
+</span></code></pre>
+<p>Start the service and wait for a new heartbeat in <strong>Connected services</strong>. In <strong>Network → Checks → Add check</strong>, choose <strong>TCP</strong>. Enter the same address and the service port. Under <strong>Run from</strong>, select both locations. Enable the check and compare the two results under <strong>Details</strong>.</p>
+<p>Continuous polling is required. <code>--once</code> skips service checks. The poller can run TCP, HTTP and DNS checks. Ping depends on local socket permissions. Certificate expiry runs on the TOD server only. The server and the supplied poller do not run traceroute. SNMP assignments are separate.</p>
+<h2 id="bundle-local-downloads">Bundle local downloads</h2>
+<p>For an offline portal, place the verified installer files and <code>SHA256SUMS</code> in <code>frontend/<wbr>agent-installers/</code> before building the frontend. List each local SHA-256 in lower case followed by two spaces and the exact installer name. Only the two V10 Linux installer names and <code>TOD-Agent-V10-windows-x64.<wbr>exe</code> are recognized. The build checks each file and emits it under its digest. Files are served as public static assets. Never place settings, keys or pairing codes in packages. An absent platform has no download link. A local <code>npm run build</code> may instead use the <code>TOD_<wbr>AGENT_<wbr>INSTALLERS</code> directory. The browser makes no request for a package until the operator chooses a download.</p>
+<h2 id="build-and-upgrade">Build and upgrade</h2>
+<p>If you build from source, use Rust 1.94 or later, Cargo and a C compiler for bundled SQLite. On Windows use the x64 MSVC toolchain and its Windows SDK. On Linux, build for the agent host and install the binary as an administrator. Keep it outside the writable state directory.</p>
+<pre><code><span>cd remote-agent
+</span><span>cargo test --locked
+</span><span>cargo build --release --locked
+</span><span>sudo install -m 0755 target/release/tod-agent /usr/local/bin/tod-agent
+</span></code></pre>
+<p>For the Linux installer, use Python 3.11 or later on the build machine. With a matching Linux musl toolchain, build for <code>x86_64-unknown-linux-musl</code> or <code>aarch64-unknown-linux-musl</code>. For example, from the <code>remote-agent</code> directory run the following after installing the target and matching C compiler.</p>
+<pre><code><span>cargo build --release --locked --target x86_64-unknown-linux-musl
+</span><span>python3 installer/build_linux.py target/x86_64-unknown-linux-musl/release/tod-agent
+</span><span>sh target/installers/TOD-Agent-V10-linux-x64.run --verify
+</span></code></pre>
+<p>For a native Windows agent, open an x64 Developer PowerShell with the MSVC tools, Windows SDK and Rust installed. Run the following from the source root. Keep the resulting program separate from installed services.</p>
+<pre><code><span>Set-Location remote-agent
+</span><span>cargo test --locked
+</span><span>cargo build --release --locked --target x86_64-pc-windows-msvc
+</span><span>.\target\x86_64-pc-windows-msvc\release\tod-agent.exe --version
+</span></code></pre>
+<p>To build the graphical installer on Windows, use x64 Developer PowerShell with the MSVC and Windows SDK tools, Rustfmt and Clippy. From <code>remote-agent</code>, run <code>.\installer\windows\build.<wbr>ps1</code>. It tests the service and installer, embeds the program and notices and prints a checksum for <code>target\installers\TOD-Agent-V10-windows-x64.<wbr>exe</code>. An offline build uses <code>-Offline</code> with the locked sources already cached. The script does not sign the installer.</p>
+<p>For an existing Python installation, stop the old service first. Back up the state directory, configuration and token privately. Keep the original agent ID, origin, token path and SQLite directory. The binary reads both existing queue formats. Check the profile directives below, make the state directory 0700 and the token and SNMP files 0600. Update the service command to <code>tod-agent /etc/<wbr>tod/<wbr>agent.<wbr>json</code>. Run it once with <code>--once</code> before restarting continuous collection. Existing enrollments need no new pairing code. Run only one process per ID.</p>
+<h2 id="prepare-a-dedicated-account">Prepare a dedicated account</h2>
+<p>Prepare the host before requesting a code. On a fresh Ubuntu host with a new <code>tod-agent</code> account, the following commands give that account a private state directory. Check for an existing account, installation or files first. For an upgrade preserve the current paths.</p>
+<pre><code><span>sudo useradd --system --user-group --no-create-home --home-dir /var/lib/tod-agent --shell /usr/sbin/nologin tod-agent
+</span><span>sudo install -d -o tod-agent -g tod-agent -m 0700 /var/lib/tod-agent
+</span><span>sudo install -d -o root -g tod-agent -m 0750 /etc/tod-agent
+</span></code></pre>
+<p>On Windows, use a dedicated standard account. Avoid shared service identities. Leave the executable and configuration in a location the account can read but cannot modify. For automatic setup, use the exact state folder <code>%LOCALAPPDATA%\TOD-Agent</code> with <code>%LOCALAPPDATA%\TOD-Agent\&lt;enrollment-id&gt;.<wbr>token</code> as the token path. JSON strings escape each backslash as <code>\\</code>. Pairing creates the private folder under that Windows account. Use the same account for the test and scheduled runs. If providing your own paths, use absolute local paths, restrict the folder and files to that account, SYSTEM and Administrators, and let files inherit permissions. Existing permissions stay unchanged.</p>
+<p>Run <code>.\tod-agent.<wbr>exe .\agent.<wbr>json --pair</code> from PowerShell in the folder with both files. Paste the code at the prompt. Test with <code>.\tod-agent.<wbr>exe .\agent.<wbr>json --once</code>. For a continuous service, use the Windows installer before pairing. It registers <strong>TOD Agent</strong> with the Service Control Manager. The <code>--service</code> switch is reserved for that manager. The first service start pairs and checks in before setup reports success. Subsequent starts can buffer offline. The service and a manually paired user have different private storage. Choose one method per installation.</p>
+<p>For optional Windows plugin checks, use administrator-owned <code>check_*.exe</code> files in a dedicated administrator-owned folder. The account needs read and execute access only. The folder and program must have simple allow-only permissions with write access restricted to SYSTEM and Administrators. The worker starts a new Windows job for each approved name, so a timeout also stops its descendants. Only use trusted programs. Batch and shell scripts are unsupported. A host that lacks unprivileged ICMP reports ping as unsupported. Never elevate the agent to enable it.</p>
+<h2 id="enroll-from-connected-services">Enroll from Connected services</h2>
+<ol>
+<li>In TOD, select an organization and open <strong>Connected services → Enroll remote poller</strong> as an organization administrator. Use HTTPS or a localhost tunnel for this step. The agent always requires an HTTPS origin with a trusted certificate. A private CA can be supplied with an absolute <code>ca_file</code> path.</li>
+<li>Select <strong>Remote host</strong> for the machine at the site. Download its installer before generating a code. A server without that package points to <strong>Build from source</strong> in the product manual. Enter a site label and interval (30–3,600 seconds). Select up to 100 existing devices, including reviewed Dude imports, and up to 100 locally defined Nagios check names. You can start empty. Choose <strong>Generate pairing code</strong>. Check <strong>TOD HTTPS address</strong> from the site's perspective. Select <strong>Download agent.json</strong> and transfer the file to the host. It contains the enrollment ID and a unique token path. Keep the dialog open. The code is separate and expires after ten minutes. If it is lost, revoke the pending enrollment and start again.</li>
+<li>Review the downloaded file with <strong>View file</strong>. To verify it offline before installation, run <code>tod-agent agent.<wbr>json --check-setup</code>. Check the printed HTTPS address and enrollment ID. This command accepts only the empty template for that operating system and makes no connection. The template has no local targets or listeners. Keep the downloaded ID, origin and token path. For a first connection with no targets, skip the SNMP example and go to step 5. This example adds one local SNMP target.</li>
+</ol>
+<pre><code><span>{
+</span><span>  "managed": true,
+</span><span>  "id": "00000000-0000-4000-8000-000000000003",
+</span><span>  "origin": "https://tod.example.org",
+</span><span>  "state_dir": "/var/lib/tod-agent",
+</span><span>  "token_file": "/var/lib/tod-agent/00000000-0000-4000-8000-000000000003.token",
+</span><span>  "snmp": {
+</span><span>    "192.0.2.25": {
+</span><span>      "version": "3",
+</span><span>      "config_dir": "/etc/tod-agent/edge",
+</span><span>      "interfaces": {"eth0": 2}
+</span><span>    }
+</span><span>  },
+</span><span>  "checks": {}
+</span><span>}
+</span></code></pre>
+<ol start="4">
+<li>Put a private <code>snmp.conf</code> (0600) in each target’s absolute <code>config_dir</code>. The native reader accepts the following six directives for v3. Replace the example values locally with the read-only account settings. Use different authentication and privacy passphrases of at least eight bytes. Keep them out of arguments, logs and TOD.</li>
+</ol>
+<pre><code><span>defSecurityName REPLACE_WITH_USER
+</span><span>defSecurityLevel authPriv
+</span><span>defAuthType SHA-256
+</span><span>defAuthPassphrase REPLACE_WITH_AUTH_SECRET
+</span><span>defPrivType AES
+</span><span>defPrivPassphrase REPLACE_WITH_PRIVACY_SECRET
+</span></code></pre>
+<p>Match the device's authentication setting. Supported values include SHA (SHA-1), SHA-224, SHA-256, SHA-384 and SHA-512. AES means AES-128. For a device that requires v2c, explicitly set version <code>2c</code> and put only <code>defCommunity</code> followed by the community in its profile. There is no automatic fallback. Use literal values without quotes, one per line. Empty lines and whole-line comments are allowed. Includes and additional Net-SNMP directives are unsupported. Restrict read access on the device to the source address it actually sees after any NAT.</p>
+<p>Polling uses UDP 161 and sysUpTime.0. Optional IF-MIB counters require matching ifName and ifIndex, up to 32 per device. Mismatched names and unsupported 64-bit counters produce gaps. Allow two successful samples for a rate. To run plugins, use the same local <code>plugin_dir</code>, <code>timeout</code> and <code>checks</code> fields as the file-managed example below.</p>
+<ol start="5">
+<li>As the service account, run the following commands from the directory containing the reviewed file. Pair once. At the hidden prompt, use <strong>Copy code</strong>, paste the code and press Enter. Run the second command for one poll. Use the last command under your service manager after the test succeeds.</li>
+</ol>
+<pre><code><span>tod-agent agent.json --pair
+</span><span>tod-agent agent.json --once
+</span><span>tod-agent agent.json
+</span></code></pre>
+<ol start="6">
+<li>Check <strong>Connected services → Remote pollers</strong> for contact, queue depth, drops and results. The row shows results that need attention, up to five. <strong>Show all results</strong> lists every one. <strong>Assignments</strong> replaces the list. <strong>Add remote device</strong> creates a monitoring-only inventory entry for an address not already in the organization. Add that address on the host too and restart the process after local changes. Changing a device IP suspends the old mapping until reviewed. Inventory, graphs and alert history remain available after revocation.</li>
+</ol>
+<h3 id="run-a-manual-linux-installation-continuously">Run a manual Linux installation continuously</h3>
+<p>On a new host, place the reviewed file in <code>/etc/<wbr>tod-agent/<wbr>agent.<wbr>json</code> with owner <code>root</code>, group <code>tod-agent</code> and mode <code>0640</code>. The service and the pairing command must use the same account and state directory. If you have already paired the host, skip the pairing command.</p>
+<pre><code><span>sudo install -o root -g tod-agent -m 0640 agent.json /etc/tod-agent/agent.json
+</span><span>sudo -u tod-agent /usr/local/bin/tod-agent /etc/tod-agent/agent.json --pair
+</span><span>sudo -u tod-agent /usr/local/bin/tod-agent /etc/tod-agent/agent.json --once
+</span></code></pre>
+<p>Once the test succeeds, save the following unit as <code>/etc/<wbr>systemd/<wbr>system/<wbr>tod-agent.<wbr>service</code>. Leave existing services in place during an upgrade and review their paths instead.</p>
+<pre><code><span>[Unit]
+</span><span>Description=TOD remote poller
+</span><span>After=network-online.target
+</span><span>Wants=network-online.target
+</span><span>
+</span><span>[Service]
+</span><span>User=tod-agent
+</span><span>Group=tod-agent
+</span><span>UMask=0077
+</span><span>ExecStart=/usr/local/bin/tod-agent /etc/tod-agent/agent.json
+</span><span>Restart=on-failure
+</span><span>RestartSec=15
+</span><span>NoNewPrivileges=yes
+</span><span>
+</span><span>[Install]
+</span><span>WantedBy=multi-user.target
+</span></code></pre>
+<pre><code><span>sudo systemctl daemon-reload
+</span><span>sudo systemctl enable --now tod-agent.service
+</span><span>systemctl is-active tod-agent.service
+</span></code></pre>
+<p>Check <strong>Connected services → Remote pollers</strong> again after two polling intervals. A recent contact with no assigned devices verifies the connection only. Look for a current result from each approved device. If a manual test reports <strong>Agent already running</strong>, stop the service before testing and start it again afterward.</p>
+<h3 id="verify-a-deployment">Verify a deployment</h3>
+<p>For RouterOS, check the installed version before choosing an authentication algorithm. <a href="https://download.mikrotik.com/routeros/7.25/CHANGELOG">RouterOS 7.25</a> added SHA-2 for SNMPv3. Match RouterOS <code>SHA256</code> with <code>defAuthType SHA-256</code> and AES-128 with <code>defPrivType AES</code>. Existing SHA-1 users keep their settings after a firmware upgrade until explicitly changed. To migrate, verify a backup first, update a single dedicated read-only user and its local profile together, then confirm fresh readings before changing more devices.</p>
+<p>Each UDP request has a two-second timeout and one retry. Allow extra time for SNMPv3 discovery and each group of six interfaces. Check that a full cycle fits the configured interval, especially across a VPN.</p>
+<p>Use <code>tod-agent agent.<wbr>json --once</code> for a single cycle. A zero exit status confirms delivery, which may include an UNKNOWN reading. Check each device for OK and compare two successive counter samples. Exit 1 means pending delivery or a local error. Exit 2 indicates rejected agent authorization. For unattended enrollment, supply the one-time code via a protected pipe with <code>--pair --code-stdin</code>. Use the normal hidden prompt for interactive setup.</p>
+<p>For a source checkout, the optional hardware test takes a file containing just the address-to-profile object from the <code>snmp</code> field. It polls only those approved devices, requires a matching counter pair for every configured port and does not send data to TOD.</p>
+<pre><code><span>TOD_TEST_TARGETS=/etc/tod/targets.json cargo test --locked --release live_profiles -- --ignored
+</span></code></pre>
+<h3 id="delivery-and-outages">Delivery and outages</h3>
+<p>Under <strong>Connected services → Remote pollers</strong>, connected, offline and pending agents stay visible. Expand <strong>Show revoked and expired remote pollers</strong> to see previous enrollments and their last contact. Results expire after seven days. Enrollment records remain available.</p>
+<p>The agent sends HTTPS POST requests to <code>/api/<wbr>agents/<wbr>{id}/<wbr>pair</code>, <code>/heartbeat</code> and <code>/results</code> under the same agent path. Preserve the Authorization header in the reverse proxy. TOD stores only credential digests. A revoked credential stops uploads immediately. A disconnected worker can continue locally cached checks until it contacts TOD. Stop the service on the host to halt collection immediately.</p>
+<p>Keep clocks synchronized. TOD places each reading at the time the agent's clock gave it, not the time it arrived. A reading stamped more than seven days back, or more than 30 seconds ahead of the server's clock, is ignored. Protect the state directory because plugin output and pending samples are stored there. The agent retries oldest first. TOD ignores duplicate, unassigned and older-than-seven-day results. Replayed history older than three intervals does not change current alerts. Budget enough time for sequential polls. Three missed intervals mark an agent offline. When devices are assigned, one agent outage event is attached to a representative device. Plugin failures and missing SNMP responses also appear in Active Alerts. A plugin-only agent without a device reports results on Connected services. These events do not provide separate notification routing.</p>
+<h3 id="offline-buffer">Offline buffer</h3>
+<p>Upgrade the server before the agents. Older servers reject a heartbeat reporting more than 2,000 waiting results. Keep the same state directory. Existing queued results get a fresh retention window on upgrade and keep their original measurement times.</p>
+<p>By default, the agent keeps up to 24 hours of polling results on local disk. For 100 devices polled every minute, allow for 144,000 readings a day plus any plugin and service checks. At each polling cycle, the agent expires old entries. When storage or record limits are reached, the oldest entries go first. Watch the queue and cumulative drop count under <strong>Connected services → Remote pollers</strong>.</p>
+<p>To change the defaults, add this optional field to the top level of the agent JSON file and restart the agent.</p>
+<pre><code><span>{
+</span><span>  "offline_buffer": {
+</span><span>    "hours": 24,
+</span><span>    "max_mib": 256,
+</span><span>    "max_records": 4000000
+</span><span>  }
+</span><span>}
+</span></code></pre>
+<p>Use whole numbers from 1 to 168 hours, 1 to 4,096 MiB and 1 to 4,000,000 records. The first limit reached applies. The space budget covers active SQLite pages for the polling queue and its index. Leave extra room for metadata, journal files and the separate datagram queue. SQLite can reuse freed pages without shrinking the file. A lower limit can discard waiting results immediately on restart.</p>
+<h2 id="file-managed-nagios-deployments">File-managed Nagios deployments</h2>
+<p>Existing file-managed agents continue using the following procedure. They appear under <strong>Connected services → Remote checks</strong>. That button is there once one is set up. Their credentials are managed in the server file.</p>
+<h3 id="pair-a-site">Pair a site</h3>
+<ol>
+<li>Generate a different random token per agent. Store the raw token only on the agent host. For example, from a private provisioning directory outside the repository run the following once. It prints only the SHA-256 digest.</li>
+</ol>
+<pre><code><span>umask 077
+</span><span>set -o noclobber
+</span><span>openssl rand -hex 32 | tr -d '\n' &gt; agent.token
+</span><span>openssl dgst -sha256 -r agent.token | cut -d ' ' -f 1
+</span></code></pre>
+<ol start="2">
+<li>Put this JSON array in a private file readable by the TOD API. Set <code>TOD_<wbr>AGENTS_<wbr>FILE</code> to its path and restart the API. Replace the IDs with the organization UUID, a stable site UUID and a new agent UUID. Replace the digest placeholder. Keep check names unique.</li>
+</ol>
+<pre><code><span>[{
+</span><span>  "tenant_id": "00000000-0000-4000-8000-000000000001",
+</span><span>  "site_id": "00000000-0000-4000-8000-000000000002",
+</span><span>  "id": "00000000-0000-4000-8000-000000000003",
+</span><span>  "label": "West",
+</span><span>  "interval": 60,
+</span><span>  "digest": "REPLACE_WITH_SHA256_HEX",
+</span><span>  "checks": ["example"]
+</span><span>}]
+</span></code></pre>
+<ol start="3">
+<li>Install a trusted Nagios plugin package. Use a root-owned plugin directory and configuration that the service account cannot modify. Give the account read access to the token and a private writable state directory. Plugins run as that same user and must be trusted with its files. Keep secrets out of arguments and output. Use a dedicated restricted service or container. The runner itself is not a sandbox.</li>
+</ol>
+<pre><code><span>{
+</span><span>  "origin": "https://tod.example.net",
+</span><span>  "id": "00000000-0000-4000-8000-000000000003",
+</span><span>  "token_file": "/etc/tod/agent.token",
+</span><span>  "plugin_dir": "/usr/lib/nagios/plugins",
+</span><span>  "state_dir": "/var/lib/tod-agent",
+</span><span>  "interval": 60,
+</span><span>  "timeout": 10,
+</span><span>  "checks": {"example": ["/usr/lib/nagios/plugins/check_dummy", "0", "Lab OK"]}
+</span><span>}
+</span></code></pre>
+<ol start="4">
+<li>Add <code>ca_file</code> for a private CA. Run <code>tod-agent /etc/<wbr>tod/<wbr>agent.<wbr>json --once</code> as the agent account. Check <strong>Devices → Connected services → Remote checks</strong>. Omit <code>--once</code> for continuous polling under a service supervisor. Remove the API entry to revoke delivery. Stop the agent separately to stop local execution. Use a new ID for a different site.</li>
+</ol>
+<h3 id="file-managed-behavior">File-managed behavior</h3>
+<p>One plugin runs at a time. Allow 1–100 checks, a 1–60 second timeout and a 30–3600 second interval. Budget for all checks to finish each cycle. After three missed intervals results show as stale. The runner maps 0/1/2/3 to OK/WARNING/CRITICAL/UNKNOWN. Timeouts, invalid exits and output over 8 KiB become UNKNOWN. It retains up to 1,024 characters of text and 2,048 of raw performance data. A service failure does not mark the router offline.</p>
+<p>The agent uses the same <a href="#offline-buffer">offline buffer</a> and retries oldest first. Batches go to <code>POST /api/<wbr>remote-checks/<wbr>{agent_<wbr>id}</code>. The API accepts only configured names, scopes results to its own binding, ignores duplicates and expires readings after seven days. Keep clocks synchronized. Invalid submissions block replay until corrected. Use the managed workflow above for wizard enrollment and SNMP. Plugin performance output remains raw text.</p>
+<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/10/remote-agent.md">Source of this page</a></p>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,493 @@
+name: CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+# Cancel in-progress runs for the same branch/PR to save runner minutes.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  terminal:
+    uses: ./.github/workflows/terminal.yml
+
+  installers:
+    uses: ./.github/workflows/installers.yml
+    permissions:
+      contents: read
+
+  companion:
+    name: Test the local companion
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Test local commands and opt-in MCP support
+        working-directory: local-agent
+        run: |
+          python -m pip install ".[mcp]"
+          python -m unittest discover -s tests
+
+  # ---------------------------------------------------------------------------
+  # LINT — parallel linting for all three services
+  # ---------------------------------------------------------------------------
+  python-lint:
+    name: Lint Python (Ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Check TOD development standards
+        run: |
+          python3 scripts/check_standards.py
+          python3 scripts/bump_version.py --check
+          python3 -m unittest discover -s scripts -p test_release.py
+          python3 -m unittest discover -s scripts -p test_distribution.py
+          python3 -m unittest discover -s scripts -p test_standards.py
+
+      - name: Check the website, agent instructions and text manual
+        run: |
+          python3 scripts/build_agent_docs.py --check
+          python3 -m unittest discover -s scripts -p test_website.py
+          python3 -m unittest discover -s scripts -p test_website_v10.py
+
+      - name: Test the five reverse proxy examples in an isolated Docker network
+        run: python3 scripts/test_proxy_examples.py
+
+      - name: Install Ruff
+        run: pip install ruff==0.16.5
+
+      - name: Ruff check
+        run: ruff check backend/ setup.py
+
+      - name: Ruff format check
+        run: ruff format --check backend/ setup.py
+
+  go-lint:
+    name: Lint Go (golangci-lint)
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        module: [poller, winbox-worker]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: "1.26.12"
+
+      - name: Go vet
+        run: cd ${{ matrix.module }} && go vet ./...
+
+      - name: golangci-lint
+        working-directory: ${{ matrix.module }}
+        run: |
+          set -euo pipefail
+          tool=golangci-lint-2.11.3-linux-amd64
+          archive="$RUNNER_TEMP/$tool.tar.gz"
+          curl -fsSL --retry 3 --max-time 120 -o "$archive" \
+            "https://github.com/golangci/golangci-lint/releases/download/v2.11.3/$tool.tar.gz"
+          echo "87bb8cddbcc825d5778b64e8a91b46c0526b247f4e2f2904dea74ec7450475d1  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" "$tool/golangci-lint"
+          "$RUNNER_TEMP/$tool/golangci-lint" run --timeout=10m ./...
+
+      - name: gofmt check
+        run: |
+          cd ${{ matrix.module }}
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "These files are not gofmt-clean:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+  frontend-lint:
+    name: Lint Frontend (ESLint + tsc)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Verify shared application and website assets
+        run: python3 scripts/sync_visual_assets.py --check
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci --ignore-scripts
+
+      - name: ESLint
+        working-directory: frontend
+        run: npx eslint .
+
+      - name: TypeScript type check
+        working-directory: frontend
+        run: npx tsc -b --pretty false
+
+  # ---------------------------------------------------------------------------
+  # TEST — parallel test suites for all three services
+  # ---------------------------------------------------------------------------
+  backend-test:
+    name: Test Backend (pytest)
+    runs-on: ubuntu-latest
+
+    services:
+      nats:
+        image: nats:2.15.4-scratch@sha256:0991889c3f87631b510ecdf0cd0a93cc119bd4107c07f992419a1bd9349c6f7f
+        ports:
+          - 127.0.0.1:4222:4222
+        # Isolated CI uses the broker's default anonymous listener. Compose
+        # and Helm mount the separate API and poller account configuration.
+
+    env:
+      ENVIRONMENT: dev
+      DATABASE_URL: "postgresql+asyncpg://postgres:postgres@localhost:5432/tod_test"
+      SYNC_DATABASE_URL: "postgresql+psycopg2://postgres:postgres@localhost:5432/tod_test"
+      APP_USER_DATABASE_URL: "postgresql+asyncpg://app_user:app_password@localhost:5432/tod_test"
+      TEST_DATABASE_URL: "postgresql+asyncpg://postgres:postgres@localhost:5432/tod_test"
+      TOD_SERVICE_DATABASE_URL: "postgresql+asyncpg://tod_service:service_password@127.0.0.1:5432/tod_test"
+      TEST_SERVICE_DATABASE_URL: "postgresql+asyncpg://tod_service:service_password@127.0.0.1:5432/tod_test"
+      TEST_APP_USER_DATABASE_URL: "postgresql+asyncpg://app_user:app_password@localhost:5432/tod_test"
+      CREDENTIAL_ENCRYPTION_KEY: "LLLjnfBZTSycvL2U07HDSxUeTtLxb9cZzryQl0R9E4w="
+      JWT_SECRET_KEY: "change-this-in-production-use-a-long-random-string"
+      REDIS_URL: "redis://localhost:6379/0"
+      NATS_URL: "nats://localhost:4222"
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ hashFiles('backend/uv.lock') }}
+          restore-keys: pip-
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: |
+          python -m pip install uv==0.10.3
+          uv export --locked --offline --extra dev --no-emit-project -o "$RUNNER_TEMP/requirements.txt" >/dev/null
+          python -m pip install --require-hashes -r "$RUNNER_TEMP/requirements.txt"
+
+      - name: Test the WinBox version checker with offline fixtures
+        working-directory: scripts/winbox_update
+        run: python -m pytest tests/ -q
+
+      - name: Start patched database and cache
+        run: |
+          for service in postgres redis; do
+            docker build -f "infrastructure/dependencies/Dockerfile.$service" \
+              -t "tod-local/$service:10.0.0" infrastructure/dependencies
+          done
+          docker run -d --name ci-postgres -p 127.0.0.1:5432:5432 \
+            -e POSTGRES_DB=tod_test -e POSTGRES_PASSWORD=postgres tod-local/postgres:10.0.0
+          docker run -d --name ci-redis -p 127.0.0.1:6379:6379 tod-local/redis:10.0.0
+          timeout 360 bash -ec 'until pg_isready -h 127.0.0.1 -U postgres -d tod_test; do sleep 2; done'
+          timeout 60 bash -ec 'until docker exec ci-redis redis-cli ping | grep -qx PONG; do sleep 1; done'
+
+      - name: Set up test database roles
+        env:
+          PGPASSWORD: postgres
+        run: |
+          # Create app_user role for RLS-enforced connections
+          psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d tod_test -c "
+            CREATE ROLE app_user WITH LOGIN PASSWORD 'app_password' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+            GRANT CONNECT ON DATABASE tod_test TO app_user;
+            GRANT USAGE ON SCHEMA public TO app_user;
+            ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO app_user;
+            ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO app_user;
+          "
+
+          # Create poller_user role
+          psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d tod_test -c "
+            DO \$\$
+            BEGIN
+              IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'poller_user') THEN
+                CREATE ROLE poller_user WITH LOGIN PASSWORD 'poller_password' NOSUPERUSER NOCREATEDB NOCREATEROLE BYPASSRLS;
+              END IF;
+            END
+            \$\$;
+            GRANT CONNECT ON DATABASE tod_test TO poller_user;
+            GRANT USAGE ON SCHEMA public TO poller_user;
+          "
+
+      - name: Check CI broker readiness from the runner
+        timeout-minutes: 1
+        run: |
+          python - <<'PYTHON'
+          import asyncio
+          import nats
+
+          async def ready():
+              client = await nats.connect("nats://127.0.0.1:4222", connect_timeout=2,
+                                          max_reconnect_attempts=5, reconnect_time_wait=1)
+              try:
+                  await client.flush(timeout=2)
+              finally:
+                  await client.close()
+
+          asyncio.run(ready())
+          PYTHON
+
+      - name: Migrate the test database and configure the service login
+        working-directory: backend
+        run: python -m app.migrate
+
+      - name: Run backend tests
+        working-directory: backend
+        run: python -m pytest tests/ -x -v --tb=short
+
+  poller-test:
+    name: Test Go Poller
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: "1.26.12"
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/go/pkg/mod
+          key: go-${{ hashFiles('poller/go.sum') }}
+          restore-keys: go-
+
+      - name: Run poller tests
+        working-directory: poller
+        run: go test ./... -v -count=1
+
+  winbox-worker-test:
+    name: Test WinBox Worker (Go)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: "1.26.12"
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/go/pkg/mod
+          key: go-${{ hashFiles('winbox-worker/go.sum') }}
+          restore-keys: go-
+
+      - name: Run winbox-worker tests
+        working-directory: winbox-worker
+        run: go test ./... -v -count=1
+
+  frontend-test:
+    name: Test Frontend (Vitest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci --ignore-scripts
+
+      - name: Run frontend tests
+        working-directory: frontend
+        run: npx vitest run
+
+      - name: Compile the production frontend and notices
+        working-directory: frontend
+        run: npm run build
+
+  # ---------------------------------------------------------------------------
+  # BUILD — sequential Docker builds + Trivy scans (depends on lint + test)
+  # ---------------------------------------------------------------------------
+  build:
+    name: Build & Scan Docker Images
+    runs-on: ubuntu-latest
+    needs:
+      [
+        python-lint,
+        go-lint,
+        frontend-lint,
+        backend-test,
+        poller-test,
+        winbox-worker-test,
+        frontend-test,
+        companion,
+        terminal,
+        installers,
+      ]
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Reserve disk space for the OpenBao compiler on the ephemeral runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RUNNER_ENVIRONMENT" == github-hosted && "$RUNNER_OS" == Linux ]]
+          df -h /
+          sudo rm -rf -- /usr/local/lib/android/sdk /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          df -h /
+
+      - name: Build local dependency images
+        run: |
+          for service in openbao prometheus postgres redis wireguard mailpit; do
+            docker build -f "infrastructure/dependencies/Dockerfile.$service" \
+              -t "tod-local/$service:10.0.0" infrastructure/dependencies
+            if [[ "$service" == openbao || "$service" == prometheus ]]; then docker builder prune --all --force; fi
+          done
+          df -h /
+
+      # Build images sequentially to avoid OOM.
+      # Each multi-stage build (Go, Python/pip, Node/tsc) can peak at 1-2 GB.
+      # Running them in parallel would exceed typical runner memory.
+
+      - name: Build API image
+        run: docker build -f infrastructure/docker/Dockerfile.api -t tod-api:ci .
+
+      - name: Verify bundled RKS search and notices without mounts or network
+        run: docker run --rm --network none -i tod-api:ci python - < scripts/check_rks_image.py
+
+      - name: Build Poller image
+        run: docker build -f poller/Dockerfile -t tod-poller:ci ./poller
+
+      - name: Get the installers built from this revision
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.installers.outputs.bundle_id }}
+          path: frontend/agent-installers
+          merge-multiple: true
+
+      - name: Verify local downloads before building the frontend
+        run: |
+          cd frontend/agent-installers
+          test "$(wc -l < SHA256SUMS)" -eq 3
+          sha256sum --check --strict SHA256SUMS
+
+      - name: Build Frontend image
+        run: docker build --build-arg VITE_BUILD_VERSION="$(cat RELEASE)" -f infrastructure/docker/Dockerfile.frontend -t tod-frontend:ci .
+
+      - name: Build terminal gateway image
+        run: docker build --platform linux/amd64 -f terminal/gateway/Dockerfile.bundled -t tod-terminal:ci ./terminal
+
+      - name: Build WinBox Worker image
+        run: docker build -f winbox-worker/Dockerfile -t tod-winbox-worker:ci ./winbox-worker
+
+      - name: Reclaim intermediate build cache before image scans
+        run: |
+          docker builder prune --all --force
+          df -h /
+
+      - name: Verify nginx configuration and OpenBao restart
+        run: |
+          docker run --rm --network none tod-frontend:ci nginx -t
+          python3 infrastructure/openbao/check_startup.py
+
+      - name: Install Trivy
+        uses: aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514 # v0.2.6
+        with:
+          version: v0.74.0
+          cache: false
+
+      - name: Scan source and locked dependencies including test tools
+        run: trivy fs --scanners vuln,secret --include-dev-deps --severity HIGH,CRITICAL --exit-code 1 .
+
+      - name: Gate all application and dependency images on all high and critical findings
+        run: |
+          failed=0
+          for service in api poller frontend winbox-worker terminal; do
+            trivy image --image-src docker --scanners vuln,secret --severity HIGH,CRITICAL \
+              --exit-code 1 "tod-$service:ci" || failed=1
+          done
+          for service in postgres redis openbao prometheus wireguard mailpit; do
+            trivy image --image-src docker --scanners vuln,secret --severity HIGH,CRITICAL \
+              --exit-code 1 "tod-local/$service:10.0.0" || failed=1
+          done
+          exit "$failed"
+
+      - name: Scan digest-pinned upstream services
+        run: bash scripts/scan_vendor_images.sh
+
+      # Not continue-on-error: a WinBox version that builds but can't
+      # actually start a session must fail this job, not just get logged.
+      - name: Smoke test WinBox Worker session startup
+        run: winbox-worker/scripts/smoke_test.sh tod-winbox-worker:ci
+
+  source:
+    name: Package the tested source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    needs: build
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Archive the checked commit with its release identifier
+        run: |
+          set -euo pipefail
+          python3 scripts/bump_version.py --check
+          version=$(cat RELEASE)
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir "$RUNNER_TEMP/source"
+          package="tod-$version"
+          git archive --format=tar.gz --prefix="$package/" \
+            -o "$RUNNER_TEMP/source/$package.tar.gz" "$GITHUB_SHA"
+          cd "$RUNNER_TEMP/source"
+          test "$(tar -xOzf "$package.tar.gz" "$package/RELEASE")" = "$version"
+          sha256sum "$package.tar.gz" > "$package.tar.gz.sha256"
+          sha256sum --strict --check "$package.tar.gz.sha256"
+      - name: Save the archive and matching checksum
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: TOD-V10-Source-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/source
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error

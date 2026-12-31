@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API reference · The Other Dude</title>
+<meta name="description" content="Authentication, endpoint groups and errors.">
+<link rel="canonical" href="https://theotherdude.net/docs/api.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script src="../appearance.js"></script>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-mono-v20-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../palette.css">
+<link rel="stylesheet" href="../palette-system.css">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+<button type="button" class="menu" popovertarget="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<a class="brand" href="../index.html"><span><svg viewBox="0 0 40 40" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" d="M20 2 38 20 20 38 2 20Z M20 9 31 20 20 31 9 20Z"/><path fill="currentColor" d="m20 13 2.7 4.3L27 20l-4.3 2.7L20 27l-2.7-4.3L13 20l4.3-2.7z"/></svg></span>The Other Dude</a>
+</header>
+<nav id="nav" class="sidebar" popover aria-label="Site">
+<p id="nav-0">Product</p>
+<ul aria-labelledby="nav-0">
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../index.html#install">Install</a></li>
+<li><a href="../index.html#pricing">License and price</a></li>
+<li><a href="../index.html#help">Help</a></li>
+<li><a href="https://github.com/theotherdude-net/tod">Source code</a></li>
+</ul>
+<p id="nav-1">Manual</p>
+<ul aria-labelledby="nav-1">
+<li><a href="../docs.html">Contents</a></li>
+</ul>
+<p id="nav-2">Set up</p>
+<ul aria-labelledby="nav-2">
+<li><a href="quickstart.html">Quick start</a></li>
+<li><a href="https.html">HTTPS</a></li>
+<li><a href="install-and-upgrade.html">Install and upgrade</a></li>
+<li><a href="release-notes.html">Release notes</a></li>
+<li><a href="deployment.html">Deployment guide</a></li>
+<li><a href="configuration.html">Configuration</a></li>
+</ul>
+<p id="nav-3">Everyday work</p>
+<ul aria-labelledby="nav-3">
+<li><a href="devices.html">Devices and sites</a></li>
+<li><a href="alerts.html">Alerts</a></li>
+<li><a href="incidents.html">Incidents</a></li>
+<li><a href="link-health.html">Link health</a></li>
+<li><a href="remote-access.html">Remote access</a></li>
+<li><a href="terminal.html">Operator terminal</a></li>
+<li><a href="logs-and-traps.html">Logs and traps</a></li>
+<li><a href="traffic-flows.html">Traffic flows</a></li>
+<li><a href="firmware.html">Firmware</a></li>
+<li><a href="configuration-comparison.html">Compare backups</a></li>
+<li><a href="scheduled-backups.html">Scheduled backups</a></li>
+<li><a href="user-guide.html">User guide</a></li>
+</ul>
+<p id="nav-4">Connect</p>
+<ul aria-labelledby="nav-4">
+<li><a href="unifi.html">UniFi</a></li>
+<li><a href="proxmox.html">Proxmox VE</a></li>
+<li><a href="local-agent.html">Local AI companion (experimental)</a></li>
+<li><a href="remote-agent.html">Remote agent</a></li>
+<li><a href="downstream-monitoring.html">Devices behind a gateway</a></li>
+<li><a href="wireguard-services.html">WireGuard forwarding</a></li>
+<li><a href="dude-import.html">Import from The Dude</a></li>
+</ul>
+<p id="nav-5">Administer</p>
+<ul aria-labelledby="nav-5">
+<li><a href="collector.html">Collector</a></li>
+<li><a href="telemetry-recovery.html">Telemetry recovery</a></li>
+<li><a href="capacity-forecast.html">Capacity forecast</a></li>
+<li><a href="security.html">Security model</a></li>
+<li><a href="licensing.html">Licensing</a></li>
+</ul>
+<p id="nav-6">API</p>
+<ul aria-labelledby="nav-6">
+<li><a href="api.html" aria-current="page">API reference</a></li>
+<li><a href="api-keys.html">API keys</a></li>
+<li><a href="api-key-routes.html">API key permissions</a></li>
+</ul>
+</nav>
+<main id="main">
+<article class="prose">
+<h1 id="api-reference">API Reference</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#overview">Overview</a></li><li><a href="#authentication">Authentication</a></li><li><a href="#endpoint-groups">Endpoint Groups</a></li><li><a href="#health-checks">Health Checks</a></li><li><a href="#rate-limiting">Rate Limiting</a></li><li><a href="#error-format">Error Format</a></li><li><a href="#rbac-roles">RBAC Roles</a></li><li><a href="#sites">Sites</a></li><li><a href="#sectors">Sectors</a></li><li><a href="#wireless-links">Wireless Links</a></li><li><a href="#signal-history">Signal History</a></li><li><a href="#site-alerts">Site Alerts</a></li><li><a href="#config-backups">Config Backups</a></li><li><a href="#remote-access">Remote Access</a></li><li><a href="#winbox-remote-browser">WinBox Remote (Browser)</a></li><li><a href="#multi-tenancy">Multi-Tenancy</a></li><li><a href="#organization-operations-915">Organization operations (9.15)</a></li><li><a href="#system-inspection-915">System inspection (9.15)</a></li></ul></details>
+<h2 id="overview">Overview</h2>
+<p>TOD exposes a REST API built with FastAPI. Interactive documentation is available at:</p>
+<ul>
+<li>Swagger UI: <code>http://&lt;host&gt;:<wbr>&lt;port&gt;/<wbr>docs</code> (dev environment only)</li>
+<li>ReDoc: <code>http://&lt;host&gt;:<wbr>&lt;port&gt;/<wbr>redoc</code> (dev environment only)</li>
+</ul>
+<p>Both Swagger and ReDoc are disabled in staging/production environments.</p>
+<h2 id="authentication">Authentication</h2>
+<h3 id="sign-in-and-refresh">Sign-in and refresh</h3>
+<ul>
+<li>For Secret Key sign-in, start the SRP handshake with <code>POST /api/<wbr>auth/<wbr>srp/<wbr>init</code> and submit the proof to <code>POST /api/<wbr>auth/<wbr>srp/<wbr>verify</code>.</li>
+<li><code>POST /api/<wbr>auth/<wbr>login</code> is the password-only flow for eligible accounts. Use HTTPS for sign-in and recovery.</li>
+<li>An <code>mfa</code> response is an unfinished sign-in. Verify the SRP server proof before displaying the browser prompt. Use <code>POST /api/<wbr>auth/<wbr>mfa/<wbr>finish</code> with its single-use <code>challenge_id</code> and WebAuthn credential on the configured HTTPS origin. Challenges expire in two minutes. Recovery requires a separate replacement step. A passkey completion never returns a JSON refresh token.</li>
+<li><code>GET /api/<wbr>auth/<wbr>mfa</code> returns your passkey names and policy. <code>POST /api/<wbr>auth/<wbr>mfa/<wbr>manage</code> requires a personal session and a fresh proof with purpose <code>mfa-add</code>, <code>mfa-remove</code>, <code>mfa-codes</code> or <code>mfa-policy</code> matching the action. A reauthentication proof expires after 60 seconds. Keep it in memory and never retry an interrupted operation automatically.</li>
+<li>Browser clients use <code>?cookie_<wbr>only=<wbr>true</code> on login or verification. Call <code>POST /api/<wbr>auth/<wbr>refresh</code> with the HttpOnly refresh cookie and no body. A browser request never needs a JSON refresh token.</li>
+<li>Non-browser clients can send <code>{"refresh_<wbr>token":<wbr>"…"}</code> to the refresh endpoint. Use <code>Authorization: Bearer &lt;access_<wbr>token&gt;</code> for authenticated calls. Default lifetimes are 15 minutes for access and 7 days for refresh.</li>
+<li><code>POST /api/<wbr>auth/<wbr>logout</code> clears the session cookie. See <a href="security.html#session-tokens">session tokens</a> for rotation and browser header handling.</li>
+</ul>
+<p>Use identifiers belonging to the selected tenant for sites, devices, rules and alerts. Before testing a notification channel, have the operator <a href="deployment.html#trust-settings-for-the-9124-security-patch">approve its destination</a>.</p>
+<h3 id="phone-sign-in">Phone sign-in</h3>
+<p>The browser uses POST requests under <code>/api/<wbr>auth/<wbr>phone/</code> on the trusted HTTPS origin. Keep the bodies, codes, assertions and responses private. Never pass them in URLs or persistent storage.</p>
+<ul>
+<li><code>start</code> returns <code>code</code>, <code>phone_secret</code> and <code>expires_in</code> (120 seconds). The QR itself opens <code>/login?phone=1</code> and starts no request.</li>
+<li><code>approve</code> requires a signed-in human, the current <code>account_id</code> and the displayed <code>code</code>. Enrolled users receive an MFA challenge. Send the same account and code with <code>answer</code> containing <code>challenge_id</code> and <code>credential</code> to <code>approve</code> again. The regular MFA finish endpoint cannot complete this challenge. Only users without passkeys whose policy permits it can approve with a fresh <code>reauth_token</code> for purpose <code>phone</code>.</li>
+<li>The phone supplies <code>code</code> and <code>phone_secret</code> to <code>status</code>, <code>cancel</code> and <code>finish</code>. While waiting, check status at most every three seconds. Stop on error, expiration or approval. Show the approved email to the person before submitting <code>finish</code>. Only a successful finish sets cookies. No JSON token or key bundle is returned.</li>
+<li>Per IP per minute, each endpoint allows five starts, ten approval requests, sixty status checks, ten cancellations or five finishes respectively.</li>
+</ul>
+<h3 id="api-key-authentication">API Key Authentication</h3>
+<h3 id="ai-agent-access">AI Agent Access</h3>
+<p>An organization or system administrator selects the organization and opens <strong>Settings → TOD API keys</strong>. Use one short-lived key per agent and task. Copy the full value once into a secret manager or protected file (0600). Share only the secret reference with the agent. Keep it out of prompts, URLs, shell arguments and logs.</p>
+<p>Send <code>Authorization: Bearer &lt;key&gt;</code> to the verified HTTPS origin. Use no session cookies. A key is bound to one organization, with explicit <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/9.15/api-key-routes.md">per-operation scopes</a>. Write permissions do not include read permissions. Scopes apply across the organization. Review existing integrations before upgrading because unlisted protected routes now require an interactive user.</p>
+<p>For enrollment use <code>devices:read</code> to list devices and credential profiles, then <code>devices:<wbr>write</code> to POST to <code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>bulk</code> with the approved <code>credential_<wbr>profile_<wbr>id</code>, <code>device_type</code> and <code>devices</code> array of hostname and IP address pairs. Check each result and confirm fresh polls. No router password is needed by the agent. See <a href="../docs.html#ai-agent-access">AI Agent Access</a> for the request example and scope table.</p>
+<p>A missing, invalid, expired or revoked key returns 401. Missing permissions, an organization mismatch or a session-only operation return 403. Stop and check the grant. To rotate, provision and test a replacement, update the secret reference and revoke the original in API Keys. Revoke a suspected exposure immediately. Key management itself requires a user session.</p>
+<h2 id="endpoint-groups">Endpoint Groups</h2>
+<p>Each example shows one operation. Replace the identifiers in braces with IDs from the same organization. Check the required role or API key scope before calling it. Some operations require a user session.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Group</th><th scope="col">Example request</th></tr></thead><tbody><tr><td>API keys</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>api-keys</code></td></tr><tr><td>Alerts</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>alert-rules</code></td></tr><tr><td>Audit logs</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>audit-logs</code></td></tr><tr><td>Authentication</td><td><code>POST /api/<wbr>auth/<wbr>srp/<wbr>init</code></td></tr><tr><td>Browser WinBox</td><td><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>winbox-remote-sessions</code></td></tr><tr><td>Certificates</td><td><code>POST /api/<wbr>certificates/<wbr>ca</code></td></tr><tr><td>Clients</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>clients</code></td></tr><tr><td>Config backups</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>config/<wbr>backups</code></td></tr><tr><td>Config editor</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>config-editor/<wbr>browse</code></td></tr><tr><td>Config history</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>config-history</code></td></tr><tr><td>Credential profiles</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>credential-profiles</code></td></tr><tr><td>Device enrollment</td><td><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>bulk</code></td></tr><tr><td>Device groups</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>device-groups</code></td></tr><tr><td>Device logs</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>logs</code></td></tr><tr><td>Device tags</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>device-tags</code></td></tr><tr><td>Devices</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices</code></td></tr><tr><td>Downstream targets</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>vpn/<wbr>peers/<wbr>{peer_<wbr>id}/<wbr>targets</code></td></tr><tr><td>Event stream</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>events/<wbr>stream</code></td></tr><tr><td>Events</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>events</code></td></tr><tr><td>Firmware</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>firmware/<wbr>overview</code></td></tr><tr><td>Fleet Health</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>operations</code></td></tr><tr><td>Links</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>links</code></td></tr><tr><td>Maintenance windows</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>maintenance-windows</code></td></tr><tr><td>Metrics</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>metrics/<wbr>health</code></td></tr><tr><td>Network topology</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>topology</code></td></tr><tr><td>Reports</td><td><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>reports/<wbr>generate</code></td></tr><tr><td>SMTP settings</td><td><code>GET /api/<wbr>settings/<wbr>smtp</code></td></tr><tr><td>SNMP profiles</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>snmp-profiles</code></td></tr><tr><td>Sectors</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>sectors</code></td></tr><tr><td>Signal history</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>signal-history</code></td></tr><tr><td>Site alerts</td><td><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>alert-rules</code></td></tr><tr><td>Sites</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites</code></td></tr><tr><td>System Health</td><td><code>GET /api/<wbr>system-health</code></td></tr><tr><td>Templates</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>templates</code></td></tr><tr><td>Tenants</td><td><code>GET /api/<wbr>tenants</code></td></tr><tr><td>The Dude</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>dude</code></td></tr><tr><td>Transparency</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>transparency-logs</code></td></tr><tr><td>Users</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>users</code></td></tr><tr><td>WireGuard</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>vpn</code></td></tr><tr><td>Wireless issues</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>fleet/<wbr>wireless-issues</code></td></tr></tbody></table></div>
+<h2 id="health-checks">Health Checks</h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Endpoint</th><th scope="col">Type</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>GET /health</code></td><td>Liveness</td><td>Always returns 200 if the API process is alive. Response includes <code>version</code>.</td></tr><tr><td><code>GET /health/<wbr>ready</code></td><td>Readiness</td><td>Returns 200 only when PostgreSQL, Redis, and NATS are all healthy. Returns 503 otherwise.</td></tr><tr><td><code>GET /api/<wbr>health</code></td><td>Liveness</td><td>Backward-compatible alias under <code>/api</code> prefix.</td></tr></tbody></table></div>
+<h3 id="system-health-915">System Health (9.15)</h3>
+<p><code>GET /api/<wbr>system-health</code> requires <code>super_admin</code>. Results cover every organization. Select <code>view=<wbr>services</code> (default), <code>api</code> or <code>poller</code> and <code>window=1h</code> (default), <code>6h</code>, <code>24h</code> or <code>7d</code>. The API runs fixed queries. It accepts no custom PromQL or destination.</p>
+<p>The response status is <code>disabled</code> when monitoring is off, <code>unavailable</code> when every query failed, or <code>ready</code>. A ready response contains <code>end</code> and <code>step</code> in seconds and a <code>panels</code> object. Each panel holds series with a name and timestamp/value pairs. An empty array indicates no series. A null panel indicates a query failure. Non-finite samples become null. Endpoint and status tables always cover the last hour.</p>
+<h2 id="rate-limiting">Rate Limiting</h2>
+<ul>
+<li>Per client IP per minute, 5 login attempts and 10 token refreshes</li>
+<li>General endpoints: no global rate limit (per-route limits may apply)</li>
+</ul>
+<p>Rate limit violations return HTTP 429 with a JSON error body.</p>
+<h2 id="error-format">Error Format</h2>
+<p>All error responses use a standard JSON format:</p>
+<pre><code><span>{
+</span><span>  "detail": "Human-readable error message"
+</span><span>}
+</span></code></pre>
+<p>HTTP status codes follow REST conventions:</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>400</td><td>Bad request / validation error</td></tr><tr><td>401</td><td>Unauthorized (missing or expired token)</td></tr><tr><td>403</td><td>Forbidden (insufficient RBAC permissions)</td></tr><tr><td>404</td><td>Resource not found</td></tr><tr><td>409</td><td>Conflict (duplicate resource)</td></tr><tr><td>422</td><td>Unprocessable entity (Pydantic validation)</td></tr><tr><td>429</td><td>Rate limit exceeded</td></tr><tr><td>500</td><td>Internal server error</td></tr><tr><td>503</td><td>Service unavailable (readiness check failed)</td></tr></tbody></table></div>
+<h2 id="rbac-roles">RBAC Roles</h2>
+<p>Endpoints enforce role-based access control. The four roles in descending privilege order:</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Role</th><th scope="col">Scope</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>super_admin</code></td><td>Global (no tenant)</td><td>Full platform access, tenant management</td></tr><tr><td><code>admin</code></td><td>Tenant</td><td>Full access within their tenant</td></tr><tr><td><code>operator</code></td><td>Tenant</td><td>Device operations, config changes</td></tr><tr><td><code>viewer</code></td><td>Tenant</td><td>Read-only access</td></tr></tbody></table></div>
+<h2 id="sites">Sites</h2>
+<p>Manage tower/site locations and assign devices to them.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Method</th><th scope="col">Endpoint</th><th scope="col">RBAC</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>GET</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites</code></td><td>viewer</td><td>List all sites with health rollup</td></tr><tr><td><code>GET</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}</code></td><td>viewer</td><td>Get a single site with health rollup</td></tr><tr><td><code>POST</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites</code></td><td>operator</td><td>Create a site</td></tr><tr><td><code>PUT</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}</code></td><td>operator</td><td>Update a site</td></tr><tr><td><code>DELETE</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}</code></td><td>admin</td><td>Delete a site</td></tr><tr><td><code>POST</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}</code></td><td>operator</td><td>Assign a device to a site</td></tr><tr><td><code>DELETE</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}</code></td><td>operator</td><td>Remove a device from a site</td></tr><tr><td><code>POST</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>devices/<wbr>bulk-assign</code></td><td>operator</td><td>Bulk-assign devices to a site</td></tr></tbody></table></div>
+<h2 id="sectors">Sectors</h2>
+<p>Manage radio sectors within a site and assign devices to them.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Method</th><th scope="col">Endpoint</th><th scope="col">RBAC</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>GET</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>sectors</code></td><td>viewer</td><td>List sectors for a site with device counts</td></tr><tr><td><code>POST</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>sectors</code></td><td>operator</td><td>Create a sector</td></tr><tr><td><code>PUT</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>sectors/<wbr>{sector_<wbr>id}</code></td><td>operator</td><td>Update a sector</td></tr><tr><td><code>DELETE</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>sectors/<wbr>{sector_<wbr>id}</code></td><td>admin</td><td>Delete a sector</td></tr><tr><td><code>PUT</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>sector</code></td><td>operator</td><td>Set or clear a device's sector assignment</td></tr></tbody></table></div>
+<h2 id="wireless-links">Wireless Links</h2>
+<p>Read-only endpoints for wireless link topology, RF stats, and registrations.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Method</th><th scope="col">Endpoint</th><th scope="col">RBAC</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>GET</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>links</code></td><td>viewer</td><td>List all wireless links (optional <code>state</code> and <code>device_id</code> query filters)</td></tr><tr><td><code>GET</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>links</code></td><td>viewer</td><td>List links where the device is AP or CPE</td></tr><tr><td><code>GET</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>links</code></td><td>viewer</td><td>List links where either side belongs to the site</td></tr><tr><td><code>GET</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>registrations</code></td><td>viewer</td><td>Latest wireless registration data per MAC</td></tr><tr><td><code>GET</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>rf-stats</code></td><td>viewer</td><td>Latest RF monitor stats per interface</td></tr><tr><td><code>GET</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>unknown-clients</code></td><td>viewer</td><td>Wireless clients whose MAC doesn't match any known device</td></tr></tbody></table></div>
+<h2 id="signal-history">Signal History</h2>
+<p>Time-bucketed signal strength trending for wireless clients.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Method</th><th scope="col">Endpoint</th><th scope="col">RBAC</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>GET</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>signal-history</code></td><td>viewer</td><td>Get signal history for a client MAC</td></tr></tbody></table></div>
+<p>Query parameters:</p>
+<ul>
+<li><code>mac_address</code> (required) — client MAC address</li>
+<li><code>range</code> — time range: <code>24h</code>, <code>7d</code>, or <code>30d</code> (default <code>7d</code>)</li>
+</ul>
+<h2 id="site-alerts">Site Alerts</h2>
+<p>Site-scoped alert rules and alert events.</p>
+<h3 id="alert-rules">Alert Rules</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Method</th><th scope="col">Endpoint</th><th scope="col">RBAC</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>GET</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>alert-rules</code></td><td>viewer</td><td>List alert rules (optional <code>sector_id</code> filter)</td></tr><tr><td><code>GET</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>alert-rules/<wbr>{rule_<wbr>id}</code></td><td>viewer</td><td>Get a single alert rule</td></tr><tr><td><code>POST</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>alert-rules</code></td><td>operator</td><td>Create an alert rule</td></tr><tr><td><code>PUT</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>alert-rules/<wbr>{rule_<wbr>id}</code></td><td>operator</td><td>Update an alert rule</td></tr><tr><td><code>DELETE</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>alert-rules/<wbr>{rule_<wbr>id}</code></td><td>operator</td><td>Delete an alert rule</td></tr></tbody></table></div>
+<h3 id="alert-events">Alert Events</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Method</th><th scope="col">Endpoint</th><th scope="col">RBAC</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>GET</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>alert-events</code></td><td>viewer</td><td>List alert events (optional <code>state</code> filter, <code>limit</code> up to 200)</td></tr><tr><td><code>POST</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>alert-events/<wbr>{event_<wbr>id}/<wbr>resolve</code></td><td>operator</td><td>Resolve an active alert event</td></tr><tr><td><code>GET</code></td><td><code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>alert-events/<wbr>count</code></td><td>viewer</td><td>Active alert event count (notification badge)</td></tr></tbody></table></div>
+<h2 id="config-backups">Config Backups</h2>
+<p>Device config backup timeline, restore, and schedule management. All routes are scoped under <code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>config/</code>.</p>
+<h3 id="backup-timeline">Backup Timeline</h3>
+<p>Pass <code>?include_<wbr>files=<wbr>true</code> to the timeline GET to include <code>available_<wbr>files</code> on each row.
+It lists the nonempty Git objects for this device and revision (<code>export.rsc</code>, <code>backup.bin</code>, or both).
+An empty list means neither file is available. Without this parameter the field is omitted.
+Availability checks do not decrypt files. The download request still verifies access and decrypts the selected file.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Method</th><th scope="col">Endpoint</th><th scope="col">RBAC</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>GET</code></td><td><code>.../config/<wbr>backups</code></td><td>viewer</td><td>List backup timeline for a device (newest first)</td></tr><tr><td><code>POST</code></td><td><code>.../config/<wbr>backups</code></td><td>operator</td><td>Trigger a manual config backup</td></tr><tr><td><code>POST</code></td><td><code>.../config/<wbr>checkpoint</code></td><td>operator</td><td>Create a checkpoint (named restore point)</td></tr><tr><td><code>GET</code></td><td><code>.../config/<wbr>backups/<wbr>{commit_<wbr>sha}/<wbr>export</code></td><td>viewer</td><td>Download export.rsc text for a backup version</td></tr><tr><td><code>GET</code></td><td><code>.../config/<wbr>backups/<wbr>{commit_<wbr>sha}/<wbr>binary</code></td><td>viewer</td><td>Download backup.bin for a backup version</td></tr></tbody></table></div>
+<h3 id="restore">Restore</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Method</th><th scope="col">Endpoint</th><th scope="col">RBAC</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>POST</code></td><td><code>.../config/<wbr>preview-restore</code></td><td>operator</td><td>Preview impact analysis before restoring a config version</td></tr><tr><td><code>POST</code></td><td><code>.../config/<wbr>restore</code></td><td>operator</td><td>Restore a config version: resets the router and runs the stored export. <strong>Reboots the router.</strong> <code>409</code> with the reason if the export would not bring TOD's access back</td></tr><tr><td><code>POST</code></td><td><code>.../config/<wbr>emergency-rollback</code></td><td>operator</td><td>Load the binary backup saved on the router before the most recent push. <strong>Reboots the router.</strong> <code>409</code> and a critical alert if that file is not on the router</td></tr></tbody></table></div>
+<p>The synchronous restore and emergency rollback endpoints answer <code>200</code> with <code>status</code> <code>committed</code>, <code>reverted</code> (restore only: the export did not import and the router loaded its pre-restore backup) or <code>failed</code>, and a <code>message</code>. Anything but <code>committed</code> raises a critical alert. The request stays open while the router reboots, up to <code>CONFIG_<wbr>RESTORE_<wbr>REBOOT_<wbr>TIMEOUT_<wbr>SECONDS</code> plus about a minute.</p>
+<h3 id="background-history-restore">Background history restore</h3>
+<p>The web client uses <code>POST .../config/<wbr>restore-jobs</code> with <code>{"commit_<wbr>sha":<wbr>"&lt;revision&gt;"}</code>. A <code>202</code> returns a job ID and queued status. Poll <code>GET .../config/<wbr>restore-jobs/<wbr>{job_<wbr>id}</code> for progress. Both routes require operator access or a tenant key with <code>config:write</code>. States are <code>queued</code>, <code>preparing</code>, <code>backing_up</code>, <code>verifying</code> and a final <code>committed</code>, <code>reverted</code>, <code>failed</code> or <code>refused</code> with a message. Refusal before reset does not raise a restore failure alert.</p>
+<p>Redis retains results for 24 hours. In-progress status expires after 15 minutes without an update. The API worker runs the job once and does not replay it after restart. A missing status does not establish the outcome. Inspect the device and history before starting another job.</p>
+<h3 id="schedules">Schedules</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Method</th><th scope="col">Endpoint</th><th scope="col">RBAC</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>GET</code></td><td><code>.../config/<wbr>schedules</code></td><td>viewer</td><td>Get effective backup schedule (device override or tenant default)</td></tr><tr><td><code>PUT</code></td><td><code>.../config/<wbr>schedules</code></td><td>operator</td><td>Create or update device-specific schedule override</td></tr></tbody></table></div>
+<h3 id="config-snapshot">Config Snapshot</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Method</th><th scope="col">Endpoint</th><th scope="col">RBAC</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>POST</code></td><td><code>.../config-snapshot/<wbr>trigger</code></td><td>operator</td><td>Trigger immediate config snapshot via the Go poller (NATS)</td></tr></tbody></table></div>
+<h2 id="remote-access">Remote Access</h2>
+<p>SSH terminal and browser WinBox sessions. All routes are scoped under <code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/</code>. Requires operator role or above.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Method</th><th scope="col">Endpoint</th><th scope="col">RBAC</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>POST</code></td><td><code>.../winbox-session</code></td><td>operator</td><td>Retired workstation WinBox route; returns 410 after device and tenant checks</td></tr><tr><td><code>DELETE</code></td><td><code>.../winbox-session/<wbr>{tunnel_<wbr>id}</code></td><td>operator</td><td>Close a WinBox tunnel (idempotent)</td></tr><tr><td><code>POST</code></td><td><code>.../ssh-session</code></td><td>operator</td><td>Create a single-use SSH WebSocket session token (120s TTL)</td></tr><tr><td><code>GET</code></td><td><code>.../sessions</code></td><td>operator</td><td>List active WinBox tunnels and remote sessions for a device</td></tr></tbody></table></div>
+<p>The single-use SSH token expires after 120 seconds. It authorises a subsequent WebSocket connection at <code>/ws/<wbr>ssh?token=<wbr>&lt;token&gt;</code>.</p>
+<h2 id="winbox-remote-browser">WinBox Remote (Browser)</h2>
+<p>Xpra-based in-browser WinBox sessions. All routes are scoped under <code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>winbox-remote-sessions/</code>. Requires operator role or above.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Method</th><th scope="col">Endpoint</th><th scope="col">RBAC</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>POST</code></td><td><code>.../winbox-remote-sessions</code></td><td>operator</td><td>Create a browser WinBox session</td></tr><tr><td><code>GET</code></td><td><code>.../winbox-remote-sessions</code></td><td>operator</td><td>List active sessions for a device</td></tr><tr><td><code>GET</code></td><td><code>.../winbox-remote-sessions/<wbr>{session_<wbr>id}</code></td><td>operator</td><td>Get session status</td></tr><tr><td><code>DELETE</code></td><td><code>.../winbox-remote-sessions/<wbr>{session_<wbr>id}</code></td><td>operator</td><td>Terminate a session (idempotent)</td></tr><tr><td><code>GET</code></td><td><code>.../winbox-remote-sessions/<wbr>{session_<wbr>id}/<wbr>xpra/<wbr>{path}</code></td><td>operator</td><td>Proxy Xpra HTML5 client files</td></tr><tr><td><code>WS</code></td><td><code>.../winbox-remote-sessions/<wbr>{session_<wbr>id}/<wbr>ws</code></td><td>operator</td><td>WebSocket proxy (browser to Xpra worker)</td></tr></tbody></table></div>
+<p>Session creation returns a <code>websocket_<wbr>path</code> for the Xpra WebSocket connection. Sessions enforce idle timeout (default 600s) and max lifetime (default 7200s).</p>
+<h2 id="multi-tenancy">Multi-Tenancy</h2>
+<p>Tenant isolation is enforced at the database level via PostgreSQL Row-Level Security (RLS). The <code>app_user</code> database role automatically filters all queries by the authenticated user's <code>tenant_id</code>. Super admins operate outside tenant scope.</p>
+<h2 id="organization-operations-915">Organization operations (9.15)</h2>
+<p>Organization and system administrators use <code>/api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>operations</code>. All device and snapshot references must belong to this organization.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Request relative to Operations</th><th scope="col">Purpose</th></tr></thead><tbody><tr><td>GET <code>?minutes=5</code></td><td>Coverage age threshold of 1–1440 minutes, backup status, baseline state and correlated offline incidents</td></tr><tr><td>POST <code>/timeline</code></td><td>Supply a JSON array of device UUIDs in the <code>devices</code> field, up to 10,000. Returns up to 200 events in descending time order.</td></tr><tr><td>PUT <code>/{device_<wbr>id}/<wbr>dependency</code></td><td>Set <code>upstream_id</code> to a device UUID or null. Cycles return 409.</td></tr><tr><td>PUT <code>/{device_<wbr>id}/<wbr>baseline/<wbr>{snapshot_<wbr>id}</code></td><td>Approve the latest snapshot. A superseded selection returns 409.</td></tr><tr><td>POST <code>/{device_<wbr>id}/<wbr>verify</code></td><td>Open both files of the latest Transit-protected backup on the server. Returns 409 if verification cannot complete.</td></tr></tbody></table></div>
+<h2 id="system-inspection-915">System inspection (9.15)</h2>
+<p>System administrators can use <code>GET /api/<wbr>system-health/<wbr>checks</code> for a point-in-time service, storage and backup readiness report. <code>GET /api/<wbr>system-health/<wbr>diagnostics</code> generates a ZIP containing the aggregate checks and a README. Both endpoints work without Prometheus and disable browser caching. Read <code>passed</code> and each check's <code>ok</code> value. HTTP success means the report was generated even if a service is down.</p>
+<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/API.md">Source of this page</a></p>
+</article>
+</main>
+</body>
+</html>

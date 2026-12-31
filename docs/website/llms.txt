@@ -1,0 +1,64 @@
+# The Other Dude 10.0.0
+
+> Self-hosted monitoring and management for MikroTik and SNMP networks. Check the installed release and operator authorization before using a task.
+
+- [Licensing and pricing](https://theotherdude.net/index.html#pricing)
+- [Manual](https://theotherdude.net/docs.html)
+- [AI Agent Access](https://theotherdude.net/docs/api.html#ai-agent-access)
+- [Agent tasks](https://theotherdude.net/agents/)
+- [Full manual as text](https://theotherdude.net/llms-full.txt)
+
+## Manual
+
+- [Quick start](https://theotherdude.net/docs/quickstart.html): Install a new server with the setup wizard and sign in for the first time.
+- [HTTPS](https://theotherdude.net/docs/https.html): Put nginx, Apache, Caddy, HAProxy or Traefik in front of TOD.
+- [Install and upgrade](https://theotherdude.net/docs/install-and-upgrade.html): Which procedure to use for each job, and what version 10 changes.
+- [Release notes](https://theotherdude.net/docs/release-notes.html): What is new in version 10, and what to do before upgrading.
+- [Deployment guide](https://theotherdude.net/docs/deployment.html): The full procedures for production, storage, updates and Kubernetes.
+- [Configuration](https://theotherdude.net/docs/configuration.html): Environment variables and their defaults.
+- [Devices and sites](https://theotherdude.net/docs/devices.html): Add one device or many, use credential profiles, and group devices into sites.
+- [Alerts](https://theotherdude.net/docs/alerts.html): Notification channels, alert rules and maintenance windows.
+- [Incidents](https://theotherdude.net/docs/incidents.html): Read what happened in an outage, and what changed just before it.
+- [Link health](https://theotherdude.net/docs/link-health.html): See which interfaces are flapping, collecting errors or running slow.
+- [Remote access](https://theotherdude.net/docs/remote-access.html): SSH and WinBox in the browser, plus the operator terminal.
+- [Operator terminal](https://theotherdude.net/docs/terminal.html): Work with the fleet over SSH in a text interface.
+- [Logs and traps](https://theotherdude.net/docs/logs-and-traps.html): Store syslog and SNMP traps and read them per device.
+- [Traffic flows](https://theotherdude.net/docs/traffic-flows.html): See which addresses and services send the most traffic through a router.
+- [Firmware](https://theotherdude.net/docs/firmware.html): Upgrade RouterOS and its extra packages.
+- [Compare backups](https://theotherdude.net/docs/configuration-comparison.html): Compare two configuration exports of a router.
+- [Scheduled backups](https://theotherdude.net/docs/scheduled-backups.html): How scheduled router backups run, and how to check a missed one.
+- [User guide](https://theotherdude.net/docs/user-guide.html): A tour of the screens, from the first login to reports.
+- [UniFi](https://theotherdude.net/docs/unifi.html): Monitor UniFi devices through a local controller or Site Manager.
+- [Proxmox VE](https://theotherdude.net/docs/proxmox.html): Monitor nodes, VMs and containers with a read-only token.
+- [Local AI companion (experimental)](https://theotherdude.net/docs/local-agent.html): Connect a desktop AI client to one organization with read-only MCP tools.
+- [Remote agent](https://theotherdude.net/docs/remote-agent.html): Poll a site that TOD cannot reach directly.
+- [Devices behind a gateway](https://theotherdude.net/docs/downstream-monitoring.html): Poll SNMP devices through a RouterOS WireGuard peer.
+- [WireGuard forwarding](https://theotherdude.net/docs/wireguard-services.html): Forward chosen services to devices behind a peer.
+- [Import from The Dude](https://theotherdude.net/docs/dude-import.html): Bring over a device list, maps and probe definitions.
+- [Collector](https://theotherdude.net/docs/collector.html): Run the optional receiver for logs, traps and flows.
+- [Telemetry recovery](https://theotherdude.net/docs/telemetry-recovery.html): What a backup holds, retention and broker permissions.
+- [Capacity forecast](https://theotherdude.net/docs/capacity-forecast.html): Estimate when a device or link reaches a threshold.
+- [Security model](https://theotherdude.net/docs/security.html): Sign-in, encryption, tenant isolation, roles and outbound connections.
+- [Licensing](https://theotherdude.net/docs/licensing.html): Plans, coverage, customer groups and client accounts.
+- [API reference](https://theotherdude.net/docs/api.html): Authentication, endpoint groups and errors.
+- [API keys](https://theotherdude.net/docs/api-keys.html): Create a key, choose its scopes and revoke it.
+- [API key permissions](https://theotherdude.net/docs/api-key-routes.html): Each route that accepts a key, and the scope it needs.
+
+## Agent tasks
+
+- [Install TOD](https://theotherdude.net/agents/10.0.0/install.md)
+- [Upgrade an existing installation](https://theotherdude.net/agents/10.0.0/upgrade.md)
+- [Review a Dude device list](https://theotherdude.net/agents/10.0.0/import.md)
+- [Review a Dude database](https://theotherdude.net/agents/10.0.0/maps.md)
+- [Monitor a downstream device](https://theotherdude.net/agents/10.0.0/wireguard.md)
+- [Enroll selected devices](https://theotherdude.net/agents/10.0.0/devices.md)
+- [Test alert delivery](https://theotherdude.net/agents/10.0.0/alerts.md)
+- [Diagnose system health](https://theotherdude.net/agents/10.0.0/health.md)
+- [Check backups and recovery](https://theotherdude.net/agents/10.0.0/backups.md)
+- [Configure key-only terminal access](https://theotherdude.net/agents/10.0.0/terminal.md)
+- [Review capacity](https://theotherdude.net/agents/10.0.0/forecast.md)
+- [Configure nginx HTTPS](https://theotherdude.net/agents/10.0.0/nginx.md)
+- [Configure Caddy HTTPS](https://theotherdude.net/agents/10.0.0/caddy.md)
+- [Configure Apache HTTPS](https://theotherdude.net/agents/10.0.0/apache.md)
+- [Configure HAProxy HTTPS](https://theotherdude.net/agents/10.0.0/haproxy.md)
+- [Configure Traefik HTTPS](https://theotherdude.net/agents/10.0.0/traefik.md)

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Import from The Dude · The Other Dude</title>
+<meta name="description" content="Bring over a device list, maps and probe definitions.">
+<link rel="canonical" href="https://theotherdude.net/docs/dude-import.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script src="../appearance.js"></script>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-mono-v20-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../palette.css">
+<link rel="stylesheet" href="../palette-system.css">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+<button type="button" class="menu" popovertarget="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<a class="brand" href="../index.html"><span><svg viewBox="0 0 40 40" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" d="M20 2 38 20 20 38 2 20Z M20 9 31 20 20 31 9 20Z"/><path fill="currentColor" d="m20 13 2.7 4.3L27 20l-4.3 2.7L20 27l-2.7-4.3L13 20l4.3-2.7z"/></svg></span>The Other Dude</a>
+</header>
+<nav id="nav" class="sidebar" popover aria-label="Site">
+<p id="nav-0">Product</p>
+<ul aria-labelledby="nav-0">
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../index.html#install">Install</a></li>
+<li><a href="../index.html#pricing">License and price</a></li>
+<li><a href="../index.html#help">Help</a></li>
+<li><a href="https://github.com/theotherdude-net/tod">Source code</a></li>
+</ul>
+<p id="nav-1">Manual</p>
+<ul aria-labelledby="nav-1">
+<li><a href="../docs.html">Contents</a></li>
+</ul>
+<p id="nav-2">Set up</p>
+<ul aria-labelledby="nav-2">
+<li><a href="quickstart.html">Quick start</a></li>
+<li><a href="https.html">HTTPS</a></li>
+<li><a href="install-and-upgrade.html">Install and upgrade</a></li>
+<li><a href="release-notes.html">Release notes</a></li>
+<li><a href="deployment.html">Deployment guide</a></li>
+<li><a href="configuration.html">Configuration</a></li>
+</ul>
+<p id="nav-3">Everyday work</p>
+<ul aria-labelledby="nav-3">
+<li><a href="devices.html">Devices and sites</a></li>
+<li><a href="alerts.html">Alerts</a></li>
+<li><a href="incidents.html">Incidents</a></li>
+<li><a href="link-health.html">Link health</a></li>
+<li><a href="remote-access.html">Remote access</a></li>
+<li><a href="terminal.html">Operator terminal</a></li>
+<li><a href="logs-and-traps.html">Logs and traps</a></li>
+<li><a href="traffic-flows.html">Traffic flows</a></li>
+<li><a href="firmware.html">Firmware</a></li>
+<li><a href="configuration-comparison.html">Compare backups</a></li>
+<li><a href="scheduled-backups.html">Scheduled backups</a></li>
+<li><a href="user-guide.html">User guide</a></li>
+</ul>
+<p id="nav-4">Connect</p>
+<ul aria-labelledby="nav-4">
+<li><a href="unifi.html">UniFi</a></li>
+<li><a href="proxmox.html">Proxmox VE</a></li>
+<li><a href="local-agent.html">Local AI companion (experimental)</a></li>
+<li><a href="remote-agent.html">Remote agent</a></li>
+<li><a href="downstream-monitoring.html">Devices behind a gateway</a></li>
+<li><a href="wireguard-services.html">WireGuard forwarding</a></li>
+<li><a href="dude-import.html" aria-current="page">Import from The Dude</a></li>
+</ul>
+<p id="nav-5">Administer</p>
+<ul aria-labelledby="nav-5">
+<li><a href="collector.html">Collector</a></li>
+<li><a href="telemetry-recovery.html">Telemetry recovery</a></li>
+<li><a href="capacity-forecast.html">Capacity forecast</a></li>
+<li><a href="security.html">Security model</a></li>
+<li><a href="licensing.html">Licensing</a></li>
+</ul>
+<p id="nav-6">API</p>
+<ul aria-labelledby="nav-6">
+<li><a href="api.html">API reference</a></li>
+<li><a href="api-keys.html">API keys</a></li>
+<li><a href="api-key-routes.html">API key permissions</a></li>
+</ul>
+</nav>
+<main id="main">
+<article class="prose">
+<h1 id="import-from-the-dude">Import from The Dude</h1>
+<p><a href="#import-a-full-the-dude-database">Open a Dude database export in TOD</a> for maps, links and probe definitions. You can use the same file for a separate device import. If you only have a CSV, use the device preview below.</p>
+<h2 id="preview-a-device-list-from-the-dude">Preview a device list from The Dude</h2>
+<p>Build the terminal tool from the source directory with Rust and Cargo. Put the resulting <code>terminal/<wbr>target/<wbr>release/<wbr>tod</code> on your PATH.</p>
+<pre><code><span>cargo build --locked --release --manifest-path terminal/Cargo.toml
+</span></code></pre>
+<p>Export the device list as a UTF-8 comma-separated CSV. Use a sanitized export containing only device names and individual IPv4 addresses. The parser accepts up to 500 devices and 2 MiB per batch. Empty names, invalid addresses and repeated names or addresses fail the batch. Extra columns are ignored. Only map trusted name and address columns.</p>
+<pre><code><span>Name,Address
+</span><span>Quarry AP,192.0.2.10
+</span><span>Core,192.0.2.1
+</span></code></pre>
+<p>Use the destination organization UUID shown under <strong>Add Device → Add Multiple → The Dude import</strong>. Run this in a private directory outside your checkout. The JSON contains inventory information.</p>
+<pre><code><span>umask 077
+</span><span>tod preview devices.csv --tenant "$ORG_ID" &gt; review.json
+</span></code></pre>
+<p>Specify alternate headers with <code>--name Device --address IP</code>. For optional RKS staging, provide the absolute path to a trusted RKS executable supporting the version 1 JSON API. Remove <code>--search</code> to include the entire batch.</p>
+<pre><code><span>tod preview devices.csv --tenant "$ORG_ID" --rks /opt/rks/bin/rks --search Quarry &gt; selected.json
+</span></code></pre>
+<p>If a sanitized CSV includes a dependency column, pass <code>--upstream Parent</code> to use the column named Parent. Each cell must be blank or contain one upstream IPv4 address in the same batch. Parent rows may follow children. The parser rejects loops, self-references and missing parents before staging. This is a dependency tree, separate from general map links. A filtered preview can reference a parent outside the selection. Bulk Add displays these hints for review and sends only names and IPs. Confirm dependencies separately in Fleet Health.</p>
+<p>Each RKS run creates a fresh temporary database and notes directory, inserts records keyed by IP within that batch, verifies every row and optionally filters by name or address. The temporary directory is removed on normal exit. No personal Brain or shared RKS service is needed. RKS search here uses structured records and excludes the wildcard characters <code>%</code> and <code>_</code>.</p>
+<ol>
+<li>Choose RouterOS or SNMP in <strong>Add Device</strong>, then <strong>Add Multiple</strong>. Use separate batches for different device credentials or device types.</li>
+<li>Open the JSON preview. The browser checks its organization and compares names and addresses with existing devices. The license estimate adds selected rows to the current <strong>installation-wide</strong> count. It assumes every selected device succeeds. Warnings for unavailable or invalid license information and projected overages are advisory. An unlimited license has no device ceiling. Managing customer networks requires an MSP license at any device count. Hosted resale and ISP subscriber access are prohibited. An active MSP license allows up to two named IT staff per customer, restricted to their own organization. These checks are a snapshot. Review the provenance and every target before sharing credentials with a device.</li>
+<li>Select eligible rows and an appropriate device credential. No rows are preselected. <strong>Add</strong> submits the selection through the existing Bulk Add API and can initiate network contact and monitoring.</li>
+<li>Review per-device results. Successful additions persist if other rows fail. Reopen a preview to check inventory again before retrying. Remove source and preview files when finished.</li>
+</ol>
+<p>Bulk Add transfers device names and IPv4 addresses. There is no automatic rollback. Use the separate topology workflow below for maps and monitoring definitions.</p>
+<h2 id="import-a-full-the-dude-database">Import a full The Dude database</h2>
+<p>This experimental reader was tested with a RouterOS 7.23.7 Dude export containing a gzip tar archive, a standalone SQLite user version 2 database and M2 objects. Other releases and object variants are unverified. Use a trusted copy of a Dude database export. RouterOS configuration scripts and ordinary router backups are different formats.</p>
+<h3 id="prepare-the-layout-in-tod">Prepare the layout in TOD</h3>
+<ol>
+<li>Choose the destination organization. As an organization administrator, open <strong>Network → Topology → Discovery &amp; Dude maps → The Dude maps</strong>.</li>
+<li>Select <strong>Open Dude export</strong>. Choose the original database export, even if it has no filename extension. It can contain credentials. Your browser reads the archive on this device and discards its working copy when preparation ends. Keep the original private.</li>
+<li>Check the counts. Under <strong>Review the layout data</strong>, check names, addresses and monitoring definitions. Choose <strong>Download layout JSON</strong> if you need a local copy. <strong>Discard file</strong> clears this review without sending it to TOD.</li>
+<li>Choose <strong>Preview maps</strong> to send the prepared layout to TOD for validation. Check the maps, links, submaps and service assignments. Choose <strong>Discard preview</strong> to leave the stored layout alone.</li>
+<li>Choose <strong>Save import</strong>, or <strong>Replace saved import</strong> to replace the organization’s single saved layout. Organization viewers can see the result. Positions are diagram coordinates. Links imply no upstream dependency.</li>
+</ol>
+<p>The import leaves devices and notifications inactive. For directly reachable devices, choose <strong>Add Device → Add Multiple → The Dude import → Open Dude export</strong>. Select the same original file and review device names and IPv4 addresses. No rows are selected automatically. Choose the correct device type and credentials before adding any devices. You can also open a previously prepared devices JSON file.</p>
+<p>For remote devices use <a href="downstream-monitoring.html#downstream-monitoring">downstream monitoring</a> or a <a href="remote-agent.html">remote poller</a>. Check routing, authorization and credentials first. Import creates no routes. Existing readings appear on exact organization, hostname and IP matches. A missing reading does not establish that a service is down.</p>
+<h3 id="supported-exports">Supported exports</h3>
+<p>The browser loads its bundled SQLite reader in a worker only when you choose <strong>Open Dude export</strong>. It needs a browser with gzip decompression support. Preparation stops after 30 seconds. Use a standalone snapshot in a standard tar archive with a regular root <code>dude.db</code> file. The reader rejects links, extended tar headers and pending journals. Archives are limited to 64 MiB compressed and expanded, 4,096 members and 50,000 objects. Each device needs a single IPv4 address. A layout can contain at most 500 devices and occupy 2 MiB. Unknown fields in JSON and broken references fail validation.</p>
+<p>Both converters omit credential fields, communities, notification destinations, message bodies, scripts, labels, tool commands, files and history. Names and IPs are still sensitive. Review them before sharing a layout.</p>
+<h3 id="optional-command-line-conversion">Optional command-line conversion</h3>
+<p>Use this path if your browser cannot prepare the file. Open <strong>Organization ID for the command-line converter</strong> on <strong>The Dude maps</strong>. With Python 3.12+ and SQLite deserialize support, run the converter locally from the checkout root. Use a private directory outside the checkout. Replace the paths and example ID.</p>
+<pre><code><span>umask 077
+</span><span>tenant=00000000-0000-4000-8000-000000000001
+</span><span>python3 scripts/dude_export.py /private/path/backup --tenant "$tenant" &gt; /private/path/layout.json
+</span><span>python3 scripts/dude_export.py /private/path/backup --tenant "$tenant" --devices-only &gt; /private/path/devices.json
+</span></code></pre>
+<p>Choose <strong>Open layout JSON</strong> on <strong>The Dude maps</strong> to preview the layout, or <strong>Open devices JSON</strong> in <strong>Add Multiple</strong> for device selection. Keep both files private.</p>
+<h3 id="probe-and-alert-compatibility">Probe and alert compatibility</h3>
+<p>The importer stores selected configuration fields. It never starts source checks, sends notifications or executes scripts. The source enabled state and retry settings describe The Dude. They do not change TOD polling. Link interface indexes do not transfer traffic history.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Source</th><th scope="col">TOD behavior</th></tr></thead><tbody><tr><td>Built-in CPU, memory and disk function probes</td><td>Exact availability, error and value expression triples map to TOD metric names. CPU and memory can show existing readings.</td></tr><tr><td>Ping and system uptime OID</td><td>Show TOD status and device uptime when available. These differ from ping replies and SNMP agent uptime.</td></tr><tr><td>TCP, custom SNMP, protocol dialogues and unsupported expressions</td><td>Review names, ports, OIDs and assignments. Rebuild conditions manually.</td></tr><tr><td>Email, logging, popup, flash and beep</td><td>Review definitions, map associations and transitions. Configure trusted delivery channels in TOD separately.</td></tr><tr><td>RouterOS commands, indirect calls and other Dude functions</td><td>No execution or source transfer. Unrecognized function probes require manual review.</td></tr></tbody></table></div>
+<p>For a saved map, expand <strong>Service assignments</strong>. For an enabled, matched CPU, memory or disk service on the selected map, choose <strong>Adapt for Alerts</strong>. Enter a new warning threshold in percent and optionally choose an existing TOD channel. The rule uses the map retry count as consecutive TOD polls. Review the disabled rule in Alerts before enabling. This new threshold changes the semantics of an availability check. Changing the saved layout does not remove independently created rules. Repeated layout saves do not create rules.</p>
+<p>To retest the original nine-device lab fixture privately, set <code>TOD_<wbr>DUDE_<wbr>TEST_<wbr>ARCHIVE</code> to its local path and run <code>python -m pytest tests/<wbr>unit/<wbr>test_<wbr>dude_<wbr>export.<wbr>py</code> from the backend environment. Remove temporary copies after testing.</p>
+<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/10/dude-import.md">Source of this page</a></p>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release notes · The Other Dude</title>
+<meta name="description" content="What is new in version 10, and what to do before upgrading.">
+<link rel="canonical" href="https://theotherdude.net/docs/release-notes.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script src="../appearance.js"></script>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-mono-v20-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../palette.css">
+<link rel="stylesheet" href="../palette-system.css">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+<button type="button" class="menu" popovertarget="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<a class="brand" href="../index.html"><span><svg viewBox="0 0 40 40" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" d="M20 2 38 20 20 38 2 20Z M20 9 31 20 20 31 9 20Z"/><path fill="currentColor" d="m20 13 2.7 4.3L27 20l-4.3 2.7L20 27l-2.7-4.3L13 20l4.3-2.7z"/></svg></span>The Other Dude</a>
+</header>
+<nav id="nav" class="sidebar" popover aria-label="Site">
+<p id="nav-0">Product</p>
+<ul aria-labelledby="nav-0">
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../index.html#install">Install</a></li>
+<li><a href="../index.html#pricing">License and price</a></li>
+<li><a href="../index.html#help">Help</a></li>
+<li><a href="https://github.com/theotherdude-net/tod">Source code</a></li>
+</ul>
+<p id="nav-1">Manual</p>
+<ul aria-labelledby="nav-1">
+<li><a href="../docs.html">Contents</a></li>
+</ul>
+<p id="nav-2">Set up</p>
+<ul aria-labelledby="nav-2">
+<li><a href="quickstart.html">Quick start</a></li>
+<li><a href="https.html">HTTPS</a></li>
+<li><a href="install-and-upgrade.html">Install and upgrade</a></li>
+<li><a href="release-notes.html" aria-current="page">Release notes</a></li>
+<li><a href="deployment.html">Deployment guide</a></li>
+<li><a href="configuration.html">Configuration</a></li>
+</ul>
+<p id="nav-3">Everyday work</p>
+<ul aria-labelledby="nav-3">
+<li><a href="devices.html">Devices and sites</a></li>
+<li><a href="alerts.html">Alerts</a></li>
+<li><a href="incidents.html">Incidents</a></li>
+<li><a href="link-health.html">Link health</a></li>
+<li><a href="remote-access.html">Remote access</a></li>
+<li><a href="terminal.html">Operator terminal</a></li>
+<li><a href="logs-and-traps.html">Logs and traps</a></li>
+<li><a href="traffic-flows.html">Traffic flows</a></li>
+<li><a href="firmware.html">Firmware</a></li>
+<li><a href="configuration-comparison.html">Compare backups</a></li>
+<li><a href="scheduled-backups.html">Scheduled backups</a></li>
+<li><a href="user-guide.html">User guide</a></li>
+</ul>
+<p id="nav-4">Connect</p>
+<ul aria-labelledby="nav-4">
+<li><a href="unifi.html">UniFi</a></li>
+<li><a href="proxmox.html">Proxmox VE</a></li>
+<li><a href="local-agent.html">Local AI companion (experimental)</a></li>
+<li><a href="remote-agent.html">Remote agent</a></li>
+<li><a href="downstream-monitoring.html">Devices behind a gateway</a></li>
+<li><a href="wireguard-services.html">WireGuard forwarding</a></li>
+<li><a href="dude-import.html">Import from The Dude</a></li>
+</ul>
+<p id="nav-5">Administer</p>
+<ul aria-labelledby="nav-5">
+<li><a href="collector.html">Collector</a></li>
+<li><a href="telemetry-recovery.html">Telemetry recovery</a></li>
+<li><a href="capacity-forecast.html">Capacity forecast</a></li>
+<li><a href="security.html">Security model</a></li>
+<li><a href="licensing.html">Licensing</a></li>
+</ul>
+<p id="nav-6">API</p>
+<ul aria-labelledby="nav-6">
+<li><a href="api.html">API reference</a></li>
+<li><a href="api-keys.html">API keys</a></li>
+<li><a href="api-key-routes.html">API key permissions</a></li>
+</ul>
+</nav>
+<main id="main">
+<article class="prose">
+<h1 id="the-other-dude-v10">The Other Dude V10</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#sign-in-and-recovery">Sign-in and recovery</a></li><li><a href="#devices-and-operations">Devices and operations</a></li><li><a href="#before-you-upgrade">Before you upgrade</a></li><li><a href="#what-is-new">What is new</a></li><li><a href="#what-changed">What changed</a></li><li><a href="#known-limits">Known limits</a></li><li><a href="#licensing">Licensing</a></li></ul></details>
+<p>For a new installation, <a href="quickstart.html#install">verify the source archive</a>, extract it and run <code>python3 setup.<wbr>py</code>. Choose <strong>Customize → Build from source</strong> to build locally. After setup, check the version under <strong>Account → About</strong>. For an existing installation, start with <a href="#before-you-upgrade">Before you upgrade</a>.</p>
+<h2 id="sign-in-and-recovery">Sign-in and recovery</h2>
+<ul>
+<li><strong>Optional MFA.</strong> Add a passkey under <strong>Settings → Your account → Manage passkeys</strong>. Administrators can require one for administrators and operators, or for everyone in their organization. <a href="install-and-upgrade.html#passkeys-and-recovery">Check HTTPS and recovery requirements</a> before enforcing a policy.</li>
+<li><strong>Phone access.</strong> <a href="install-and-upgrade.html#add-tod-to-a-phones-home-screen">Add TOD to your home screen</a> or use your phone browser. From <strong>Settings → Your account → Sign in a phone</strong>, scan the QR code and enter the phone’s code on your computer. Approve it, then confirm the account on the phone. <a href="install-and-upgrade.html#sign-in-a-phone">Phone sign-in</a> leaves the vault locked.</li>
+<li><strong>Emergency Kit.</strong> The kit explains when to use your Secret Key and when to use a separate recovery code. The dialog fits narrow screens and opens Print once per tap.</li>
+</ul>
+<h2 id="devices-and-operations">Devices and operations</h2>
+<ul>
+<li><strong>Devices.</strong> From <strong>Network → Map</strong>, choose <strong>Configuration</strong> on an online RouterOS device to open its <strong>Configure</strong> view. <strong>Changes → Configuration</strong> still opens the general editor.</li>
+<li><strong>Remote access.</strong> WinBox runs in the browser. The separate workstation launcher has been retired. The internal browser tunnel requires a per-session capability, and the Compose files no longer publish the tunnel port range.</li>
+<li><strong>Incidents and logs.</strong> Incident pages reuse shared upstream paths. Log search can stop once it has enough matches for the page and its continuation. The collector copies less text, and the SNMP reader allocates memory only for valid counters.</li>
+<li><strong>Topology.</strong> Large maps take less work to lay out and zoom. Device names and status are easier to read where lines cross. Space activates a focused button and cancels a pending navigation shortcut.</li>
+<li><strong>Keyboard and screen readers.</strong> Confirmation dialogs return focus to the control that opened them. More warnings, firewall fields and rule menus have accessible labels or descriptions.</li>
+</ul>
+<p>Version 10 shows what happened on a network, not only what is up or down. Router logs, SNMP traps, traffic flows and service checks sit next to the readings TOD already had, and related alerts become one incident. The interface is new.</p>
+<h2 id="before-you-upgrade">Before you upgrade</h2>
+<p>Use an isolated copy for upgrade testing. Keep the original host and its volumes intact.</p>
+<ol>
+<li>Take a <a href="deployment.html#backup-and-restore">complete system backup</a> with your current release. Record the SHA-256 and test recovery.</li>
+<li>Follow <a href="deployment.html#updating">Updating</a> for your starting version. A fully migrated 9.15.4 installation can keep its storage. You do not need to install 9.16 first. A 9.16 test build at schema 067 uses the same migration job. Build the dependency images before the outage and verify schema <strong>087</strong> before starting the API and poller.</li>
+<li>Look for devices with an address in <code>172.30.250.0/24</code>. TOD now <a href="install-and-upgrade.html#addresses-tod-now-refuses">reserves that network</a>.</li>
+<li>Tell people who never finished security setup. On an HTTPS installation they are asked to <a href="install-and-upgrade.html#sign-in-after-the-upgrade">finish it at sign-in</a> before they can do anything else.</li>
+<li>To roll back, restore your original version and its matching backup together. Changes since the backup will be lost. The <a href="install-and-upgrade.html#return-to-916-on-the-same-host">9.16 rollback procedure</a> applies only to a 9.16 source installation.</li>
+</ol>
+<h2 id="what-is-new">What is new</h2>
+<ul>
+<li><strong>A new interface.</strong> Four places replace the side menu: Overview, Network, Changes and Records. Search finds devices, pages and settings from anywhere.</li>
+<li><strong>Incidents.</strong> When a site loses its uplink, the devices behind it become <a href="incidents.html">one incident</a> with a timeline: alerts, logs, traps and who changed what on the router.</li>
+<li><strong>Alerts of every organization.</strong> A super admin can work through <a href="alerts.html#alerts-of-every-organization">one list</a> instead of one organization at a time.</li>
+<li><strong>Logs and traps.</strong> Routers and other equipment can <a href="logs-and-traps.html">send syslog and SNMP traps</a> to TOD. You choose which organization each sender belongs to.</li>
+<li><strong>Traffic flows.</strong> See <a href="traffic-flows.html">who used the bandwidth</a> on a link, from NetFlow, IPFIX or sFlow.</li>
+<li><strong>Service checks.</strong> Check TCP, HTTP and DNS from the server or a <a href="remote-agent.html#run-a-check-from-the-poller">configured remote poller</a>. Remote ping needs socket permission. Certificate expiry runs on the TOD server only. The server and the supplied poller do not run traceroute.</li>
+<li><strong>Link health.</strong> Links that lose packets, count errors or drop to a lower speed are <a href="link-health.html">named</a>.</li>
+<li><strong>Configure.</strong> One page of settings for a router, with each change shown in words and as commands before it is sent.</li>
+</ul>
+<p>The collector that receives logs, traps and flows is <a href="collector.html">off until you turn it on</a> and uses no resources until then.</p>
+<h2 id="what-changed">What changed</h2>
+<ul>
+<li>A device that comes back after an outage is seen within about two minutes. It could take 15.</li>
+<li>A template push that cuts TOD off from a router is now undone by the router itself within two and a half minutes. TOD reports it as reverted only once the router answers again.</li>
+<li>TOD copes with the limit of about ten SSH logins a minute in RouterOS 7.25. A refused login no longer ends a router's scheduled backups.</li>
+<li>Restore refuses a target that is not ready, and lists what to do, before it changes anything.</li>
+<li>The terminal image is built on Alpine and is a sixth of its former size.</li>
+</ul>
+<h2 id="known-limits">Known limits</h2>
+<ul>
+<li>On crowded topology maps, lines can still cross link captions. Use <strong>Hide link labels</strong> to follow the lines.</li>
+<li>An incident does not name a likely cause yet, and does not show what the network map looked like at the time. The terminal and the desktop companion do not show incidents.</li>
+<li>Changes made on the Configure pages, firewall rules included, are shown before they are sent but are not checked against the router again and are not undone by themselves. Use a template when a change could cut you off.</li>
+<li>An incident cannot be edited: alerts cannot be moved in or out of it, and it sends no notification of its own. The alerts in it do.</li>
+<li>Restore is refused when the backup's firewall or interface lists differ from the running ones, because TOD could not be sure of getting back in.</li>
+<li>On an installation without Internet access, signing in takes about five seconds while NATS is stopped.</li>
+</ul>
+<h2 id="licensing">Licensing</h2>
+<p>Prices and existing keys are unchanged. Community covers up to 250 devices on your own or affiliated networks. See <a href="licensing.html">pricing and access rules</a>.</p>
+<p><a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/10/manual.md">Version 10 manual</a></p>
+<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/10/release-notes.md">Source of this page</a></p>
+</article>
+</main>
+</body>
+</html>

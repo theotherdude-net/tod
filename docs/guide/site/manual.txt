@@ -1,0 +1,1362 @@
+# Start here
+
+## quickstart | Set up your first network
+Use a clean x86-64 Linux server and one test router. For a running system, follow the [upgrade guide](#manual/install-and-upgrade).
+1. Start the [V10 installation guide](#install). Verify the source archive before extracting it. Run `python3 setup.py`. Choose **Customize → Build from source** to follow the guide. **Recommended** pulls pre-built images from GitHub Container Registry.
+1. Finish [HTTPS setup](#manual/https). Sign in as the administrator, choose **Create my Secret Key** and save your Emergency Kit. Create one organization.
+1. [Add a router](#manual/devices). For a WireGuard connection, the guide shows where to [review, copy and paste the commands](#review-block).
+= Check the router’s last contact time and look for fresh CPU and memory readings.
+++ Server requirements
+Use Docker Engine 24 or later, BuildKit, Buildx, Compose 2.17 or later, Git and Python 3.10 or later. Allow at least 4 GB of RAM, fast local storage, internet access for the first build and a trusted HTTPS name.
+++ Where do I get the files?
+Get the V10 source archive (`.tar.gz`) and its trusted checksum file (`.tar.gz.sha256`) from the same build in the TOD release package. Use the named TOD archive. GitHub’s automatic source downloads have different checksums.
+!end
+@ agent-install deployment
+
+## evaluate | Evaluate TOD for your network
+TOD is self-hosted. You run it on your own Linux server to monitor MikroTik routers, UniFi sites, Proxmox clusters and SNMP devices. In the [sample incident](#manual/incidents), six devices share a gateway and go offline together. Check the port that changed against planned work before sending a technician.
+### What you’ll need
+- **A Linux server.** Use x86-64 and at least 4 GB of RAM. Check [software requirements](#manual/quickstart), [ports](#manual/deployment), trusted HTTPS and routes to the devices.
+- **An owner.** Assign someone to apply updates, check [backups](#manual/server-backup) and keep access to the server. Decide who responds when an alert arrives.
+- **A license.** [Check pricing](#manual/licensing) for your own equipment or for managing separate customer networks on one server.
+### Run a pilot
+1. [Set up TOD](#manual/quickstart) with one spare device on an isolated test network. Confirm that the last contact time advances.
+1. [Test a notification](#manual/channels). Check the offline rule and use a test recipient. Agree on how quickly the alert needs to arrive.
+1. Disconnect only the spare device. Note the time and when the alert arrives. Reconnect the device and check the recovery time in [alert history](#manual/alert-inbox).
+= Compare the alert time with your target. Can the next person on shift tell what happened and when service returned?
+++ Internet access and privacy
+**First build.** Plan for internet access. Preloading the four dependency images still leaves the application build or download. This guide has no tested air gap procedure.
+**Routine operation.** TOD checks licenses locally. By default the server asks MikroTik for RouterOS versions daily. These requests contain no device inventory.
+**When used.** Opening a map requests OpenStreetMap tiles through your server. Tile coordinates can reveal the area. Check destinations for cloud integrations, email and webhooks.
+**Setup diagnostics.** Off by default. Choose **Yes** in **Customize** to send setup results, timings and system details to `telemetry.theotherdude.net`. Reporting ends with setup.
+!end
+@ quickstart licensing
+
+## user-guide | Find your way around TOD
+Press **Ctrl K** or **⌘ K** to find a device, page or setting. On a phone, use the menu.
+| Start here | What you can do |
+| **Overview** | Review outages, alerts and incidents. |
+| **Network** | Open devices, maps, wireless clients, traffic and checks. |
+| **Changes** | Configure equipment, schedule upgrades and set maintenance windows. |
+| **Records** | Export reports, review changes and look up credential use. |
+| **Settings** | Manage accounts, alerts, organizations, connected services and VPN. |
++ A page is missing
+Select one organization first. Available pages depend on your role and the devices in that organization. A fleet without MikroTik devices may hide **Firmware**.
+!end
+@ incidents topology users
+
+## release-notes | What changed in V10
+**Overview**, **Network**, **Changes** and **Records** group daily tasks. Use the gear for **Settings**.
+- Add an optional [passkey](#manual/sign-in) or [sign in on your phone](#manual/phone) from your desktop.
+- [Incidents](#manual/incidents) group related alerts. Alerts still send notifications.
+- [Link health](#manual/link-health) shows errors, drops and speed changes.
+- [Service checks](#manual/checks) compare results from TOD and remote sites.
+- The optional [collector](#manual/collector) receives syslog, SNMP traps, NetFlow, IPFIX and sFlow.
+= Moving to V10? Check the [backup and recovery steps](#manual/install-and-upgrade) first.
+++ Before you make a change
+**Configure** previews the proposed change and commands. It sends changes without automatic rollback. For a change that might cut off management access, use a template and arrange a separate way back in.
+!end
+@ changes user-guide
+
+## agent-install | Install TOD with an AI agent
+Use a trusted agent on a new Linux server. If it finds an existing installation, stop and follow the [upgrade guide](#manual/install-and-upgrade).
+1. Choose the server, administrator email, HTTPS name and who can reach TOD. Agree on a database profile, web server and whether to enable the collector.
+1. Review the checklist with the agent. Have it check the server requirements, available ports and archive checksum before it installs TOD.
+1. Ask for the test results. The account owner signs in first and saves the Emergency Kit. Keep passwords, keys and customer exports out of chat.
+= Check readiness and HTTPS yourself before entering the administrator password.
++ Review and copy the installation checklist
+> Prepare The Other Dude V10 on the approved new host only. Confirm the host, network audience, administrator email, HTTPS name and proxy first.
+>
+> Check for existing TOD services, volumes and environment files. If any exist, stop before installing. Check resources, port conflicts, Docker with Compose 2.17 or later and BuildKit, Git and Python.
+>
+> Verify the supplied V10 source archive against a separately trusted SHA-256. Extract it in a new directory. Use Customize and Build from source. Confirm the database profile, web server and optional collector before installation. Keep credentials private.
+>
+> Check service readiness and trusted HTTPS. Report what passed and what remains. Leave administrator sign-in, the Emergency Kit and connecting devices to the owner.
+!end
+@ quickstart deployment
+
+## sign-in | Save your Emergency Kit and add a passkey
+On a new browser, your password and **Secret Key** unlock the vault. Save your **Emergency Kit** somewhere you can reach if you lose this computer. Keep your password separate. A passkey is optional unless your organization requires one.
+1. Use the same trusted HTTPS address on all devices. Open **Settings → Your account → Manage passkeys → Add passkey**.
+1. Confirm your password and Secret Key if prompted. Name the passkey and follow the device’s instructions.
+1. Save the eight single-use recovery codes separately from the kit.
+= Test sign-in. Keep a second working passkey before retiring the first.
+++ First time signing in?
+Enter your email and password. Choose **First time signing in, or no Secret Key?** and **Sign in**. Choose **Create my Secret Key**. Your browser shows the key once. Use **Download PDF → Save as PDF**. Open the file and check your email, sign-in address and every group of the key. Then tick the box in TOD and choose **I Have Saved My Emergency Kit**.
+++ How does multi-factor authentication work?
+A passkey adds a second check. A new browser can also ask for your Secret Key. **Remember this device** can save your Secret Key locally. TOD still checks your passkey after password sign-in.
++ I lost my passkey
+Use your password and Secret Key, choose recovery and enter an unused recovery code. Register a replacement passkey and keep the new codes. Replacement revokes earlier passkeys, codes and sessions. A password reset leaves MFA in place.
+!end
+@ phone https
+
+## phone | Sign in on your phone
+Use the same trusted HTTPS address on your phone and computer. Both need access to TOD.
+% phone
+1. On your computer, open **Settings → Your account → Sign in a phone**.
+1. Scan the QR code and check the address. In the installed web app, tap **Use desktop** instead.
+1. Tap **Show code**. Enter the eight characters on your computer within two minutes.
+1. Confirm the code came from your phone. Enter **Current password** and your **Secret Key** if asked. Choose **Approve sign-in**. With a passkey, follow the **Use passkey** prompt.
+= Check the account on the phone. Tap **Sign in on this phone** to open TOD.
+++2 Add TOD to your home screen
+The installed web app (PWA) still needs a connection to TOD.
+On **iPhone**, open TOD in Safari and choose **Share → Add to Home Screen**. Turn on **Open as Web App** if offered, then tap **Add**.
+On **Android**, open TOD in Chrome and choose **Install and create shortcut → Install** or **Add to Home screen**.
+Open the new icon and tap **Use desktop**. Keep the phone page open during approval.
++ The code expired or approval failed
+Check network or VPN access. Finish required passkey enrollment on the computer, then request a fresh code. Never approve someone else’s code.
++ Unlock your vault on the phone
+The phone has its own session. To unlock the local vault, use password sign-in with your Secret Key. Signing out also affects your other devices.
+!end
+@ sign-in account
+
+## account | Change your password or export your data
+Open **Settings → Your account**. Keep your Emergency Kit available.
+1. Choose **Change password**. Enter your current password and the Secret Key if asked.
+1. Enter and confirm the new password. Save the change. Keep any updated recovery material private.
+1. Verify that you can sign in with the new password.
+= The account opens and still requires any enrolled passkey.
++ Reset a password or replace a lost Secret Key
+Check your Emergency Kit first. After a reset, you may lose access to previously encrypted data. Enrolled passkeys still apply.
+If you need to reset, choose **Forgot password?** on the sign-in page. Enter your email and choose **Send Reset Link**. Follow the email, then sign in and save your new Emergency Kit. No message? Ask the administrator to check [outgoing mail](#manual/system-email).
++ Remove a remembered key
+On the device you want to forget, choose **Forget this device**. Keep your Emergency Kit available for the next sign-in.
++ Download your personal information
+Under **Settings → Your data → Download your data**, choose **Download**. Protect the JSON file. **Delete your account** removes the account permanently.
+!end
+@ sign-in phone
+
+## licensing | Choose a license and check pricing
+Count devices across the installation. For five branches of one company, use one organization with five [sites](#manual/sites). Adding a site doesn’t add a customer.
+@prices
+**MSP** lets you manage multiple customers on one server. Give each customer a separate [organization](#manual/organizations) for its devices and staff. One customer with five sites counts once and can have up to two named IT accounts across those sites.
+Open **Account → About → License** to check coverage. To request a key, email [license@theotherdude.net](mailto:license@theotherdude.net).
+++ Which license does my ISP or WISP need?
+Internet service alone doesn’t count as network management. Monitor 300 devices of your own for $499 once with Commercial. If you also manage a customer’s office network, choose MSP from the first customer, even if they never sign in. Subscribers can’t access TOD.
+++ Commercial updates
+Commercial includes 12 months of updates. Covered versions remain usable indefinitely. Optional update coverage costs $149 a year. An active MSP plan includes updates.
+++ Annual MSP pricing
+Starter covers up to 10 customers for $499 a year. That works out to $41.58 a month for one customer or $4.16 each for ten. Professional covers 50 for $1,499 a year. Unlimited costs $2,999 a year. Extra customers cost $50 a year each until the next plan costs the same or less.
++ Install a key and group customer sites
+A super admin can install or replace a key in **About**. Under **Ownership and customer groups**, mark your own organizations and use one group name for a customer’s sites. Review the entire list before **Save ownership and groups**. Grouping changes license counts only. It grants no access.
++ Confirm terms for your build
+TOD V10 is source-available under the **Business Source License 1.1 (BSL)**. Open **Terms of Service** on your server for the license and notices that came with your build. TOD verifies the signed key locally.
+!end
+@ evaluate users support
+
+## support | Get help with TOD
+For a device issue, check its last contact time and nearby devices. For a wider problem, ask a super admin to check **Settings → System health**.
+- [Email support](mailto:support@theotherdude.net) for installation or product issues. Commercial and MSP plans include email support during update coverage.
+- For a security issue, use the private form listed in `docs/SECURITY.md` in your V10 package. If you can’t open it, ask support how to report privately. Leave sensitive details out of email.
+++ What to include
+Give the build details from **Account → About**, operating system, browser, page, action and exact error. Include the expected result, time and time zone. Say whether this affects one device, one organization or the whole installation.
+! Remove names, addresses, keys, cookies and private configuration from examples. Keep your Emergency Kit, backups and environment files private.
+!end
+@ licensing deployment
+
+# Overview
+
+## overview | Check your network at a glance
+Select one organization. Start with **Overview** to see which devices need attention.
+% initial
+1. Compare the online count with the total. Check the active alerts to see when a device stopped responding.
+1. If several devices at one site are offline, open **Incidents** to check their shared path.
+1. Open a device for its latest readings. Compare the timestamp with the alert.
+= You can identify the affected devices and choose where to investigate next.
+@ alert-inbox incidents device-health
+
+## alert-inbox | Respond to an alert
+Open **Overview → Alerts**. Search by device, site, rule or message. Use severity or acknowledgement to narrow the list.
+% alert-inbox
+1. Check the affected device and start time. Use **Open incident** if related alerts need review.
+1. Choose **Acknowledge** so your team knows someone is working on it. The alert stays open.
+1. If you need a break from repeat notifications, choose **Silence** and set the interval.
+= Once the condition clears, check **History** for the resolution time.
++ An alert seems to be missing
+Check the **Maintenance** tab during planned work. For the rule and notification settings, select one organization before opening **Settings → Alert rules**.
++ Review several organizations
+As a super admin, choose **All organizations**. Check the organization on each row before acting. A failed acknowledgement stays selected. Other successful changes still apply.
+!end
+@ alerts incidents maintenance
+
+## incidents | Work through an incident
+Select one organization. Open **Overview → Incidents** or choose **Open incident** on an alert.
+% incident
+1. Check affected devices and upstream links. Compare the timeline with logs, traps and configuration changes.
+1. Choose **Acknowledge** for current firing alerts. Review later alerts separately.
+1. Record the fix in **Incident notes**. After recovery, choose **I verified this resolution** and share the note.
+= **Recovered** means all alerts cleared. The incident closes after 15 quiet minutes.
++ Where would you look first?
+All six devices sit behind **Harbor Gateway**. **What changed** shows `ether3` was disabled. The planned work mentions `ether4`. Check which devices use `ether3` and whether that change was planned before touching the link.
++ Keep a record for the next incident
+A verified, shared resolution appears under **What helped before**. Confirm what restored service before sharing. A nearby change in the timeline is a lead to investigate.
++ An alert stays open after closing an incident
+Closing an incident manually leaves firing alerts on the Alerts page. Verify current readings for each affected device.
+!end
+@ alert-inbox logs-and-traps configuration-comparison
+
+# Network
+
+## devices | Add a router or SNMP device
+Select one organization. Open **Network → Devices → Table → Add Device**. If you see **No devices yet**, choose **Add a device**.
+1. Choose **A device by address**, then **RouterOS** or **SNMP**.
+1. Enter the management IP and select a credential. Enter a display name if useful.
+1. Review the settings. Choose **Add Device**.
+= Open the device. Check the system name, address and most recent readings.
+++2 RouterOS settings
+Choose a credential profile or enter the router login. Keep **TLS (automatic)**. The router’s **api-ssl** service normally uses port `8729`. An administrator can [save a login](#manual/credentials) for reuse.
++2 SNMP settings
+Select an SNMP v2c or v3 credential. Discover interfaces to choose which to chart or keep the default [collection template](#manual/snmp-templates).
++ Add several devices
+Choose **Add Multiple** on the appropriate tab. Group devices by type and credential. Enter one address per line, submit and inspect each result before retrying.
++ A certificate or host key changed
+Compare the fingerprint through a trusted, independent connection to the device. Accept a replacement only after confirming the match.
+!end
+@ sites wireguard-services
+
+## device-health | Check one device’s health
+Choose the organization and open **Network → Devices**. Find the device by name or address.
+% traffic
+1. Select the device and choose **Device details**. Check **Overview** for its status and last contact.
+1. Choose **Health** and set the time range. Compare processor and memory readings where available.
+1. Look at **Alerts** and **Logs** for the same period. Use **Traffic** to inspect a busy interface.
+= Confirm the most recent data point falls inside the period you are investigating.
++ The chart is empty
+Widen the range and check the last successful poll. A gap means there was no measurement. Some devices and collection templates omit metrics.
++ A new device has the wrong identity
+Check the management address and selected organization. Verify any changed certificate or SSH fingerprint through an independent trusted connection before accepting it.
+!end
+@ traffic link-health alerts
+
+## remote-access | Open WinBox or SSH in the browser
+Sign in as a TOD operator or administrator. The saved router login needs permission for WinBox or SSH. TOD runs WinBox on the server.
+% tour-access
+1. Open **Network → Devices**. Select an online RouterOS device and check its name and address.
+1. Choose **WinBox**. If you see **SSH**, use the arrow beside it to switch. Allow up to 90 seconds on a busy server.
+1. Check the router name in the WinBox title bar. The connection uses a local address on the TOD server.
+1. **Minimize** keeps the session running. Use **Maximize** to return to full size.
+= When finished, choose **Close session** in the TOD bar above WinBox. For SSH, type `quit`.
+++ The router is online but I can’t connect
+The monitoring account in the installation guide can poll the router but cannot open WinBox or SSH. Check the saved device or profile login for the required RouterOS permission. WinBox also needs a trusted route to TCP 8291 on the router.
++ WinBox starts but the display stays blank
+Give TOD 30 seconds to retry, then choose **Reconnect**. If the display stays blank, ask the administrator to check the WinBox worker.
++ SSH reports an error
+SSH uses the device’s saved login. Confirm its permissions on the router. **Reconnect** opens a new shell after an interruption. **Close SSH** dismisses the terminal.
+!end
+@ terminal https
+
+## logs-and-traps | Read stored logs and traps
+To start receiving messages, [set up syslog](#manual/syslog) or [connect SNMP traps](#manual/traps).
+% logs-and-traps
+1. Open **Network → Devices**. Choose the sender, then **Device details → Logs → Stored**.
+1. Set the time range and source. Use **Search messages** or a minimum severity to narrow the list.
+1. Compare **Received** with **Device time**. For a trap, expand **Trap variables** to see the values.
+= Check that the message is from the intended device and falls in the period you are investigating.
++ Which log am I seeing?
+**Stored** shows events held by TOD. **On router** reads the router’s current log. SNMP-only equipment has no live router view.
++ Find older entries or missing periods
+Choose **Search older** or **Load older** where shown. A gap can represent missing records. Check [source health](#manual/source-health) before treating an empty period as quiet.
+!end
+@ syslog traps source-health
+
+## sites | Group devices by site
+For one company with five branches, select its organization and create five sites. Adding a site leaves the MSP customer count unchanged.
+1. Open **Network → Sites → New site**. Enter the site name. Add coordinates to place it on the map. Save.
+1. In **Network → Devices → Table**, select the devices. Choose **Assign to site**, pick a site and click **Assign**.
+1. For a tower, choose **Sectors → New sector**. Assign devices with their sector selector.
+= Open the site and confirm its devices and sectors.
++ Investigate a wireless link
+Open **Links** on the site or **Network → Wireless** across the organization. Compare the access point and client signal strength, CCQ, rates and time last seen.
+!end
+@ topology wireless site-alerts
+
+## wireless | Find a weak wireless link
+Open **Network → Wireless** with one organization selected.
+1. Check **Needs attention** for weak signal, low CCQ or a radio that lost its clients.
+1. Search for the access point or client. Compare signal in dBm, CCQ, transmit and receive rates and time last seen.
+1. For a single location, open **Network → Sites**, choose the site and select **Links**.
+= Check whether one client or several clients on the same access point show a change.
++ A device is missing on the site
+Check [site assignments](#manual/sites) and the device’s latest contact. For UniFi, confirm the device was added from the connected site.
++ Interpret an empty radio
+The attention list can include radios with no current clients after seeing clients in the past day. Check whether the site is expected to be occupied before changing settings.
+!end
+@ sites unifi-devices alerts
+
+## site-alerts | Watch how much of a site is offline
+Site rules evaluate the whole site. Review their results on the site page. They do not send channel notifications.
+1. Choose **Network → Sites** and open the site.
+1. On **Alerts**, choose **New rule**. Enter a name and select **Share of devices offline** or **Number of devices offline**.
+1. Set the threshold and choose **Save**.
+= The rule appears on the site’s **Alerts** tab. By default, the condition must hold for two five-minute checks.
+++ Choose a threshold
+With **Number of devices offline** set to `2`, three offline devices exceed the threshold. For a notification about individual devices, use a [device alert rule](#manual/alerts) scoped to the site.
++ Change or remove the rule
+Use **Edit** to adjust the threshold. **Delete** permanently removes the rule. **Resolve** applies to an alert that has fired.
+!end
+@ sites alerts
+
+## topology | Use the map and topology
+Use **Network → Map** for locations. Use **Network → Topology** for connections.
+1. Select one organization. On the map, choose an online RouterOS marker.
+1. Choose **Configuration**. **Configure** opens for that router.
+1. Use **Find a setting** and review pending changes.
+= Check the selected router and proposed commands before applying a change.
++ Trace a link
+Under **Topology → Discovery & Dude maps**, select a device for its status and address. Choose **Open** for details.
+Drag an empty area to pan. With focus on the canvas, hold **Space** and scroll to pan. Release **Space** to zoom. Toggle **Hide link labels** if lines cross the text.
++ Keyboard shortcuts
+Press **g** then **d** for Overview or **g** then **v** for Devices. Press the second key within a second.
+!end
+@ changes dude-import
+
+## dude-import | Import maps from The Dude
+Use the original **Dude database export**. This experimental import was tested with RouterOS 7.23.7. Your browser prepares the layout locally. Only the prepared layout goes to TOD when you request a preview.
+% dude-import
+1. As an administrator, select one organization. Open **Network → Topology → Discovery & Dude maps → The Dude maps**.
+1. Choose **Open Dude export** and select the original file. Check the counts. Expand **Review the layout data** to check names, addresses and services.
+1. Choose **Preview maps** to send the prepared layout to TOD. Check each map, its links and its service assignments.
+1. Choose **Save import** or **Discard preview**. **Replace saved import** overwrites the organization’s one saved layout.
+= View the saved diagram under **The Dude maps**. [Add devices and alerts](#manual/dude-monitoring) separately.
+++2 Supported files and limits
+Use a gzip-compressed tar archive with a standalone `dude.db` at its root. The filename can lack an extension. Both the archive and its expanded contents must fit within **64 MiB**. A layout can contain **500 devices** and occupy **2 MiB**. Each device needs one IPv4 address.
+Names and addresses remain in the layout. Preview the counts and rebuild monitoring and notifications separately.
++2 Save a copy or cancel
+Choose **Download layout JSON** inside the review. Keep this file private. To use it again, choose **Open layout JSON** in the same organization. **Discard file** clears the local review before you send anything.
++ Where is the link in an empty organization?
+Select one organization. On your own TOD server, open `/topology?map=true` after the server address. Choose **The Dude maps**.
++2 Convert with the command line instead
+Expand **Organization ID for the command-line converter** and copy the ID. Use Python 3.12 or later with SQLite deserialize support. From the V10 source directory, replace this sample ID and the paths. Write to a new file in a private directory outside the source tree.
+> umask 077
+> tenant=00000000-0000-4000-8000-000000000001
+> python3 scripts/dude_export.py /private/path/backup \
+>   --tenant "$tenant" > /private/path/layout.json
+Inspect the JSON before sharing it with TOD. The original export can contain stored logins.
++ Preview failed
+Choose a Dude database export. RouterOS scripts and whole-router backups use other formats. This experimental reader was tested with RouterOS 7.23.7. The archive must fit within 64 MiB both compressed and expanded. Allow up to 30 seconds. The layout limit is 500 devices and 2 MiB.
+For JSON, confirm the organization ID. For an original export, use a browser that supports gzip decompression or try the local converter.
++ Restore the previous map
+Keep the earlier JSON before replacing it. Open that file, inspect the preview and choose **Replace saved import**. Layout changes leave enrolled devices and independently created alert rules in place.
+!end
+@ dude-monitoring topology
+
+## dude-monitoring | Monitor devices imported from The Dude
+The saved layout preserves the diagram. Choose devices separately to begin polling.
+% dude-monitoring
+1. In the destination organization, open **Network → Devices → Table → Add Device**. In an empty organization, choose **Add a device**.
+1. Choose **A device by address**, then **RouterOS** or **SNMP**. Choose **Add Multiple**. Under **The Dude import**, choose **Open Dude export** and select the same file.
+1. Check names, addresses and the license estimate. Select a small group with one device type and credential. Check the login or profile before choosing **Add**. TOD will contact the devices.
+= Check each result before retrying. Look for fresh readings. For devices behind a gateway, see [downstream monitoring](#manual/downstream-monitoring).
+++2 Already have a device list?
+Choose **Open devices JSON**. To make one with the [local converter](#manual/dude-import), keep the same organization ID and add `--devices-only`. Use a new output file.
+> python3 scripts/dude_export.py /private/path/backup \
+>   --tenant "$tenant" --devices-only > /private/path/devices.json
++ Use a CSV device list
+With the TOD terminal tool installed, run `tod preview devices.csv --tenant "$tenant" > review.json` in a private directory. Set `tenant` to the selected organization’s ID first. Use UTF-8 CSV with **Name** and **Address** columns and one IPv4 address per device.
++ Turn on alerts from a saved map
+Expand **Service assignments**. For an eligible, matched CPU, memory or disk service, choose **Adapt for Alerts**. Enter a percentage and optional channel. Choose **Create disabled rule**. Review it under **Settings → Alert rules** before switching it on.
++ What stays separate?
+Rebuild unsupported checks and notification channels in TOD. Recovering a map leaves devices and new rules in place. Turn rules off under **Alert rules** before changing them.
+!end
+@ devices alerts
+
+## traffic | Read an interface traffic chart
+Use **Network → Traffic** to compare devices. Open a device’s **Traffic** section to inspect one interface.
+1. Choose the device, interface and a time range containing recent readings.
+1. Compare receive and transmit rates. Check the timestamps for gaps.
+1. Open **Link health** for errors and speed changes. If the collector receives flow records, choose **Flows** to investigate the traffic.
+= Check the interface name and time range before comparing charts or reporting peak rates.
++ Find an interface missing from a chart
+Reduce **Minimum peak** if a filter is hiding quiet ports. For an SNMP device, check which interfaces its collection template includes. A new rate needs two counter readings.
++ What does a gap mean?
+The last recorded value stays visible with its timestamp. A blank interval means no sample. A zero is a reading. Check last contact before interpreting the chart.
+++ Why do the totals differ from flows?
+An interface counts traffic independently of flow export. Sampling, unreported traffic and gaps can change coverage. Check the [Flows](#manual/traffic-flows) coverage messages.
+!end
+@ link-health traffic-flows capacity-forecast
+
+## link-health | Check a link for errors
+Open a device and choose **Traffic → Link health**. TOD checks the last 15 minutes and refreshes every minute while open.
+1. Select the interface. Note any flapping, rising errors or speed drop.
+1. Compare the same period in the traffic chart, logs and traps.
+1. Verify the link at both ends before deciding what caused a change.
+= After a repair, check a fresh 15-minute period with readings for the affected interface.
++ What triggers a finding?
+| Finding | What TOD observed |
+| Flapping | Three or more link-downs in 15 minutes. |
+| Errors rising | Errors grew over at least three consecutive intervals. With packet counts available, growth also exceeded one error per 10,000 packets. |
+| Speed drop | Speed fell at least 10% below the previous 24-hour median. |
++ Read the gaps
+**No findings** means TOD evaluated at least one measurement and found no issue. **Not known** means TOD could not calculate a measure. **No readings** means no measurements arrived for that interface in the window.
++ Get notified next time
+Open **Settings → Alert rules** and create a [link alert](#manual/link-alerts). Link health rules have no match preview.
+!end
+@ traffic-flows logs-and-traps
+
+## traffic-flows | Find what used a link
+[Set up flow export](#manual/flow-setup) if your router is new to TOD.
+% traffic-flows
+1. Open **Network → Traffic → Flows**. Pick one exporter and choose a range with recent traffic.
+1. Choose **Sources** for senders or **Destinations** for receivers. **Conversations** pairs them for up to 24 hours.
+1. Check the coverage messages before comparing **Bytes** and **Share**.
+= The table shows up to 25 groups. Confirm the stored time range covers the period in question.
++ Compare with an interface counter
+Choose a linked RouterOS interface. The comparison excludes the newest four minutes. Short ranges, missing interface numbers and counter restarts can prevent a comparison.
++ Estimated and as sent totals
+FastTrack, hardware forwarding and lost exports can lower totals. Two routers can report the same traffic. Compare one exporter at a time. In our RouterOS test, IPFIX and v9 gave a sampling rate. NetFlow v5 omitted it.
++ Interpret Applications
+A name marked **by port** is an estimate based on the port. **Time estimated** means TOD used arrival time.
++ No flows are visible
+Check **Traffic flows** under [source health](#manual/source-health). Verify the listener and fresh templates. A silent exporter leaves traffic volume unknown.
+!end
+@ flow-setup link-health
+
+## checks | Check a service from two places
+Use a TCP service that both the TOD server and the [paired poller](#manual/remote-agent) can reach.
+1. On the poller host, approve the service address in the installed `agent.json`. Use the example below. Restart the service and wait for the next heartbeat.
+1. As an organization administrator, open **Network → Checks → Add check**. Choose **TCP**. Name the check and enter the same address and the service port.
+1. Under **Run from**, select the TOD server and the poller. Set timing and failure thresholds.
+1. Choose a **Device** for alerts. Check **Enabled** and select **Add check**.
+= Open **Details**. Compare timestamps and results from both places. A silent poller leaves its result unknown.
++1 Approve one address
+Stop **TOD Agent** on Windows or `tod-agent.service` on Linux. Edit the installed file as an administrator. It’s in `Program Files\TOD Agent` on Windows or `/etc/tod-agent` on Linux.
+Add this top-level field alongside the existing settings. Separate fields with a comma. Replace the example IP with your service address. Keep `/32` to approve one IPv4 address.
+> "check_targets": {
+>   "networks": ["192.0.2.33/32"]
+> }
+Save and start the service. Pairing and SNMP assignments alone leave service checks off. Running once with `--once` skips them.
++ The poller is unavailable
+Check its last contact and the approved target. TCP, HTTP and DNS can run remotely. Ping needs socket permission on the host. Certificate expiry runs on the TOD server only. The server and the supplied poller do not run traceroute.
++ HTTP and alerts
+Use **GET** for a text match. Set **Expected status** and the text a working page returns. Choose consecutive failures per place and how many places must fail. Without a linked device, TOD records results without sending alerts.
++ Pause a check
+Choose **Edit**, clear **Enabled** and **Save**. **Delete check** removes stored results permanently.
+!end
+@ alerts remote-agent
+
+# Changes
+
+## changes | Review a configuration change
+Take a backup and confirm a second way to reach the router.
+1. Open **Network → Map** and select one online router. Choose **Configuration**.
+1. In **Configure**, use **Find a setting**. Enter the change.
+1. Check the device, proposed value and commands. Apply once.
+= Confirm the actual value on the router and check access through it.
+! In **Changes → Configuration**, confirming **Delete this entry?** sends the deletion immediately. Direct edits have no automatic rollback.
++ Repeat a change across routers
+Use [Templates](#manual/templates) to preview each target. After a connectivity loss, verify that the router responds before relying on a rollback.
+For [Bulk commands](#manual/bulk-commands), start with a small group. Check upstream warnings and the pending count under **Review on**. Read the result for each router.
++ Change a linked UniFi site
+Check the site name before **Apply to site**. A change can interrupt clients across several access points.
++ Restore the old value
+Use your alternate connection if needed. Compare the previous export with the new setting. Review and apply the old value, then confirm the router and downstream devices are reachable.
+!end
+@ scheduled-backups firmware
+
+## templates | Apply a RouterOS template
+Start with one online router, a verified backup and independent access. Choose the intended organization.
+1. Open **Changes → Templates**. Choose **New template** to prepare a reusable change, or open a reviewed template.
+1. Choose **Push**. Select the test router, then enter any requested variables.
+1. Review the commands rendered for that router. Check warnings about dependent devices before confirming.
+1. Check **Recent pushes** and verify the result on the router before adding other targets.
+= Confirm the expected setting, fresh readings and access to downstream devices.
++ The preview failed
+Select the device again to retry. Do not apply the template while variables, reachability or the rendered commands are uncertain.
++ Another push is running
+TOD pauses the second push until you resume it. Wait for the first to finish. Check the router and review the waiting changes. Under **Recent pushes**, open the paused push and choose **Resume**. With one router left, the button reads **Resume 1 remaining**.
++ The push interrupted access
+Use the independent connection to verify router state. TOD reports a rollback only after the device answers. Check the result before another push.
+!end
+@ scheduled-backups bulk-commands maintenance
+
+## bulk-commands | Review a command for several routers
+An operator or administrator can run a command against selected RouterOS devices. Test on one router first.
+1. Open **Changes → Bulk commands**. Enter a command. For example, `/system/resource/print` reads system resources.
+1. Under **Run it on**, select the intended devices. Choose **Review on** and check the device count.
+1. Check individual previews, gateways and affected downstream devices. Type the pending count to confirm, then choose **Run**.
+= Review every result. **Done** means the router accepted the command. Verify the expected state separately.
++ Stop or resume a run
+Use **Pause** to hold pending targets. **Resume** skips devices already attempted. **Stop** cancels remaining work. In-flight commands may finish.
++ A result is unknown
+Inspect the device before retrying. Keep secrets out of commands and comments because the run retains inputs and output. Runs accept up to 200 distinct RouterOS devices.
+!end
+@ templates maintenance scheduled-backups
+
+## scheduled-backups | Check router backups
+Select the RouterOS device. Open **Device details → Configure → Backups and restore**. Check the last successful backup.
+1. Choose **Back up now**. Before planned work, you can use **More backup actions → Save a checkpoint before changes**.
+1. Check the capture time, encryption status and files available for this revision.
+1. As an administrator, open **Settings → Fleet health** to find missed backups across devices.
+= Confirm a successful capture in the timeline. Verify the files you need before changing the router.
++ A scheduled backup is missing
+Check for an active capture before starting a manual backup. A failed or timed-out capture can leave that scheduled minute empty.
+If the API reports **Scheduled backup claim failed**, check Redis and clock synchronization across API workers. Each scheduled minute is independent. Keep upgrades outside the backup window.
++ Back up TOD itself
+A router backup covers the device. Keep a separate [server backup](#manual/server-backup) to recover TOD.
+!end
+@ configuration-comparison restore-device firmware
+
+## configuration-comparison | Compare two router backups
+Choose the router. Open **Device details → Configure → Backups and restore**. Both revisions need an `export.rsc` file.
+% compare
+1. Select the starting revision, then the one to compare with it.
+1. Choose **Compare selected**. Check the revision IDs to confirm the order.
+1. Choose **Split** for side-by-side exports or **Unified** for removed and added lines together.
+= Verify both files contain an export. Two empty files can also match.
++ The comparison times out
+Check access to both revisions. If needed, download the two exports and compare them on a trusted computer. Keep the files private.
+!end
+@ scheduled-backups incidents
+
+## restore-device | Restore a router configuration
+A restore replaces configuration and restarts the router. Schedule maintenance, save a current backup and arrange independent console access.
+1. Choose **Device details → Configure → Backups and restore**. [Compare the exports](#manual/configuration-comparison) and verify the target revision.
+1. Choose **Restore** for the revision with `export.rsc`. Review the impact. Cancel if the preview fails or shows unexpected changes.
+1. Only after verifying the target, acknowledge the restart and proceed. Allow time for the router to reconnect.
+= Check access, fresh measurements and affected services. Inspect the actual configuration before ending maintenance.
++ Which settings are excluded?
+Current router users, their passwords and certificates stay in place. Re-enter any needed secrets omitted from RouterOS exports. TOD refuses a restore when firewall rules or interface lists differ.
++ The router does not return
+An import error can trigger a recovery attempt and another reboot. Check the reported state from an independent console before considering another restore.
+!end
+@ scheduled-backups configuration-comparison maintenance
+
+## firmware | Schedule a RouterOS upgrade
+An upgrade can restart the router and interrupt devices behind it. Test one router first.
+1. Verify the backup, SSH host key and alternate access.
+1. Open **Changes → Firmware**. Select **Choose routers** beside the target version. Select devices and review the impact.
+1. Pick a maintenance window or enter a start time. A blank start runs the upgrade on confirmation.
+1. Read the confirmation, type the requested text and schedule.
+= After reconnection, review version and package checks. Verify fresh readings and downstream service.
+++1 Confirm update permissions
+The router login needs backup, package, SFTP and reboot permissions. Check the time zone shown. Allow extra time beyond the maintenance window.
++ The upgrade stopped
+Review the job error, backup status, existing package files and prior jobs. Resolve scheduled package changes first. Some package layout changes require the RouterOS updater.
+!end
+@ maintenance scheduled-backups
+
+## certificates | Install a router certificate
+An administrator can sign and install certificates for RouterOS devices. Confirm the organization and management path first.
+1. Open **Changes → Certificates**. If the organization needs an authority, choose **Create authority**. Record its SHA-256 fingerprint.
+1. Choose **Install certificates** and select a test router. Check the validity period for a new certificate.
+1. Check the target count, start the installation and keep the dialog open for the per-router results.
+= Confirm the router appears with its certificate and that TOD can still reach it.
++ Renew or revoke
+**Renew** signs and installs a replacement and retires the old certificate. **Revoke** is permanent. TOD stops verifying that identity until you install another certificate. Verify the target before typing its name.
++ The router already has a signed certificate
+An existing signed certificate waiting for installation keeps its original dates. Check the expiration date before relying on it.
+!end
+@ devices security
+
+## maintenance | Pause alerts for planned work
+Use a maintenance window for a planned reboot or upgrade. Select the right organization and sign in as an operator or administrator.
+% maintenance
+1. Open **Changes → Maintenance → Plan maintenance**. Name the window.
+1. Enter **Start** and **End** in the displayed time zone. Select just the affected devices.
+1. Check **Hold alerts for these devices until it ends**. Add the reason under **Notes** and choose **Save**.
+= Verify the affected devices and dates. While the window is active, see held alerts under **Overview → Alerts → Maintenance**.
++ Finish early or cancel the plan
+Choose **End now** for an active window. Delete a future window if the work is cancelled. Confirm fresh readings after work ends.
++ The window ended during the upgrade
+An upgrade can continue beyond the scheduled window. Check the job status before deciding whether to extend maintenance.
+!end
+@ firmware alert-inbox
+
+# Records
+
+## reports | Export a report
+Operators and administrators can open **Records → Reports**. Select one organization.
+1. Choose a report.
+1. Except for **Device Inventory**, select a start and end date. TOD includes both days in UTC. Use the same date twice for one day.
+1. Choose PDF for printing or CSV for a spreadsheet. Download the report.
+= Open the file and check the organization, dates and results before sharing.
++1 Compare report types
+| Choose | To export |
+| Device Inventory | Current fleet and device status |
+| Metrics Summary | Resource use by device |
+| Alert History | Severity, start and resolution |
+| Change Log | Recorded management actions |
++ Find one action or credential access
+Open the [audit log](#manual/audit). Administrators can review device credential use under [Transparency](#manual/security). These two pages follow your browser’s time zone. Each export includes up to 50,000 recent matches. Narrow the dates for older records.
+!end
+@ audit security incidents
+
+## audit | Find who changed a device
+Operators and administrators can open **Records → Audit log** for the selected organization.
+1. Narrow the log by device, action, day or part of a person’s email address.
+1. Open an entry and check the identity, timestamp and recorded action.
+1. Compare it with the device’s configuration history and alerts for the same period.
+= Match the recorded action to the correct device and time before including it in a handoff.
++ Export older entries
+The audit and transparency pages use the browser’s time zone. Their exports cover up to 50,000 of the newest matching rows. Narrow the dates to reach earlier entries. Reports use UTC.
++ No matching action appears
+A change made outside TOD may first appear in a later configuration snapshot. Compare exports and check device logs for more context.
+!end
+@ reports security configuration-comparison
+
+## security | Review access to credentials
+Organization administrators and super admins can check when TOD used a device credential.
+1. Select one organization. Open **Records → Transparency**.
+1. Find the device and time you’re investigating.
+1. Check **Records → Audit log** for related account activity or configuration changes.
+= Match the device, event and time before deciding whether to replace a credential.
++ Which values are encrypted?
+TOD sends new RouterOS credentials and CA private keys to OpenBao Transit for encryption. Each organization has a separate credential key. New keys use AES-256-GCM. The poller decrypts credentials when needed.
+Upgraded installations can retain older records under an earlier application key. Keep the keys and OpenBao recovery material your server requires. Protect the host, disks, logs, exports and backup files separately.
++ Retire access
+Review user roles, terminal keys, TOD API keys and controller credentials. Test each replacement before revoking the previous key.
+Your **Emergency Kit** holds the Secret Key for sign-in. A passkey adds an identity check. Store recovery codes separately.
+!end
+@ sign-in api-keys install-and-upgrade
+
+# Settings
+
+## terminal | Open the TOD operator terminal
+This optional text dashboard shows one organization’s devices, alerts and traffic over SSH. Use [browser SSH](#manual/remote-access) for a router shell.
+1. Select the organization. Open **Settings → Terminal access**. Name the key, paste your OpenSSH public key from the `.pub` file and choose **Add SSH key**.
+1. By default, only the TOD server can connect directly to `127.0.0.1` on port `2222`. Run the displayed command there or connect through your approved SSH jump host. Browser access is independent.
+1. Compare the host fingerprint with Settings before accepting.
+= Confirm the organization and press **?** to browse views.
++ Keyboard reference
+| Key | Action |
+| **0**, **1**, **2** | Overview, devices, firing alerts |
+| **/**, **Enter** | Find a device, open its details |
+| **g**, **c** | Traffic, CPU and memory charts |
+| **o**, **x** | Stored logs and traps, flows |
+| **r**, **t**, **Esc** | Reload, change theme, go back |
++ Retire a terminal key
+Keep your private key on the workstation. In **Terminal access**, check the key name and choose **Revoke** to remove access.
+!end
+@ logs-and-traps traffic-flows
+
+## channels | Send a test notification
+As an operator or administrator, select one organization. Open **Settings → Alert rules → Channels → Add Channel**.
+% channels
+1. Choose **Email**, **Webhook** or **Slack** and give the channel a short name. Use a test destination you control.
+1. Enter the delivery details for that type and choose **Save**.
+1. Choose **Test** beside the saved channel. Check the inbox, webhook receiver or Slack channel.
+= The test appears at the intended destination. Next, select this channel under **Tell** on an [alert rule](#manual/alerts).
++2 Email settings
+Enter **Send alerts to**, choose **Mail provider** and confirm **Server** and **Port**. Match the provider’s TLS setting. Use **TLS from the first byte** for implicit TLS such as port 465. Enter the sending account and **Send as** address. **Send a test** in the form needs the password again when editing.
++2 Webhook or Slack settings
+For **Webhook**, enter the approved HTTPS receiver in **Webhook address**. For **Slack**, create an Incoming Webhook for the intended channel, then enter its URL under **Slack webhook address**. Keep each address private.
++ The test is missing
+Check the error beside the channel. Your server may restrict destinations. A successful send means the receiver accepted it. Check delivery logs and junk mail if the inbox is empty.
++ Stop using a channel
+Review rules under **Tell** before deleting the channel. **Delete** permanently removes the channel. An offline rule without selected channels sends to every available channel.
+!end
+@ alerts system-email
+
+## alerts | Set up an alert rule
+This example warns after three consecutive CPU readings above 85%. Use an operator account or higher and [test a channel](#manual/channels) first.
+% alerts
+1. Open **Settings → Alert rules → Add Rule**. Choose a site under **Applies to**, such as **Harbor Point**. Name the rule **High CPU**.
+1. Choose **CPU Load (%)**. Set **Operator** to `>`, **Threshold** to `85` and **Duration** to `3`.
+1. Choose **Warning** and select your channel under **Tell**, such as **Operations email**. Check **Preview matches**.
+1. Check **Enabled**, then choose **Create**.
+= The enabled rule shows the intended condition. When three polls in a row exceed 85%, check **Overview → Alerts** and the destination.
++3 What does Preview matches check?
+It uses the latest readings from the past ten minutes. It skips duration, overrides and maintenance, and sends no notifications. One normal reading resets the consecutive count.
++ A rule fires but no message arrives
+Check **Tell**, test the channel and check maintenance. A new threshold rule with no channel shows alerts only in TOD. The built-in offline rule sends to all channels when none are selected.
++ Can logs or flows trigger this rule?
+Syslog messages, traps and flow records do not open alerts in V10. Use a supported device metric, link rule or [service check](#manual/checks).
++ Pause or undo a rule
+Switch the rule off under **Alert rules**. Use **Edit → Update** to adjust it. **Delete** permanently removes a custom rule.
+!end
+@ alert-inbox site-alerts link-alerts
+
+## link-alerts | Get notified about an unstable link
+Check the device’s **Traffic → Link health** panel first. You need an operator account or higher.
+1. Choose **Settings → Alert rules → Add Rule**. Choose a scope and name the rule.
+1. Choose **Link-downs in 15 minutes**. For a warning on three link-downs, use `>=` and `3`.
+1. Choose the number of consecutive checks, severity and channels under **Tell**. Check **Enabled** and choose **Create**.
+= Review the condition in the rule list. Each check uses the worst interface on each device over the past 15 minutes.
++ Watch for rising errors or slower links
+Choose **Intervals in a row with link errors rising** or **Link speed below its 24-hour median (%)**. Suggested thresholds are three intervals and 10% respectively. Zero represents a healthy link.
++ A preview is missing
+Link rules have no match preview. Check the actual interface readings in **Link health**. If a device omits a counter, the corresponding measure may be unknown.
++ Stop notifications
+Turn off the relevant rule under **Settings → Alert rules**. Changing its scope or threshold affects every matching device.
+!end
+@ link-health channels
+
+## unifi | Connect a UniFi site
+Sign in over HTTPS as a super admin. Select the organization that will monitor this site.
+% unifi
+1. Open **Settings → Connected services → Connect UniFi**.
+1. Use **Site Manager** (the default) or choose **Local Network**. Enter the connection details.
+1. Choose **Test and list sites**. Confirm the organization, select **Site to monitor**, such as **Harbor Point**, then choose **Connect site**.
+= The site opens in **Inventory**. [Choose the devices to monitor](#manual/unifi-devices) next.
+++1 Start from Devices instead
+Open **Network → Devices → Table → Add Device**. For an empty organization, choose **Add a device**. Then choose **A controller → Connect UniFi**.
++2 Local Network details
+Enter the controller’s private LAN IPv4 address. TOD connects over HTTPS on port `443`. Use a dedicated read-only key from **UniFi Network → Integrations** in **Local Network API key**. A self-hosted Network Server on port `8443` won’t work in this field. Use a controller that serves the UniFi integration API on 443.
++2 Site Manager details
+Use a dedicated read-only **Site Manager API key**. Copy the **Console ID** after `/consoles/` in the console’s Site Manager URL. TOD contacts `api.ui.com`.
++ The local certificate is rejected
+If the certificate names a host, enter that name under **Certificate hostname**. For private TLS, verify the fingerprint independently and supply only the trusted public certificate or CA in PEM format. Leave the file empty for a publicly trusted certificate.
++ The site is missing or already connected
+Check that the key is for this connection type and can read this site. Each site connects once per console. Use **Manage site** for an existing connection.
++ Disconnect a site
+**Manage site → Connection settings → Disconnect site** removes the saved connection and key. Revoke the key at its source if nothing else uses it.
+!end
+@ unifi-devices devices
+
+## unifi-devices | Add UniFi devices and check readings
+Open **Settings → Connected services → Manage site → Inventory** for your [connected site](#manual/unifi).
+% unifi-devices
+1. Under **Choose devices to monitor**, select devices individually or use **Select this page** for up to 25.
+1. You can select a device only if it has an address that isn’t already in use. Choose **Add to Devices**.
+1. Choose **Open device**. Check the linked record under **Network → Devices**.
+= Allow up to five minutes for **Monitoring** to show readings.
++ Add individual port graphs
+The controller supplies health and uplink data. Choose **Optional SNMP setup** or **SNMP interfaces**. Select the device and enter its LAN address and read-only SNMP v2c community on a trusted management network. Check UDP `161` access. Select interfaces, save and wait for two readings before opening **Traffic**.
++ Change a connection or rotate its key
+Choose **Manage site → Connection settings → Change connection**. Check that the site and all linked devices match before **Save connection**. Verify a successful poll before retiring the old key. File-managed sites use server configuration.
+!end
+@ unifi link-health
+
+## proxmox | Monitor Proxmox VE guests
+A super admin connects the cluster. TOD refreshes inventory every five minutes.
+1. Prepare a dedicated Proxmox account and read-only token.
+1. Select one organization. Open **Settings → Connected services → Connect Proxmox VE**.
+1. Enter the cluster name, HTTPS origin with port, combined token and any required public CA certificate. Omit the API path.
+1. Choose **Test connection**. Check the inventory. Choose **Connect and choose devices**, select resources and **Save fleet**.
+= In **Network → Devices**, filter by **Proxmox VE**. Guest IP addresses can be blank.
++1 Set the Proxmox permissions
+Use privilege separation. Grant both the account and token `Sys.Audit`, `VM.Audit` and `Datastore.Audit` on the selected objects. Check permissions on both if a guest is missing.
++ Get notified when a guest stops
+Under **Manage fleet**, enable **Alert if stopped** for a VM or container that should always run. A stopped, paused or suspended reading opens a critical alert, even at enrollment. A running reading resolves it. Unknown readings leave the state unchanged.
+All email and webhook channels in that organization receive the alert and recovery. Turning off the option closes the alert silently.
++ Replace a saved token or disconnect
+For a connection created in TOD, open **Connection settings** and use the same origin and CA. Confirm a successful sync before revoking the old token. To disconnect, review and remove enrolled entries in TOD, choose **Disconnect** and revoke the token at Proxmox.
+!end
+@ alerts users
+
+## remote-agent | Pair a remote poller
+Use a remote poller at a site TOD cannot reach directly. The host needs outbound HTTPS to TOD and a trusted certificate.
+% remote-agent
+1. Select one organization. As its administrator, open **Settings → Connected services → Enroll remote poller**. Choose **Windows x64**, **Linux x64** or **Linux ARM64** under **Remote host**.
+1. Download and verify the installer before starting the timer. If your server has no package, [Build from source](#manual/agent-build).
+1. Enter a site label and polling interval. You can start with no devices. Choose **Generate pairing code** and keep the window open.
+1. Confirm the **TOD HTTPS address** works from the site. Choose **Download agent.json** and transfer the file unchanged. Use the separate code within ten minutes.
+1. Follow the Windows or Linux steps below. Keep the pairing code out of files and commands.
+= In **Remote pollers**, look for **Connected** and a recent contact time. Approve targets on the host before expecting readings.
++2 Check the installer
+Compare the SHA-256 with a trusted copy for the same build. On Windows use `Get-FileHash .\TOD-Agent-V10-windows-x64.exe`. On Linux use `sha256sum` followed by the filename. If unsure of the CPU, run `uname -m`. Use x64 for `x86_64` or ARM64 for `aarch64`.
++5 Windows x64
+Open **TOD Agent Setup** on a Windows desktop and approve installation as an administrator. Choose **Browse** and select `agent.json`. Verify the site and enrollment ID. Choose **Copy code** in TOD, paste the code into setup and choose **Install and pair**. Confirm the server.
+After first contact, open **Services** and check that **TOD Agent** is running. It starts with Windows under its own service account.
++5 Linux with systemd
+Keep the installer and `agent.json` together. Open a terminal in that directory. Run the command for your CPU.
+**Linux x64**
+> sudo sh ./TOD-Agent-V10-linux-x64.run ./agent.json
+**Linux ARM64**
+> sudo sh ./TOD-Agent-V10-linux-arm64.run ./agent.json
+Verify the site and enrollment ID, then confirm. Paste the code at the hidden prompt. Wait for **Connected**. Check the service with `systemctl status tod-agent.service`.
++ Service checks at this site
+Approve [one check target](#manual/checks) in the installed agent file before selecting the poller under **Run from**. Keep its private state on fast local storage. A busy mechanical disk can delay writes.
++ Add the first monitored device
+Use **Assignments** to choose an existing device or **Add remote device** to create a monitoring entry. Start with one device the host can reach. **Assignments** replaces the entire list.
+Stop the service before editing the installed `agent.json`. Use `/etc/tod-agent/` on Linux or `Program Files\TOD Agent` on Windows. Keep the ID, origin and token path. Under `snmp`, approve the same address and its local profile. See the complete example in `docs/10/remote-agent.md` in the source package.
+Store the read-only device login in the profile’s private `snmp.conf` on the host. Grant the service read access. Restart it and check **Show all results**. Interface rates need two successful samples.
++ No contact or expired code
+Check DNS, the clock and certificate trust on the host. Make sure the proxy forwards the authorization header. For a lost or expired code, revoke the pending enrollment and generate a new file and code. For a paired host, keep its token and retry with the installer.
++ Update or retire the host
+On Windows choose **Update or repair** or **Remove**. On Linux run the installer with `--update` or `--remove` in place of the JSON path. Removal leaves settings and private state for recovery. Revoke the enrollment in TOD to retire the host.
+!end
+@ agent-build checks remote-telemetry
+
+## agent-build | Build from source
+Use this optional route to build the remote poller or its service installer. Start with the verified V10 source package.
+1. Install Rust 1.94 or newer with Cargo and a C compiler for SQLite. Run the steps for your build machine below.
+1. Verify the resulting program or installer. Keep the package with its SHA-256 checksum.
+1. [Enroll the remote poller](#manual/remote-agent) for the host that will run it. Choose either the installer or manual pairing.
+= Confirm a recent contact time in **Settings → Connected services → Remote pollers**.
++1 Linux executable
+From the source root, run the tests and build a native executable.
+> cd remote-agent
+> cargo test --locked
+> cargo build --release --locked
+> ./target/release/tod-agent --version
++1 Linux x64 service installer
+Use a Linux x64 build host with a matching musl C toolchain, Rustup and Python 3.12 or later. Start in `remote-agent`.
+> rustup target add x86_64-unknown-linux-musl
+> cargo test --locked
+> cargo build --release --locked --target x86_64-unknown-linux-musl
+> python3 installer/build_linux.py target/x86_64-unknown-linux-musl/release/tod-agent
+> sh target/installers/TOD-Agent-V10-linux-x64.run --verify
++1 Linux ARM64 service installer
+Use an ARM64 Linux host with the ARM64 musl C toolchain, Rustup and Python 3.12 or later. Start in `remote-agent`.
+> rustup target add aarch64-unknown-linux-musl
+> cargo test --locked
+> cargo build --release --locked --target aarch64-unknown-linux-musl
+> python3 installer/build_linux.py target/aarch64-unknown-linux-musl/release/tod-agent
+> sh target/installers/TOD-Agent-V10-linux-arm64.run --verify
++1 Windows x64 executable
+Install the MSVC C++ build tools, Windows SDK and Rust MSVC toolchain. Open **x64 Developer PowerShell** at the source root.
+> Set-Location remote-agent
+> cargo test --locked --target x86_64-pc-windows-msvc
+> cargo build --release --locked --target x86_64-pc-windows-msvc
+> .\target\x86_64-pc-windows-msvc\release\tod-agent.exe --version
++1 Windows x64 service installer
+Use the same Windows build tools with Rustfmt and Clippy. In x64 Developer PowerShell, run this from `remote-agent`.
+> .\installer\windows\build.ps1
+The script runs the tests, embeds the agent and license notices and prints a SHA-256 for `target\installers\TOD-Agent-V10-windows-x64.exe`. It leaves the program unsigned. For a fully cached build, use `-Offline`.
++3 Pair the executable manually
+Use a dedicated, unprivileged account and a private directory. Put the executable and downloaded `agent.json` there. Test the template before pairing. Paste the code only when prompted. Run once to check contact.
+**Linux**
+> ./tod-agent agent.json --check-setup
+> ./tod-agent agent.json --pair
+> ./tod-agent agent.json --once
+**Windows PowerShell**
+> .\tod-agent.exe .\agent.json --check-setup
+> .\tod-agent.exe .\agent.json --pair
+> .\tod-agent.exe .\agent.json --once
+The first command checks the empty template offline. For continuous polling use the same account and paths without `--once`. For a service, use the installer before pairing or follow the manual service steps in `docs/10/remote-agent.md`. Run only one process per enrollment.
++ Offer downloads in TOD
+Before building the frontend, put the verified installers and `SHA256SUMS` in `frontend/agent-installers/`. Each line needs the lowercase SHA-256, two spaces and the exact installer name. Only matching packages appear in **Remote host**. The files are public. Keep settings and codes separate.
+!end
+@ remote-agent remote-telemetry
+
+## syslog | Send RouterOS logs to TOD
+Start the [collector](#manual/collector) first. Keep a backup of the router’s logging settings. Use an account allowed to change logging.
+% syslog
+1. Open **Settings → Connected services → Logs, traps and flows → RouterOS setup commands**.
+1. Set **Address the router sends to** to the collector’s reachable address. Confirm **Syslog port**, normally UDP `514`.
+1. On the correct router, open **New Terminal** in WinBox. Review the generated **Commands**. For syslog alone, apply only the `/system logging` lines.
+1. Once the collector sees a message, [assign the syslog sender](#manual/sender) and [refresh broker permissions](#manual/grants).
+= After a new log event, open the device’s **Logs → Stored**. Check the message, timestamp and device name.
++ Verify delivery with one test message
+After assignment and the broker update, use WinBox **New Terminal** on your test router to generate one informational log message.
+> :log info "Harbor lab check"
+Open **Log** in WinBox, then search **Logs → Stored** in TOD for `Harbor lab check`. Verify the device, time and message. The example uses **Harbor Gateway** at `192.0.2.33`.
++3 Sample RouterOS logging commands
+These RouterOS 7 lines illustrate the remote action and four topics. Use the values generated for your site. Check for an existing `tod` action before adding another.
+@commands syslog
++ No messages arrive
+Confirm the destination, UDP port and source address. Verify that the router produced an event on a selected topic since assignment. Check [source health](#manual/source-health).
++ Stop forwarding
+Restore the prior logging rules. Remove only the topic entries and remote action added for TOD. Remove the syslog assignment and refresh the grants. Previously stored messages remain until cleanup.
+!end
+@ sender logs-and-traps traps
+
+## traps | Receive SNMP traps from RouterOS
+A trap is an event the router sends. SNMP polling alone will not generate traps. Start the [collector](#manual/collector) on a trusted network.
+% traps
+1. In **Settings → Connected services → Logs, traps and flows**, open **RouterOS setup commands**. Enter the collector address.
+1. Record the router’s SNMP state, trap targets and generators. Review the `/snmp set` line against those settings.
+1. Use WinBox **New Terminal** on the intended router. For traps alone, apply the reviewed SNMP line, preserving any existing destinations you need.
+1. Wait for a normal event. [Assign the trap sender](#manual/sender), then [refresh broker permissions](#manual/grants).
+= After another trap, check **Logs → Stored** and filter by **SNMP traps**.
++3 Sample RouterOS trap command
+The command enables SNMP and sets a trap destination. Check access restrictions before applying it. TOD’s generated command uses UDP `162`.
+@commands traps
++ A trap is missing
+TOD accepts v1 and v2c traps. It does not accept v3 traps or informs. The router’s community provides no sender verification here. Confirm the `trap` listener, even if syslog already works.
++ Stop forwarding
+Restore the previous SNMP and trap settings. Preserve any polling service you still need. Remove the trap assignment and refresh broker grants.
+!end
+@ sender logs-and-traps syslog
+
+## flow-setup | Export RouterOS traffic flows
+Start the [collector](#manual/collector). Save existing settings and targets. FastTrack packets bypass Traffic Flow. Hardware forwarding can also leave gaps.
+% flow-setup
+1. Open **Settings → Connected services → Logs, traps and flows → RouterOS setup commands**. Enter the collector address.
+1. Review **Flow export commands**. The generated command selects all interfaces and sends IPFIX to UDP `2055`. Confirm which interfaces you may monitor.
+1. On the correct router, open **New Terminal** in WinBox. Apply the two reviewed `/ip traffic-flow` lines for your network.
+1. Once exports arrive, [assign the netflow sender](#manual/sender) and [refresh broker permissions](#manual/grants).
+= Wait a few minutes. Open **Network → Traffic → Flows**. Choose the exporter and a range containing recent traffic.
++3 Sample RouterOS flow commands
+A one-minute active timeout sends updates during a long connection. The second line adds the destination. Avoid duplicate targets.
+@commands flow-setup
++ Another exporter or missing templates
+TOD also accepts NetFlow v5 and v9 on UDP `2055` and sFlow v5 on UDP `6343`. Assign sFlow under `sflow`. For IPFIX and v9, allow a fresh template to arrive after assignment. IPFIX waits 90 seconds after a minute closes, then publishes on a ten-second cycle.
++ Stop exporting
+Remove only TOD’s target. Restore the prior interfaces, timeouts and enabled state. Remove the sender assignment and refresh grants.
+!end
+@ traffic-flows sender source-health
+
+## sender | Assign a sender to a device
+As a super admin, select one organization. Check the device is already there. Assign each listener separately.
+% sender
+1. Open **Settings → Connected services → Logs, traps and flows → Senders on the local listener**.
+1. Find the address and listener, such as `192.0.2.33` on `syslog`. Expand the sender list if needed.
+1. Choose **Assign**. Pick the correct device, such as **Harbor Gateway**. Check the named organization and confirm.
+1. Have the server administrator [refresh broker grants](#manual/grants). Wait for new data.
+= Look for a new event on the intended device. **Receiving** can reflect other senders on the same source.
++1 The sender section is missing
+Send a new event from the router. The list appears after TOD sees an unmatched or assigned sender. Allow a minute for the report and 30 seconds for the page to refresh. Still missing? [Check the collector](#manual/collector).
+++2 Which listener?
+| Data | Listener |
+| Syslog | `syslog` |
+| SNMP traps | `trap` |
+| NetFlow or IPFIX | `netflow` |
+| sFlow | `sflow` |
++ The sender has the wrong address
+Docker Desktop and OrbStack can hide senders behind a bridge address. Leave the bridge unassigned. Each listener needs the router’s own source address. Use a host that preserves it. For [remote sites](#manual/remote-telemetry), check the routed path to the collector.
++ Correct or remove an assignment
+Find the assigned sender, verify its address and listener, choose **Remove** and confirm **Remove assignment**. Refresh grants. Existing events stay with the original device.
+!end
+@ grants source-health
+
+## source-health | Check whether telemetry is arriving
+As an organization administrator, open **Settings → Connected services → Logs, traps and flows**.
+% source-health
+1. Look for **No collector report since**. If it appears, ask the administrator to check the collector.
+1. Find **Syslog**, **SNMP traps** or **Traffic flows**. Check the latest timestamp and any dropped counts.
+1. Compare this with **Logs → Stored** on the device or **Traffic → Flows** for that exporter.
+= **Receiving** means at least one event arrived in the last 24 hours. Check for the specific recent event you expect.
++ Not configured or Listening
+**Not configured** means no sender is assigned for this source. **Listening** means an assignment exists but no event arrived in the past day. Before assignment, TOD keeps only the address and count. Check the listener, address and grants, then wait for a fresh event.
++ Understand dropped counts
+The count covers records TOD received and discarded or evicted at the storage limit. It cannot count UDP packets lost before arrival. **Could not be passed on for storage** is a reason to review broker grants.
++ I assigned the wrong device
+Stop forwarding, remove the incorrect assignment and refresh grants. Confirm ownership before assigning it again. Existing records remain in their original location.
+!end
+@ sender grants telemetry-recovery
+
+## wireguard-services | Connect a router over WireGuard
+Use an organization administrator account. Confirm the router can reach TOD’s UDP endpoint, usually port `51820`.
+1. Open **Settings → VPN**. Choose **Enable VPN** if needed. Check **Server address**.
+1. For a new router, open **Network → Devices → Table → Add Device**. In an empty organization, choose **Add a device**. Select **A device by address → VPN**. Enter the monitoring login and choose **Next**. For a saved device, choose **Settings → VPN → Add router**.
+1. [Review and copy the commands](#review-block) before switching to WinBox. Run them once on the intended router.
+= **Connected** means the tunnel answered within the last three minutes.
+++ Plan address space
+Each organization has one `/24` with up to **253** addresses shared by router peers and downstream aliases. A license change does not expand this pool. A recent handshake confirms the tunnel exchanged packets. Check fresh device readings separately.
++3 Reopen the commands
+Choose **Setup** beside the router under **Settings → VPN**. Keep the setup block private. It contains a key for that router.
++ The router shows Last seen or Never connected
+**Last seen** gives the latest answer. **Never connected** means no answer yet. Check the actual endpoint, UDP port and route from the router. Changing **Server address** in TOD leaves existing routers on their previous address.
++ Forward one service
+In **Downstream monitoring**, choose the gateway and reserve a target address. Select only the services you need. Choose **Review forwarding**. Check addresses and protocols before applying the plan. Choose **Test selected services** before enrollment.
+!end
+@ downstream-monitoring devices
+
+## downstream-monitoring | Monitor a device behind a gateway
+Check the WireGuard gateway’s handshake and its connection to your SNMP device.
+1. As an administrator, open **Settings → VPN → Downstream monitoring**. Choose the gateway.
+1. Pick a device from a saved layout or enter a unique name and private IPv4 address. Reserve its tunnel address.
+1. Review and apply the gateway rules. Enter the community over HTTPS.
+1. Choose **Test ping and SNMP**. Check the device name and object ID. Choose **Enroll and start polling**.
+= Verify new readings. Inventory shows the tunnel address. The Dude map keeps the original address.
++2 Two sites use the same LAN address
+Set the gateway’s site first if the target should inherit it. Use distinct target names. Each target gets a separate tunnel address from the organization’s shared pool.
++3 Check gateway rules
+Review routing and firewall order with the site administrator. Restrict read-only SNMP access to the gateway’s LAN address. Wait for the gateway reload. A successful SNMP test enables enrollment.
++ Retire a target
+Review the services and devices using the mapping. Remove the corresponding forwarding rules before retiring the binding or releasing its address.
+!end
+@ wireguard-services devices
+
+## organizations | Create an organization
+Use [Sites](#manual/sites) for branches of one company. Ask a super admin to create a separate organization when users, devices and records need to stay separate.
+1. Open **Settings → Organizations → New Organization**.
+1. Enter a unique name and optional description. Choose **Create organization**.
+1. Select the new organization in the header before adding users, sites or devices.
+= Check the organization name in the header and the empty device list before adding equipment.
+++ Why did I get an MSP warning for a branch?
+TOD initially marks only the oldest organization as **Owned**. In **Account → About → License → Ownership and customer groups**, mark each organization that belongs to you or an affiliate as **Owned**. Review the list and choose **Save ownership and groups**.
+++ Manage customer sites
+Leave customer organizations unchecked. Give organizations for the same customer one group name. They count once for [MSP pricing](#manual/licensing) and keep their own users and data.
++ Correct a name
+Find the organization and choose **Edit**. Use **Save** after checking the new name. Deleting an organization is a separate, destructive action.
+!end
+@ users sites licensing
+
+## users | Add users and choose roles
+As an organization administrator, open **Settings → Users & access**. As a super admin, open **Settings → Organizations** and click the user count beside the organization.
+1. Choose **Add User**. Enter the person’s name, email address and initial password.
+1. For a managed customer, select **Client IT** or **Internal staff**. Client IT accounts can be operators or viewers.
+1. Choose the lowest role that covers the work. Confirm the organization and select **Add User**.
+= Check the email and role in the intended organization’s user list.
++3 Compare roles
+| Role | Access |
+| Viewer | Read devices and alerts. |
+| Operator | Handle alerts and change device configuration. |
+| Administrator | Manage the organization, including its users. |
+| Super admin | Manage the entire installation across organizations. |
++ Require passkeys
+An organization administrator with a working passkey and recovery codes can require enrollment for administrators and operators or for everyone. Have users save recovery codes before they rely on MFA.
+!end
+@ sign-in licensing
+
+## fleet-health | Find gaps in fleet monitoring
+As an administrator, select one organization and open **Settings → Fleet health**.
+1. Choose **Monitoring coverage**. Look for gaps between last contact and the most recent sample.
+1. Open **Backup health** to compare the last capture, file checks and schedule.
+1. Use **Configuration drift** to compare the latest snapshot with the approved baseline.
+= Open an affected device to confirm the finding before making a change.
++ Approve a baseline
+Review the exact snapshot and confirm the change was intended before using **Approve as baseline**. Approval changes the reference for future comparisons.
++ Fix an upstream relationship
+Open **Dependencies**. Check the actual network path before choosing **Edit upstream**. Review related devices and verify the recorded relationship after saving.
+!end
+@ capacity-forecast scheduled-backups incidents
+
+## capacity-forecast | Forecast capacity
+1. As an organization administrator, open **Settings → Fleet health → Capacity forecast**. Select a device.
+1. Review CPU, memory and disk use. For traffic estimates, choose an interface and enter its capacity in decimal Mbps.
+1. Set a threshold from 60% to 100% in five-point steps. The default is 90%.
+= Compare the dashed line with the daily averages. Forecast settings leave alert rules unchanged.
++ When an estimate is missing
+TOD checks 28 days of complete six-hour UTC periods. It needs at least 80% coverage, 23 usable days, a current observation and coverage near the beginning. Two missing days in a row leave too large a gap.
+Changing the interface clears the previous speed. Enter its actual capacity again.
++ How far ahead can I plan?
+A rising trend with R² of at least 0.60 gives an estimated time to threshold up to 90 days ahead. Daily averages can hide short spikes. Check detailed traffic before sizing a link.
+!end
+@ link-health alerts
+
+## system-health | Check the whole installation
+A super admin can open **Settings → System health**. These measurements cover the server across organizations.
+1. Review **Infrastructure**, including **WireGuard tunnels**, for availability and handshake age.
+1. Compare the API and poller views over the same time range. Choose **Refresh** for the latest data.
+1. Before an upgrade, open **Checks & diagnostics** and review reported problems.
+= Confirm the affected service is responding and that the relevant devices have fresh readings.
++ Monitoring is off
+General server metrics require the Prometheus overlay and a recreated API service. WireGuard status remains available separately. A dash means a sample is missing.
++ Share diagnostics
+Inspect the downloaded bundle before sharing. Check free space on the Docker and database hosts separately. Keep environment files and backups private.
+!end
+@ deployment server-backup support
+
+## credentials | Save a device credential
+As an organization administrator, select the organization that owns the equipment.
+1. Open **Settings → Device credentials → New device credential**.
+1. Choose **RouterOS**, **SNMP v2c** or **SNMP v3**. Name the credential for its purpose.
+1. Enter the required login or SNMP details. Choose **Create device credential**.
+= The saved credential appears under **Shared device credentials** and can be selected in **Add Device**.
+++ Which fields do I need?
+RouterOS requires the device account and password. SNMP v2c uses a community. SNMP v3 uses the security name, level and applicable passphrases. Use an account limited to the required tasks.
++ Replace a shared credential
+Review **Device assignments** first. Test the replacement with one device. Check fresh readings across every affected device before removing the previous credential.
+!end
+@ devices snmp-templates security
+
+## snmp-templates | Choose what to collect with SNMP
+Use a collection template for the readings and object identifiers a device supports. Keep device credentials separate.
+1. Open **Settings → SNMP collection templates**. Copy a built-in template or choose **New SNMP collection template**.
+1. Name the template. Under **What it collects**, add a reading by OID and name, or choose **Open a MIB file**.
+1. Review the reading types and units, then choose **Save**. Start with a single authorized test device.
+= Check the saved template under **Yours** and confirm the expected readings on the device.
++ One value is missing
+Verify the OID, instance and support on that device. An SNMP credential can restrict which values the device returns. For graphs, check the interface selection and wait for two readings.
++ Try a change without editing a shared template
+Use **Copy** to create a separate template. Keep the previous assignment until the new readings have been checked.
+!end
+@ credentials devices link-health
+
+# Server
+
+## deployment | Verify a new server
+For a fresh installation, follow the [guided setup](#install). In an existing installation, run `python3 setup.py` from the installation directory to open the maintenance menu.
+1. Choose **Check services**. Wait for **All checked services are running.**
+1. If a service is still starting, give it a minute and check again. Use the details below to investigate a failure.
+1. Finish [HTTPS](#manual/https), choose **Test HTTPS** and sign in at your trusted address.
+= Check for fresh readings on a device and [send a test notification](#manual/channels).
++ Ports to plan for
+Send browser traffic to HTTPS on TCP `443`. The Caddy example also uses TCP `80`. Keep the local frontend, API and terminal ports `3000`, `8001` and `2222` off the public internet.
+Allow UDP `51820` when using [WireGuard](#manual/wireguard-services). Only approved senders need the [collector ports](#manual/collector).
++ Setup failed partway through
+Keep `.env.prod` and all volumes. Fix the error in a second terminal, then choose **Retry**. If you exited after an application build or download failed, run the two commands setup printed, in order. Stop if the first one fails.
+Check services, finish HTTPS and [add the collector](#manual/collector) if needed. Replacing settings generates new passwords.
+++ Which installation path should I use?
+**Recommended** generates passwords and selects HTTPS. Only the server can connect directly to the [SSH text dashboard](#manual/terminal) by default. Enter your administrator email and domain. **Customize** also offers build, email and diagnostics settings. Use **E** to edit or **Q** to cancel at review.
+++ Which database profile?
+The PostgreSQL memory limit is **compact** at 512 MiB for a small fleet, **standard** at 1 GiB for frequent polling and **large** at 2 GiB for heavier queries. Leave RAM for the other services.
++1 Check the Compose services
+> docker compose -f docker-compose.yml -f docker-compose.prod.yml \
+>   --env-file .env.prod ps -a
+A local build can take several minutes. Check that migrations exited with code 0. With the collector, use [the full service list](#manual/collector-settings).
++2 Check API readiness
+> curl -fsS http://127.0.0.1:8001/health/ready
+A response from `/health` alone confirms only that the API is alive.
++ Review a running installation
+As a super admin, open **Settings → System health**. Review the API, poller and WireGuard tunnels. A missing sample leaves a gap even when the service is running.
+!end
+@ configuration install-and-upgrade
+
+## https | Put TOD behind HTTPS
+HTTPS encrypts the connection between your browser and the web server. Use one DNS name your computers and phones can reach. Your web server needs a certificate for that name.
+% https
+1. During setup, enter the domain and select your web server. The example uses Caddy. Choose **Skip** if you manage the proxy yourself.
+1. Review the draft in `proxy-drafts/`. Back up the active configuration, keep the upstream ports private and validate the changes before reloading.
+1. Choose **Test HTTPS** at setup or run `python3 setup.py` and choose it later. Open the site in a browser before signing in.
+= A super admin can repeat the check in **Settings → This installation → HTTPS → Test HTTPS**. Look for the certificate expiry date.
++1 When can setup activate Caddy?
+On a fresh host with a running Caddy 2 service and an empty or stock Caddyfile, setup can validate, back up and reload the site. Check the hostname and upstream ports before answering **y**. If configuration succeeds, continue to the test.
+++ What does the HTTPS choice change?
+**Yes** sets TOD’s browser address to `https://` and lets you prepare the web server configuration. Your firewall controls who can reach it. If you already handle HTTPS, keep **Yes** and skip the draft.
+Use **No** only in an isolated lab. Plain HTTP skips the draft and the HTTPS test. Browser traffic is unencrypted and the first sign-in flow changes.
+++ Already running a web server?
+Set `APP_BASE_URL` and `CORS_ORIGINS` to your HTTPS origin. Follow the [server settings](#manual/configuration) procedure. The button in Settings tests the existing address. It leaves the web server configuration alone.
++3 What does the test check?
+Only an explicit test contacts the configured HTTPS host on port 443 from the server. It checks the certificate and TOD’s health response without following redirects. If the test fails, check DNS from the server, certificate trust and the path to `/api/health`. For other ports, test in your browser.
++2 Default proxy destinations
+The draft assumes a proxy on the host. Inside a container, loopback points to that container.
+| Traffic | Destination |
+| Web interface and `/ws/ssh` | Frontend on `3000` |
+| `/api/` including live events and WinBox WebSockets | API on `8001` |
++ Live updates stop behind the proxy
+Check browser SSH, WinBox, WebSocket upgrades and event buffering. Confirm access logs exclude authorization headers, cookies and query strings.
+!end
+@ deployment remote-access
+
+## configuration | Review server settings
+Keep `.env.prod` private. Use a protected copy for review.
+1. Match the running installation’s configuration to the change you plan.
+1. Review the resulting service configuration in a private terminal.
+1. Apply the change to every service that reads the setting. Retain the previous environment and matching data for rollback.
+= Check readiness, sign-in and the affected task before ending maintenance.
++1 Sign-in and browser settings
+| Setting | What to check |
+| `ENVIRONMENT` | Use `production` for the running installation. |
+| `APP_BASE_URL` | Use the HTTPS origin people visit, including the port if needed. |
+| `CORS_ORIGINS` | Allow only intended HTTPS origins. Remove old HTTP entries before enabling passkeys. |
++1 Device access and VPN settings
+| Setting | What to check |
+| `TOD_DEVICE_DENY_CIDRS` | Retain TOD’s service network when replacing the reserved network list. |
+| `TOD_VPN_SITE_ROUTES` | Review every entry. One invalid route can stop all server checks. |
+| `WINBOX_WORKER_TOKEN` | The API and browser WinBox worker need the same installer-generated value. |
+!end
+@ https deployment checks
+
+## system-email | Configure system email
+A super admin manages mail for the installation. For alert delivery, set up a separate [notification channel](#manual/channels).
+1. Open **Settings → This installation → System email → Set up email**.
+1. Choose **Provider**. Confirm the server, port, TLS mode, sending account and **Send as** address.
+1. Enter a destination you control under **Send a test to**, then choose **Test and save**.
+= Check both the confirmation in TOD and the message in the intended inbox.
++ The mailbox stays empty
+Review the sending account, provider restrictions and mail server delivery logs. If the server uses implicit TLS, select the option for TLS from the first byte.
++ Replace a saved password
+Enter the new value before testing. Leaving the password field blank preserves a saved password. Retain the previous working settings privately until delivery is verified.
+!end
+@ channels support
+
+## collector | Start the collector
+Enable this optional service to receive syslog, SNMP traps and traffic flows. Limit the UDP ports to trusted senders on the upstream firewall.
+% collector
+1. On a new server, answer **y** at **Receive syslog, SNMP traps and traffic flows?** Press **Enter** to leave it off. On an existing server, use the collector-only option below.
+1. Enter the Docker host’s private IPv4 address that the routers can reach. Review the address and ports before confirming.
+1. Select one organization in **Settings → Connected services → Logs, traps and flows**. Send a new event. [Assign the sender](#manual/sender) and [refresh broker permissions](#manual/grants).
+= Send another event. Look for **Receiving** and a recent timestamp under the intended device.
+++1 Add to an existing installation
+As the installer account, run this in the directory with `.env.prod`. You can also run `python3 setup.py` and choose **Set up the collector only**.
+> python3 setup.py --collector
+Allow a short interruption while the broker and API restart. Confirm with **y**. Setup keeps the database, poller and existing `.env.prod`. Repeating the command preserves the current grants and can restart a stopped collector.
++1 Custom installation or missing image
+The wizard needs the standard production Compose stack, installed images and support for multiple environment files and `up --wait`. For other stacks, use [manual launch settings](#manual/collector-settings). Keep the existing configuration in place.
++ Which UDP ports does the router use?
+Point the router to the host port. Docker maps it to a different internal port for syslog and traps.
+| Source | Host | Container |
+| Syslog | 514 | 5514 |
+| SNMP traps | 162 | 5162 |
+| NetFlow or IPFIX | 2055 | 2055 |
+| sFlow | 6343 | 6343 |
++ The section or sender is missing
+Use an administrator account. Super admins must select one organization. Check the overlay and profile. Send from the router. Allow up to 90 seconds for the [sender list](#manual/sender) to update.
++ The collector fails to start
+Allow at least 1,280 MiB of JetStream storage for the three telemetry queues, plus space for existing streams and broker overhead. Check all three queues before sending live data.
++ Turn collection off
+Stop the collector first and confirm its final health report. Remove its overlays and profile, restore the base API and broker configuration and check that the listeners are gone. Preserve the database and broker volumes. The API continues to schedule hourly cleanup independently.
+!end
+@ syslog traps flow-setup
+
+## collector-settings | Check collector launch settings
+For a collector added by setup, use the service check below. The numbered steps cover custom Compose stacks. Start in the V10 installation directory.
+1. Set the collector image, restricted address and separate broker password in the **launch environment**. Keep `NATS_COLLECTOR_PASSWORD` out of the shared `.env.prod` file.
+1. Use the supplied starter policy or prepare a private grants file. Preserve any active file.
+1. Add `docker-compose.collector.yml` after your existing files. Enable the `collector` profile.
+= Confirm **api**, **nats** and **collector** in the service list before [starting the stack](#manual/collector).
++ Check a collector added by setup
+Use the overlay, both environment files and profile whenever you recreate services. For source builds add `-f docker-compose.build.yml` before the collector overlay.
+> docker compose -f docker-compose.yml -f docker-compose.prod.yml \
+>   -f docker-compose.collector.yml --env-file .env.prod \
+>   --env-file .env.collector --profile collector ps -a
+Back up `.env.collector` and `docker-data/collector/collector-grants.conf` privately. Use `up -d` in place of `ps -a` to start the services.
++1 Select the image and address
+Set `COLLECTOR_IMAGE` to the matching local poller image. The collector never pulls an image. Set `COLLECTOR_HOST_IP` to a single reachable IPv4 address on a restricted interface.
+Use a separate random password for the collector’s broker account. Keep the launch environment private.
++2 Create the grants file once
+The default loads the bundled starter. Before assigning devices, choose an unused private path NATS can read. Copy the starter once. Switching paths later requires recreating the NATS service with the new mount. A reload keeps the old path.
+> umask 077
+> export COLLECTOR_GRANTS_FILE=/private/path/collector-grants.conf
+> cp -n infrastructure/helm/files/collector-grants.conf "$COLLECTOR_GRANTS_FILE"
+The template permits health reports and acknowledgments. A blank file lacks those permissions. To store events, [refresh grants](#manual/grants) after assignment.
++3 Check a custom production stack
+> docker compose -f docker-compose.yml \
+>   -f docker-compose.prod.yml -f docker-compose.collector.yml \
+>   --env-file .env.prod --profile collector config --services
+Avoid printing the full configuration. To start, use the same options with `up -d` in place of `config --services`.
+!end
+@ collector grants
+
+## grants | Refresh collector permissions
+After changing a sender assignment or restoring TOD, a server administrator must update NATS.
+1. Generate a private candidate file from the current assignments.
+1. Check the organization and binding IDs. Validate the broker configuration with that file.
+1. Back up the active grants. Update the mounted file in place, then reload NATS.
+= Confirm the broker logged **Reloaded server configuration**. Verify fresh data for retained senders and no new records for removed assignments.
++1 Generate the candidate
+The example uses a collector added by setup. For source builds, add `-f docker-compose.build.yml` before the collector overlay. On a custom stack, use its private launch environment and omit `--env-file .env.collector` if the file is absent.
+> umask 077
+> candidate=$(mktemp -d)
+> docker compose -f docker-compose.yml \
+>   -f docker-compose.prod.yml -f docker-compose.collector.yml \
+>   --env-file .env.prod --env-file .env.collector --profile collector exec -T api \
+>   python -m app.collector_grants > "$candidate/collector-grants.conf"
+Continue only after a successful export. The sender list shows the device and listener. Compare `tenant_id` and `id` from `telemetry_active_bindings` with each event or flow subject.
++2 Validate without changing the broker
+Use the same shell. Set `NATS_IMAGE` to the exact local NATS image used by this installation. Supply the three passwords through the protected process environment. Keep their values out of commands and logs.
+> cp infrastructure/helm/files/nats.conf "$candidate/"
+> cp infrastructure/helm/files/collector.conf "$candidate/"
+> docker run --rm --pull=never --network none \
+>   -v "$candidate:/etc/nats:ro" \
+>   -e NATS_API_PASSWORD -e NATS_POLLER_PASSWORD \
+>   -e NATS_COLLECTOR_PASSWORD "$NATS_IMAGE" \
+>   -t -c /etc/nats/collector.conf
+Stop if validation fails. Correct the configuration in isolation and repeat the check.
++3 Apply the approved file
+Setup uses `docker-data/collector/collector-grants.conf`. For a custom location, verify `COLLECTOR_GRANTS_FILE` points to the file already mounted from the host. If you need a new path, [update the launch settings](#manual/collector-settings) first. Keep a private backup. Write the validated contents into that file without replacing it by rename. The broker mounts that single file read-only.
+Use the same Compose files and profile to send **HUP** to **nats** alone. Check its log before allowing collection to resume. Keep the backup private and remove the temporary candidate when done.
++ The reload fails
+Keep collection suspended. Correct the configuration and regenerate permissions from verified assignments. The API cannot reload NATS.
++ Every sender stopped
+Check the collector report and clock synchronization. More than 4,096 active assignments or a snapshot over 900 KiB suspends the entire set.
+!end
+@ collector-settings sender source-health
+
+## remote-telemetry | Collect logs and flows from a remote site
+Use the [central collector](#manual/collector) over a trusted, routed path. A [remote poller](#manual/remote-agent) can collect readings and run [service checks](#manual/checks) without receiving router traffic.
+1. Confirm the router can reach the central collector. Verify that the path preserves the sender’s address.
+1. Configure [syslog](#manual/syslog), [traps](#manual/traps) or [flows](#manual/flow-setup). Check the observed address before [assigning the sender](#manual/sender).
+1. [Refresh broker permissions](#manual/grants) and send another event.
+= Confirm a new event appears on the intended device. If sites share a translated address, leave the source unassigned.
+++ Can the poller act as a collector?
+Remote UDP reception and the collector VPN overlay are experimental. This version has no supported setup path for their sender assignments. Pairing a poller or entering a site label cannot authorize a sender.
+!end
+@ remote-agent collector grants
+
+## telemetry-recovery | Keep and recover telemetry
+As an organization administrator, open **Settings → Connected services → Logs, traps and flows**.
+1. On the source, choose **Retention**. Select 1 to 90 days. The default is 30 days.
+1. Before shortening the period, check the date and event count. **Delete and save** schedules permanent deletion during cleanup.
+= Verify the saved period for the correct source. Each organization has a 2 GiB allowance per source. Older days can expire sooner.
++ Restore stored data
+Stop ingestion. Restore [the server backup](#manual/server-restore) in isolation. Compare organization counts, timestamps and assignments. Review revocations and retention, then [refresh broker permissions](#manual/grants) before resuming.
+The dump includes committed events and stored flow records. Raw packets and pending broker messages are outside the dump.
++ Keep history after changing an assignment
+Previously stored events remain in the original organization. Deleting a device removes its assignment and device reference. Deleting the organization removes its telemetry.
+!end
+@ grants server-backup collector
+
+## server-backup | Back up the TOD server
+Plan a short maintenance window. The supplied script briefly stops OpenBao to copy the key store.
+1. Run `./scripts/backup.sh` from the current installation. Check that it reports a completed archive.
+1. Keep the archive private. Record the SHA-256 value in a separate protected inventory.
+1. Confirm OpenBao is running and unsealed. [Rehearse a restore](#manual/server-restore) on a clean, isolated host.
+= Verify older device exports can be read and an existing account can sign in to the isolated copy.
++ What must stay together?
+The database holds the inventory and revision history. The Git store holds configuration files. OpenBao holds encryption keys. The environment holds recovery material. Protect the archive as carefully as the live installation.
++ Include the collector
+Keep a separate protected copy of `.env.collector` and `docker-data/collector/collector-grants.conf` if present. See [collector settings](#manual/collector-settings). You’ll need to regenerate permissions after restoring.
++ The backup was interrupted
+Check that the key store started again and unsealed. Keep the last known good archive. Fix the reported cause before retrying. An incomplete run leaves recovery unverified.
+!end
+@ server-restore install-and-upgrade
+
+## install-and-upgrade | Upgrade an existing installation
+Use the **Updating** section of `docs/DEPLOYMENT.md` from the matching V10 source package. The fresh setup wizard is for new hosts.
+1. [Back up TOD](#manual/server-backup) with the running version. Rehearse on copies. Keep the previous files, data and environment together for rollback.
+1. Check **Settings → System health → Checks & diagnostics**. Prepare matching images, storage and environment settings.
+1. During the window, stop old writers. Finish storage migration and run the migration service before starting the new API and poller.
+= Check sign-in, older encrypted backups, fresh device readings, test notifications and any collector sources.
++ Review the deployment environment
+In the new source directory, use `python3 scripts/upgrade_env.py .env.prod` on a protected copy before new Compose commands. Confirm the matching image tag, database URLs, broker settings, volume paths and project name.
++ Production migration example
+Use the installation’s exact Compose files and approved environment. Include `docker-compose.build.yml` for source builds. Check the exit status before starting the updated stack.
+> docker compose -f docker-compose.yml -f docker-compose.prod.yml \
+>   --env-file .env.prod run --rm migrate
++ Verification failed
+Keep access closed. Stop the new stack. Recover the earlier images, deployment settings and original data as one set. An older API cannot safely serve the upgraded database.
+!end
+@ server-backup server-restore system-health
+
+## server-restore | Rehearse a server restore
+Use a clean isolated host with Docker, Python 3, Git, matching V10 files and images, and an empty data directory. Keep it from polling equipment or sending alerts.
+1. Retrieve the trusted archive and its independently recorded SHA-256.
+1. Before running setup, use the matching `scripts/restore.sh` from the release directory. Stop if the target check or checksum fails.
+1. On success, use the Compose command printed by the script. Check sign-in, alert history, stored credentials and multiple older backups.
+1. Restart the isolated stack and repeat the checks.
+= Confirm historic data can be decrypted and that the API can write to its Git store, firmware cache and WireGuard directory.
++ Restore command
+Set the variables below to the separately recorded digest and the full archive path in a private shell. Use a backup from a trusted operator.
+> ./scripts/restore.sh --sha256 "$TRUSTED_BACKUP_SHA256" "$BACKUP_PATH"
++ Review access before going live
+Review passkeys, recovery codes and sessions from the backup date. With the collector off, restore its saved settings and grants file. Check sender assignments and [refresh broker permissions](#manual/grants). Before resuming normal operation, confirm a test event reaches the right device.
++ A check fails
+Leave the target isolated and preserve the original archive. Correct the reported preconditions. An unavailable decryption sample still needs a manual check.
+!end
+@ server-backup telemetry-recovery
+
+# API
+
+## api | Connect a script to TOD
+Use the installation’s HTTPS address. Choose one organization.
+1. Check [allowed methods and paths](#manual/api-key-routes). Create a dedicated key with the smallest set of scopes required.
+1. Send the key in the HTTP **Authorization** header as a bearer token. Omit browser cookies. Keep keys out of URLs, logs and command arguments.
+1. With `devices:read`, try `GET /api/tenants/{tenant_id}/devices`. Replace `{tenant_id}` with the key’s organization UUID.
+= Compare the result with **Network → Devices** for that organization.
++ Request denied
+| Reply | Check |
+| 401 | Missing, expired or revoked key. |
+| 403 | Organization mismatch, missing scope or route reserved for a signed-in user. |
++ Names in the API
+Device credentials use `credential-profiles`, SNMP collection templates use `snmp-profiles` and remote pollers use `agents`. Interactive Swagger and ReDoc pages are available in development only.
+!end
+@ api-keys local-agent
+
+## api-keys | Create or replace a TOD API key
+Sign in as an organization administrator or super admin. Choose one organization.
+1. Open **Settings → TOD API keys → Create TOD API key**. Name it for the tool and task.
+1. Choose only the needed permissions and set an expiry date. Read and write scopes are independent.
+1. Choose **Create Key**. Save it in a secret manager. TOD displays the full key once.
+= Test an intended request and confirm the organization.
++2 Review sensitive scopes
+Configuration backups and device logs can contain private information. A firmware key can start an upgrade and restart routers.
++2 Give an MSP access to one site
+Choose **Grant MSP evidence access to one site**. Select the site, set a future expiry date and leave all other scopes off. The key expires at midnight UTC on that date.
++ Change permissions or rotate a key
+Create a replacement, update the tool and check a request. On the previous key choose **Revoke → Revoke Key**. Revoke an exposed key immediately.
+!end
+@ api api-key-routes local-agent
+
+## api-key-routes | Look up API key permissions
+Find the method and path for your task. Use the organization UUID for `{tenant_id}`. Every other ID must belong to that organization. A key can use only the listed routes.
+@api
+@ api-keys api
+
+## local-agent | Connect an AI assistant
+The experimental local MCP companion reads one organization. A hosted model may receive results. Check your client’s sharing settings first.
+1. On macOS or Linux, activate a private Python 3.11 or newer environment. Install the companion from the matching source.
+1. Create a [short-lived API key](#manual/api-keys) with `devices:read` and `alerts:read`. Add `logs:read` only for redacted logs. Save the key privately.
+1. Create a profile. Use the generated arguments and absolute path to `tod-local` in your local stdio MCP client.
+= Ask for up to five offline devices. Compare last contact times with **Network → Devices**.
++1 Install the companion
+Run the following in the matching source directory.
+> python -m pip install './local-agent[mcp]'
++3 Prepare the profile
+Replace the example HTTPS address, organization UUID and file paths. Use a new profile for each organization.
+> profile="$HOME/.config/tod/office.json"
+> tod-local agent setup --config "$profile" \
+>   --origin https://tod.example.org \
+>   --tenant 00000000-0000-4000-8000-000000000001 \
+>   --key-file "$HOME/.config/tod/office.key"
+> tod-local context inventory --config "$profile" --limit 5
+Check permissions, expiry, the certificate and evidence search if setup fails.
++ Limits and removal
+The companion reads individual alerts. Use TOD for grouped incidents and changes. To disconnect, remove the MCP server from your client and revoke its key. Earlier conversations may still contain results.
+!end
+@ api-keys remote-agent

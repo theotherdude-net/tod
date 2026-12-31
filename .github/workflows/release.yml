@@ -1,0 +1,187 @@
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+env:
+  IMAGE_PREFIX: ghcr.io/theotherdude-net/tod
+  SERVICES: api poller frontend winbox-worker terminal
+
+jobs:
+  installers:
+    uses: ./.github/workflows/installers.yml
+    permissions:
+      contents: read
+
+  verify:
+    needs: installers
+    name: Build and verify release images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      tags: ${{ steps.tag.outputs.tags }}
+      checksum: ${{ steps.archive.outputs.checksum }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Validate release tag
+        id: tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/test_release.py
+          python3 scripts/bump_version.py --check
+          tags=$(bash scripts/release_tags.sh)
+          echo "tags=$(echo "$tags" | paste -sd ' ' -)" >> "$GITHUB_OUTPUT"
+
+      - name: Install Trivy
+        uses: aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514 # v0.2.6
+        with:
+          version: v0.74.0
+          cache: false
+
+      - name: Scan source and locked dependencies including test tools
+        run: trivy fs --scanners vuln,secret --include-dev-deps --severity HIGH,CRITICAL --exit-code 1 .
+
+      - name: Reserve disk space for the OpenBao compiler on the ephemeral runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RUNNER_ENVIRONMENT" == github-hosted && "$RUNNER_OS" == Linux ]]
+          df -h /
+          sudo rm -rf -- /usr/local/lib/android/sdk /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          df -h /
+
+      - name: Build local dependency images
+        run: |
+          for service in openbao prometheus postgres redis wireguard mailpit; do
+            docker build -f "infrastructure/dependencies/Dockerfile.$service" \
+              -t "tod-local/$service:10.0.0" infrastructure/dependencies
+            if [[ "$service" == openbao || "$service" == prometheus ]]; then docker builder prune --all --force; fi
+          done
+          df -h /
+
+      # Keep build peaks sequential. Do not expose registry credentials here.
+      - name: Get the installers built from this revision
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.installers.outputs.bundle_id }}
+          path: frontend/agent-installers
+          merge-multiple: true
+
+      - name: Verify local downloads before building the frontend
+        run: |
+          cd frontend/agent-installers
+          test "$(wc -l < SHA256SUMS)" -eq 3
+          sha256sum --check --strict SHA256SUMS
+
+      - name: Build local images
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker build -f infrastructure/docker/Dockerfile.api -t tod-api:release .
+          docker build -f poller/Dockerfile -t tod-poller:release ./poller
+          docker build --build-arg VITE_BUILD_VERSION="$(cat RELEASE)" -f infrastructure/docker/Dockerfile.frontend -t tod-frontend:release .
+          docker build --platform linux/amd64 -f terminal/gateway/Dockerfile.bundled -t tod-terminal:release ./terminal
+          docker build --platform linux/amd64 -f winbox-worker/Dockerfile -t tod-winbox-worker:release ./winbox-worker
+
+      - name: Reclaim intermediate build cache before image scans
+        run: |
+          docker builder prune --all --force
+          df -h /
+
+      - name: Verify nginx configuration and OpenBao restart
+        run: |
+          docker run --rm --network none tod-frontend:release nginx -t
+          python3 infrastructure/openbao/check_startup.py
+
+      - name: Scan all local images
+        shell: bash
+        run: |
+          set -euo pipefail
+          failed=0
+          for service in $SERVICES; do
+            trivy image --image-src docker --scanners vuln,secret --severity HIGH,CRITICAL \
+              --exit-code 1 "tod-$service:release" || failed=1
+          done
+          for service in postgres redis openbao prometheus wireguard mailpit; do
+            trivy image --image-src docker --scanners vuln,secret --severity HIGH,CRITICAL \
+              --exit-code 1 "tod-local/$service:10.0.0" || failed=1
+          done
+          exit "$failed"
+
+      - name: Scan digest-pinned upstream services
+        run: bash scripts/scan_vendor_images.sh
+
+      - name: Smoke test WinBox Worker session startup
+        run: winbox-worker/scripts/smoke_test.sh tod-winbox-worker:release
+
+      - name: Archive verified images
+        id: archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          images=()
+          for service in $SERVICES; do images+=("tod-$service:release"); done
+          docker save -o images.tar "${images[@]}"
+          echo "checksum=$(sha256sum images.tar | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Transfer verified images
+        id: upload
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: verified-images-${{ github.run_attempt }}
+          path: images.tar
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    name: Publish verified images
+    needs: verify
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    concurrency: tod-publish-images
+    permissions:
+      packages: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          artifact-ids: ${{ needs.verify.outputs.artifact }}
+          merge-multiple: true
+
+      - name: Check and load images
+        shell: bash
+        env:
+          CHECKSUM: ${{ needs.verify.outputs.checksum }}
+        run: |
+          set -euo pipefail
+          [[ "$CHECKSUM" =~ ^[0-9a-f]{64}$ ]]
+          echo "$CHECKSUM  images.tar" | sha256sum --check -
+          docker load -i images.tar
+          for service in $SERVICES; do docker image inspect "tod-$service:release" >/dev/null; done
+
+      - name: Publish verified tags
+        shell: bash
+        env:
+          TAGS: ${{ needs.verify.outputs.tags }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          trap 'docker logout ghcr.io' EXIT
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          unset GHCR_TOKEN
+          for tag in $TAGS; do
+            for service in $SERVICES; do
+              target="$IMAGE_PREFIX/$service:$tag"
+              docker tag "tod-$service:release" "$target"
+              docker push "$target"
+            done
+          done

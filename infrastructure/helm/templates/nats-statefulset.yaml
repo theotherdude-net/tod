@@ -1,0 +1,136 @@
+{{- if .Values.nats.enabled }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "tod.fullname" . }}-nats-config
+data:
+  {{- if .Values.collector.enabled }}
+  collector.conf: |
+{{ .Files.Get "files/collector.conf" | indent 4 }}
+  collector-grants.conf: |
+    collector_publish = {{ concat (list "telemetry.health.main" "$JS.ACK.TELEMETRY_RAW.raw_main.>") .Values.collector.grants | toRawJson }}
+  nats.conf: |
+  {{- else }}
+  tod.conf: |
+  {{- end }}
+{{ .Files.Get "files/nats.conf" | indent 4 }}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "tod.fullname" . }}-nats
+  labels:
+    {{- include "tod.componentLabels" (dict "context" . "component" "nats") | nindent 4 }}
+spec:
+  serviceName: {{ include "tod.fullname" . }}-nats-headless
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "tod.componentSelectorLabels" (dict "context" . "component" "nats") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "tod.componentSelectorLabels" (dict "context" . "component" "nats") | nindent 8 }}
+    spec:
+      containers:
+        - name: nats
+          image: "{{ .Values.nats.image.repository }}:{{ .Values.nats.image.tag }}"
+          imagePullPolicy: {{ .Values.nats.image.pullPolicy }}
+          command: ["nats-server", "-c", {{ ternary "/etc/nats/collector.conf" "/etc/nats/tod.conf" .Values.collector.enabled | quote }}]
+          env:
+            {{- $keys := list "NATS_API_PASSWORD" "NATS_POLLER_PASSWORD" }}
+            {{- if .Values.collector.enabled }}
+            {{- $keys = append $keys "NATS_COLLECTOR_PASSWORD" }}
+            {{- end }}
+            {{- range $key := $keys }}
+            - name: {{ $key }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "tod.fullname" $ }}-secrets
+                  key: {{ $key }}
+            {{- end }}
+          ports:
+            - name: client
+              containerPort: 4222
+              protocol: TCP
+            - name: monitoring
+              containerPort: 8222
+              protocol: TCP
+          volumeMounts:
+            - name: nats-config
+              mountPath: /etc/nats
+              readOnly: true
+            - name: nats-data
+              mountPath: /data
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8222
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /healthz?js-enabled-only=true
+              port: 8222
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            {{- toYaml .Values.nats.resources | nindent 12 }}
+      volumes:
+        - name: nats-config
+          configMap:
+            name: {{ include "tod.fullname" . }}-nats-config
+  volumeClaimTemplates:
+    - metadata:
+        name: nats-data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        {{- if .Values.nats.storageClass }}
+        storageClassName: {{ .Values.nats.storageClass | quote }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.nats.storage }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "tod.fullname" . }}-nats-headless
+  labels:
+    {{- include "tod.componentLabels" (dict "context" . "component" "nats") | nindent 4 }}
+spec:
+  clusterIP: None
+  ports:
+    - name: client
+      port: 4222
+      targetPort: client
+      protocol: TCP
+    - name: monitoring
+      port: 8222
+      targetPort: monitoring
+      protocol: TCP
+  selector:
+    {{- include "tod.componentSelectorLabels" (dict "context" . "component" "nats") | nindent 4 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "tod.fullname" . }}-nats
+  labels:
+    {{- include "tod.componentLabels" (dict "context" . "component" "nats") | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - name: client
+      port: 4222
+      targetPort: client
+      protocol: TCP
+    - name: monitoring
+      port: 8222
+      targetPort: monitoring
+      protocol: TCP
+  selector:
+    {{- include "tod.componentSelectorLabels" (dict "context" . "component" "nats") | nindent 4 }}
+{{- end }}

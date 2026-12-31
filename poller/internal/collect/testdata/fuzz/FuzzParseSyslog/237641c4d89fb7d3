@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("<0>Nov 1 0:00:00")

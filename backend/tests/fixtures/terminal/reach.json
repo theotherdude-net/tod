@@ -1,0 +1,854 @@
+{
+ "about": "Every operation the bundled terminal's key is admitted to, and for which roles. test_terminal_reach.py fails when the key reaches anything that is not here, or no longer reaches something that is. Read what a route returns before adding it. since: the release in which the key first reached it.",
+ "routes": [
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/alert-events/count",
+   "scopes": [
+    "alerts:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/alert-rules",
+   "scopes": [
+    "alerts:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/alert-rules/preview",
+   "scopes": [
+    "alerts:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/alerts",
+   "scopes": [
+    "alerts:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/alerts/active-count",
+   "scopes": [
+    "alerts:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "POST",
+   "path": "/api/tenants/{tenant_id}/alerts/{alert_id}/acknowledge",
+   "scopes": [
+    "alerts:write"
+   ],
+   "roles": [
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "POST",
+   "path": "/api/tenants/{tenant_id}/alerts/{alert_id}/silence",
+   "scopes": [
+    "alerts:write"
+   ],
+   "roles": [
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/checks",
+   "scopes": [
+    "alerts:read",
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "10.0"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/checks/places",
+   "scopes": [
+    "alerts:read",
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "10.0"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/checks/{check_id}/results",
+   "scopes": [
+    "alerts:read",
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "10.0"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/credential-profiles",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16",
+   "note": "Names, kinds and device counts. The response model has no secret field."
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/credential-profiles/{profile_id}",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16",
+   "note": "As the list. The response model has no secret field."
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/credential-profiles/{profile_id}/devices",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16",
+   "note": "The devices that use the profile."
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/device-groups",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/device-tags",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/devices",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/devices/{device_id}",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/devices/{device_id}/alerts",
+   "scopes": [
+    "alerts:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/devices/{device_id}/capabilities",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "10.0"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/devices/{device_id}/clients",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/devices/{device_id}/config-history",
+   "scopes": [
+    "config:read"
+   ],
+   "roles": [
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/devices/{device_id}/config/backups",
+   "scopes": [
+    "config:read"
+   ],
+   "roles": [
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/devices/{device_id}/link-health",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "10.0"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/devices/{device_id}/links",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/devices/{device_id}/metrics/health",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/devices/{device_id}/metrics/interfaces",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/devices/{device_id}/metrics/interfaces/list",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/devices/{device_id}/metrics/interfaces/unifi",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/devices/{device_id}/metrics/snmp",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/devices/{device_id}/metrics/snmp/names",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/devices/{device_id}/metrics/sparkline",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/devices/{device_id}/metrics/wireless",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/devices/{device_id}/metrics/wireless/latest",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/devices/{device_id}/registrations",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/devices/{device_id}/rf-stats",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/devices/{device_id}/signal-history",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/devices/{device_id}/unknown-clients",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/dude",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/dude/bindings",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/events",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/evidence",
+   "scopes": [
+    "alerts:read",
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/evidence/incidents/{alert_id}",
+   "scopes": [
+    "alerts:read",
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "POST",
+   "path": "/api/tenants/{tenant_id}/evidence/search",
+   "scopes": [
+    "alerts:read",
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/fleet/summary",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/fleet/wireless-issues",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/flows/top",
+   "scopes": [
+    "flows:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "10.0",
+   "note": "Addresses and ports of traffic. The only route that carries flows:read."
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/links",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/notification-channels",
+   "scopes": [
+    "alerts:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16",
+   "note": "Mail server host and user and the addresses are returned. A webhook address is cut to its host for a key that cannot write alerts."
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/sites",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/sites/{site_id}",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/sites/{site_id}/alert-events",
+   "scopes": [
+    "alerts:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/sites/{site_id}/alert-rules",
+   "scopes": [
+    "alerts:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/sites/{site_id}/alert-rules/{rule_id}",
+   "scopes": [
+    "alerts:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/sites/{site_id}/links",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/sites/{site_id}/sectors",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/snmp-profiles",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16",
+   "note": "Profile names and what each polls."
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/snmp-profiles/{profile_id}",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16",
+   "note": "One profile with its definition."
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/telemetry/events",
+   "scopes": [
+    "logs:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "10.0",
+   "note": "Stored log and trap text as devices sent it. The only route that carries logs:read."
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/templates",
+   "scopes": [
+    "config:read"
+   ],
+   "roles": [
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  },
+  {
+   "method": "GET",
+   "path": "/api/tenants/{tenant_id}/topology",
+   "scopes": [
+    "devices:read"
+   ],
+   "roles": [
+    "viewer",
+    "operator",
+    "tenant_admin",
+    "super_admin"
+   ],
+   "since": "9.16"
+  }
+ ]
+}

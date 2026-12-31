@@ -1,0 +1,248 @@
+{
+ "about": "Answers of GET /api/tenants/{tenant}/telemetry/events (stored syslog and traps) as the API gave them, with ids and times set to fixed ones. test_terminal_event_answers.py fails when the API stops giving them. The terminal replays them in its own tests. Do not edit by hand.",
+ "ids": {
+  "tenant": "00000000-0000-4000-8000-000000000001",
+  "device": "00000000-0000-4000-8000-000000000002",
+  "second": "00000000-0000-4000-8000-000000000003",
+  "events": [
+   "00000000-0000-4000-8000-000000000021",
+   "00000000-0000-4000-8000-000000000022",
+   "00000000-0000-4000-8000-000000000023",
+   "00000000-0000-4000-8000-000000000024",
+   "00000000-0000-4000-8000-000000000025"
+  ]
+ },
+ "cases": {
+  "list": {
+   "body": {
+    "as_of": "2026-01-05T12:00:00+00:00",
+    "gaps": [],
+    "items": [
+     {
+      "attributes": {},
+      "device_id": "00000000-0000-4000-8000-000000000002",
+      "device_time": null,
+      "device_time_text": null,
+      "drift_seconds": null,
+      "facility": 4,
+      "id": "00000000-0000-4000-8000-000000000021",
+      "match": "bound",
+      "message": "login failure for user admin from 192.0.2.17 via ssh",
+      "program": "system,error,critical",
+      "received_at": "2026-01-05T11:59:00+00:00",
+      "severity": 3,
+      "site_id": null,
+      "source": "syslog",
+      "source_address": "192.0.2.21",
+      "truncated": false
+     },
+     {
+      "attributes": {
+       "trap_oid": "1.3.6.1.6.3.1.1.5.3",
+       "varbind_count": 2,
+       "varbinds": [
+        [
+         "1.3.6.1.2.1.2.2.1.8.7",
+         "integer",
+         "2"
+        ],
+        [
+         "1.3.6.1.2.1.31.1.1.1.1.7",
+         "string",
+         "ether7"
+        ]
+       ],
+       "version": "2c"
+      },
+      "device_id": "00000000-0000-4000-8000-000000000002",
+      "device_time": null,
+      "device_time_text": null,
+      "drift_seconds": null,
+      "facility": null,
+      "id": "00000000-0000-4000-8000-000000000022",
+      "match": "bound",
+      "message": "linkDown",
+      "oid_names": {
+       "1.3.6.1.2.1.2.2.1.8.7": "ifOperStatus.7",
+       "1.3.6.1.2.1.31.1.1.1.1.7": "ifName.7",
+       "1.3.6.1.6.3.1.1.5.3": "linkDown"
+      },
+      "program": null,
+      "received_at": "2026-01-05T11:58:00+00:00",
+      "severity": null,
+      "site_id": null,
+      "source": "trap",
+      "source_address": "192.0.2.21",
+      "truncated": false
+     },
+     {
+      "attributes": {},
+      "device_id": "00000000-0000-4000-8000-000000000003",
+      "device_time": null,
+      "device_time_text": null,
+      "drift_seconds": null,
+      "facility": 3,
+      "id": "00000000-0000-4000-8000-000000000023",
+      "match": "bound",
+      "message": "ether7 link down",
+      "program": "interface,info",
+      "received_at": "2026-01-05T11:57:00+00:00",
+      "severity": 6,
+      "site_id": null,
+      "source": "syslog",
+      "source_address": "192.0.2.21",
+      "truncated": false
+     }
+    ],
+    "next": "1767614220000000.00000000000040008000000000000023",
+    "searched_to": "2026-01-05T11:57:00+00:00"
+   },
+   "status": 200
+  },
+  "older": {
+   "body": {
+    "as_of": "2026-01-05T12:00:00+00:00",
+    "gaps": [],
+    "items": [
+     {
+      "attributes": {},
+      "device_id": "00000000-0000-4000-8000-000000000002",
+      "device_time": null,
+      "device_time_text": "jan/05 11:55:59",
+      "drift_seconds": null,
+      "facility": 3,
+      "id": "00000000-0000-4000-8000-000000000024",
+      "match": "bound",
+      "message": "note \u001b[31mred\u001b[0m \u0007bell",
+      "program": "system,info",
+      "received_at": "2026-01-05T11:56:00+00:00",
+      "severity": 5,
+      "site_id": null,
+      "source": "syslog",
+      "source_address": "192.0.2.21",
+      "truncated": false
+     },
+     {
+      "attributes": {
+       "trap_oid": "1.3.6.1.4.1.14988.1.1.99.0.7",
+       "varbind_count": 1,
+       "varbinds": [
+        [
+         "1.3.6.1.4.1.14988.1.1.99.1",
+         "string",
+         "x"
+        ]
+       ],
+       "version": "2c"
+      },
+      "device_id": "00000000-0000-4000-8000-000000000002",
+      "device_time": null,
+      "device_time_text": null,
+      "drift_seconds": null,
+      "facility": null,
+      "id": "00000000-0000-4000-8000-000000000025",
+      "match": "vpn",
+      "message": "Unknown trap",
+      "oid_names": {},
+      "program": null,
+      "received_at": "2026-01-05T11:55:00+00:00",
+      "severity": null,
+      "site_id": null,
+      "source": "trap",
+      "source_address": "192.0.2.21",
+      "truncated": false
+     }
+    ],
+    "next": null,
+    "searched_to": "2026-01-04T12:00:00+00:00"
+   },
+   "status": 200
+  },
+  "device": {
+   "body": {
+    "as_of": "2026-01-05T12:00:00+00:00",
+    "gaps": [],
+    "items": [
+     {
+      "attributes": {},
+      "device_id": "00000000-0000-4000-8000-000000000003",
+      "device_time": null,
+      "device_time_text": null,
+      "drift_seconds": null,
+      "facility": 3,
+      "id": "00000000-0000-4000-8000-000000000023",
+      "match": "bound",
+      "message": "ether7 link down",
+      "program": "interface,info",
+      "received_at": "2026-01-05T11:57:00+00:00",
+      "severity": 6,
+      "site_id": null,
+      "source": "syslog",
+      "source_address": "192.0.2.21",
+      "truncated": false
+     }
+    ],
+    "next": null,
+    "searched_to": "2026-01-04T12:00:00+00:00"
+   },
+   "status": 200
+  },
+  "search": {
+   "body": {
+    "as_of": "2026-01-05T12:00:00+00:00",
+    "gaps": [],
+    "items": [
+     {
+      "attributes": {},
+      "device_id": "00000000-0000-4000-8000-000000000003",
+      "device_time": null,
+      "device_time_text": null,
+      "drift_seconds": null,
+      "facility": 3,
+      "id": "00000000-0000-4000-8000-000000000023",
+      "match": "bound",
+      "message": "ether7 link down",
+      "program": "interface,info",
+      "received_at": "2026-01-05T11:57:00+00:00",
+      "severity": 6,
+      "site_id": null,
+      "source": "syslog",
+      "source_address": "192.0.2.21",
+      "truncated": false
+     }
+    ],
+    "next": null,
+    "searched_to": "2026-01-04T12:00:00+00:00"
+   },
+   "status": 200
+  },
+  "other_organizations_device": {
+   "body": {
+    "as_of": "2026-01-05T12:00:00+00:00",
+    "gaps": [],
+    "items": [],
+    "next": null,
+    "searched_to": "2026-01-04T12:00:00+00:00"
+   },
+   "status": 200
+  },
+  "missing_scope": {
+   "body": {
+    "detail": "API key lacks a required scope."
+   },
+   "status": 403
+  },
+  "other_organization": {
+   "body": {
+    "detail": "Invalid, expired, or revoked API key"
+   },
+   "status": 401
+  },
+  "revoked": {
+   "body": {
+    "detail": "Invalid, expired, or revoked API key"
+   },
+   "status": 401
+  }
+ }
+}

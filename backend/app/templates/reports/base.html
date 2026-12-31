@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ report_title }} - TOD</title>
+  <style>
+    {% include "print-fonts.css" %}
+    @page {
+      size: {% block page_size %}A4 portrait{% endblock %};
+      margin: 21mm 14mm 18mm;
+      @top-left {
+        content: "The Other Dude";
+        font: 600 11px "Space Grotesk", sans-serif;
+        color: #143cbd;
+      }
+      @top-right {
+        content: string(report-title);
+        font: 10px "IBM Plex Sans", sans-serif;
+        color: #526682;
+      }
+      @bottom-center {
+        content: "Page " counter(page) " of " counter(pages);
+        font: 9px "IBM Plex Sans", sans-serif;
+        color: #526682;
+      }
+      @bottom-right {
+        content: "The Other Dude";
+        font: 9px "IBM Plex Sans", sans-serif;
+        color: #526682;
+      }
+    }
+
+    @page :first { @top-left { content:none } @top-right { content:none } }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "IBM Plex Sans", sans-serif;
+      overflow-wrap: anywhere;
+      font-size: 11px;
+      color: #1E293B;
+      line-height: 1.5;
+    }
+
+    .report-header {
+      background: #143cbd;
+      color: #FFFFFF;
+      padding: 16px 20px;
+      margin: -21mm -14mm 18px -14mm;
+      padding-left: 15mm;
+      padding-right: 15mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .report-header .brand {
+      min-width: 180px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .name, .title, .section-title, .value {
+      font-family: "Space Grotesk", sans-serif;
+    }
+
+    .report-header .brand .name {
+      white-space: nowrap;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .report-header .meta {
+      max-width: 60%;
+      text-align: right;
+      font-size: 10px;
+      color: #dce8ff;
+    }
+
+    .report-header .meta .title {
+      string-set: report-title content();
+      font-size: 16px;
+      font-weight: 600;
+      color: #FFFFFF;
+      margin-bottom: 2px;
+    }
+
+    .report-body {
+      padding: 0;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #102040;
+      border-bottom: 2px solid #2452cf;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      margin-top: 20px;
+    }
+
+    .section-title:first-child {
+      margin-top: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      margin-bottom: 16px;
+      font-size: 10px;
+    }
+
+    tr, .summary-box { break-inside: avoid; }
+    .section-title, .date-range { break-after: avoid; }
+    thead { display: table-header-group; }
+    td { overflow-wrap: anywhere; }
+    .numeric td:not(:first-child), .inventory td:nth-child(2) {
+      font-family: "IBM Plex Mono", monospace;
+    }
+    .numeric td:not(:first-child), .numeric th:not(:first-child) { text-align: right; }
+    .numeric th:first-child { width: 23%; }
+    .events th:nth-child(4) { width: 30%; }
+    .changes th:last-child { width: 35%; }
+    .inventory th:first-child { width: 17%; }
+    .inventory th:nth-child(6) { width: 15%; }
+    thead th {
+      background: #eaf0fa;
+      color: #475569;
+      font-weight: 600;
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 2px solid #E2E8F0;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    tbody td {
+      padding: 7px 6px;
+      border-bottom: 1px solid #eaf0fa;
+      vertical-align: top;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #FAFBFC;
+    }
+
+    .summary-box {
+      background: #f4f7fc;
+      border: 1px solid #E2E8F0;
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-around;
+    }
+
+    .summary-stat {
+      text-align: center;
+    }
+
+    .summary-stat .value {
+      font-size: 20px;
+      font-weight: 700;
+      color: #102040;
+    }
+
+    .summary-stat .label {
+      font-size: 9px;
+      color: #526682;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 600;
+    }
+
+    .badge-online { background: #DCFCE7; color: #166534; }
+    .badge-offline { background: #FEE2E2; color: #991B1B; }
+    .badge-unknown { background: #eaf0fa; color: #475569; }
+    .badge-critical { background: #FEE2E2; color: #991B1B; }
+    .badge-warning { background: #FEF3C7; color: #92400E; }
+    .badge-info { background: #DBEAFE; color: #1E40AF; }
+    .badge-firing { background: #FEE2E2; color: #991B1B; }
+    .badge-resolved { background: #DCFCE7; color: #166534; }
+    .badge-acknowledged { background: #DBEAFE; color: #1E40AF; }
+
+    .date-range {
+      font-size: 11px;
+      color: #526682;
+      margin-bottom: 12px;
+    }
+
+    .no-data {
+      text-align: center;
+      padding: 40px 20px;
+      color: #526682;
+      font-size: 12px;
+    }
+
+    {% block extra_styles %}{% endblock %}
+  </style>
+</head>
+<body>
+  <div class="report-header">
+    <div class="brand">
+      {% include "print-mark.html" %}
+      <div class="name">The Other Dude</div>
+    </div>
+    <div class="meta">
+      <div class="title">{{ report_title }}</div>
+      <div>{{ tenant_name }} &bull; Generated {{ generated_at }}</div>
+    </div>
+  </div>
+
+  <div class="report-body">
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>

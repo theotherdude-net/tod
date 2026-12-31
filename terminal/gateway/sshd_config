@@ -1,0 +1,14 @@
+Port 2222
+HostKey /state/host
+AllowUsers tod
+AuthenticationMethods publickey
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+ExposeAuthInfo yes
+PermitRootLogin no
+PermitTTY yes
+DisableForwarding yes
+PermitUserRC no
+PermitUserEnvironment no
+AuthorizedKeysFile /state/authorized_keys

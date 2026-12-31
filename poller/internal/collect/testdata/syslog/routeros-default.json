@@ -1,0 +1,5 @@
+{
+ "severity": 2,
+ "program": "system,error,critical",
+ "message": "login failure for user guest from 192.0.2.17 via ssh"
+}

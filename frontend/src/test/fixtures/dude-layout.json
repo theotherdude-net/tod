@@ -1,0 +1,248 @@
+{
+  "format": "tod-dude-v2",
+  "tenant": "00000000-0000-4000-8000-000000000001",
+  "devices": [
+    {
+      "id": 1,
+      "name": "Harbor Gateway",
+      "ip": "192.0.2.10"
+    },
+    {
+      "id": 2,
+      "name": "Pier Switch",
+      "ip": "192.0.2.11"
+    },
+    {
+      "id": 3,
+      "name": "Marina AP",
+      "ip": "192.0.2.12"
+    },
+    {
+      "id": 4,
+      "name": "Dock AP",
+      "ip": "192.0.2.13"
+    },
+    {
+      "id": 5,
+      "name": "Office Switch",
+      "ip": "192.0.2.14"
+    },
+    {
+      "id": 6,
+      "name": "NOC AP",
+      "ip": "192.0.2.15"
+    }
+  ],
+  "probes": [
+    {
+      "id": 21,
+      "name": "Reachability",
+      "kind": "ping",
+      "port": 0,
+      "oid": "",
+      "metric": null,
+      "dialogue": false
+    },
+    {
+      "id": 22,
+      "name": "CPU load",
+      "kind": "expression",
+      "port": 0,
+      "oid": "",
+      "metric": "cpu",
+      "dialogue": false
+    }
+  ],
+  "services": [
+    {
+      "id": 31,
+      "device": 1,
+      "probe": 21,
+      "enabled": true,
+      "notifications": [
+        80
+      ]
+    },
+    {
+      "id": 32,
+      "device": 2,
+      "probe": 21,
+      "enabled": true,
+      "notifications": [
+        80
+      ]
+    },
+    {
+      "id": 33,
+      "device": 3,
+      "probe": 21,
+      "enabled": true,
+      "notifications": [
+        80
+      ]
+    },
+    {
+      "id": 34,
+      "device": 4,
+      "probe": 21,
+      "enabled": true,
+      "notifications": [
+        80
+      ]
+    },
+    {
+      "id": 35,
+      "device": 5,
+      "probe": 21,
+      "enabled": true,
+      "notifications": [
+        80
+      ]
+    },
+    {
+      "id": 36,
+      "device": 6,
+      "probe": 21,
+      "enabled": true,
+      "notifications": [
+        80
+      ]
+    },
+    {
+      "id": 41,
+      "device": 1,
+      "probe": 22,
+      "enabled": true,
+      "notifications": []
+    },
+    {
+      "id": 42,
+      "device": 2,
+      "probe": 22,
+      "enabled": true,
+      "notifications": []
+    }
+  ],
+  "notifications": [
+    {
+      "id": 80,
+      "name": "Office log",
+      "kind": "log",
+      "enabled": true,
+      "port": 0,
+      "transitions": [
+        1,
+        2
+      ]
+    }
+  ],
+  "maps": [
+    {
+      "id": 101,
+      "name": "Harbor Point",
+      "interval": 30,
+      "timeout": 5,
+      "attempts": 3,
+      "notifications": [
+        80
+      ],
+      "nodes": [
+        {
+          "id": 201,
+          "ref": 1,
+          "submap": false,
+          "x": 100,
+          "y": 0
+        },
+        {
+          "id": 202,
+          "ref": 2,
+          "submap": false,
+          "x": 100,
+          "y": 105
+        },
+        {
+          "id": 203,
+          "ref": 3,
+          "submap": false,
+          "x": 0,
+          "y": 212
+        },
+        {
+          "id": 204,
+          "ref": 4,
+          "submap": false,
+          "x": 100,
+          "y": 212
+        },
+        {
+          "id": 205,
+          "ref": 102,
+          "submap": true,
+          "x": 200,
+          "y": 212
+        }
+      ],
+      "links": [
+        {
+          "id": 301,
+          "source": 201,
+          "target": 202,
+          "interface": 1
+        },
+        {
+          "id": 302,
+          "source": 202,
+          "target": 203,
+          "interface": 2
+        },
+        {
+          "id": 303,
+          "source": 202,
+          "target": 204,
+          "interface": 3
+        },
+        {
+          "id": 304,
+          "source": 202,
+          "target": 205,
+          "interface": 4
+        }
+      ]
+    },
+    {
+      "id": 102,
+      "name": "Office",
+      "interval": 60,
+      "timeout": 5,
+      "attempts": 3,
+      "notifications": [
+        80
+      ],
+      "nodes": [
+        {
+          "id": 211,
+          "ref": 5,
+          "submap": false,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": 212,
+          "ref": 6,
+          "submap": false,
+          "x": 100,
+          "y": 100
+        }
+      ],
+      "links": [
+        {
+          "id": 305,
+          "source": 211,
+          "target": 212,
+          "interface": 5
+        }
+      ]
+    }
+  ]
+}

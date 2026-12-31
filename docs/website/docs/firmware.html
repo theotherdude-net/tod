@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firmware · The Other Dude</title>
+<meta name="description" content="Upgrade RouterOS and its extra packages.">
+<link rel="canonical" href="https://theotherdude.net/docs/firmware.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script src="../appearance.js"></script>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-mono-v20-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../palette.css">
+<link rel="stylesheet" href="../palette-system.css">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+<button type="button" class="menu" popovertarget="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<a class="brand" href="../index.html"><span><svg viewBox="0 0 40 40" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" d="M20 2 38 20 20 38 2 20Z M20 9 31 20 20 31 9 20Z"/><path fill="currentColor" d="m20 13 2.7 4.3L27 20l-4.3 2.7L20 27l-2.7-4.3L13 20l4.3-2.7z"/></svg></span>The Other Dude</a>
+</header>
+<nav id="nav" class="sidebar" popover aria-label="Site">
+<p id="nav-0">Product</p>
+<ul aria-labelledby="nav-0">
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../index.html#install">Install</a></li>
+<li><a href="../index.html#pricing">License and price</a></li>
+<li><a href="../index.html#help">Help</a></li>
+<li><a href="https://github.com/theotherdude-net/tod">Source code</a></li>
+</ul>
+<p id="nav-1">Manual</p>
+<ul aria-labelledby="nav-1">
+<li><a href="../docs.html">Contents</a></li>
+</ul>
+<p id="nav-2">Set up</p>
+<ul aria-labelledby="nav-2">
+<li><a href="quickstart.html">Quick start</a></li>
+<li><a href="https.html">HTTPS</a></li>
+<li><a href="install-and-upgrade.html">Install and upgrade</a></li>
+<li><a href="release-notes.html">Release notes</a></li>
+<li><a href="deployment.html">Deployment guide</a></li>
+<li><a href="configuration.html">Configuration</a></li>
+</ul>
+<p id="nav-3">Everyday work</p>
+<ul aria-labelledby="nav-3">
+<li><a href="devices.html">Devices and sites</a></li>
+<li><a href="alerts.html">Alerts</a></li>
+<li><a href="incidents.html">Incidents</a></li>
+<li><a href="link-health.html">Link health</a></li>
+<li><a href="remote-access.html">Remote access</a></li>
+<li><a href="terminal.html">Operator terminal</a></li>
+<li><a href="logs-and-traps.html">Logs and traps</a></li>
+<li><a href="traffic-flows.html">Traffic flows</a></li>
+<li><a href="firmware.html" aria-current="page">Firmware</a></li>
+<li><a href="configuration-comparison.html">Compare backups</a></li>
+<li><a href="scheduled-backups.html">Scheduled backups</a></li>
+<li><a href="user-guide.html">User guide</a></li>
+</ul>
+<p id="nav-4">Connect</p>
+<ul aria-labelledby="nav-4">
+<li><a href="unifi.html">UniFi</a></li>
+<li><a href="proxmox.html">Proxmox VE</a></li>
+<li><a href="local-agent.html">Local AI companion (experimental)</a></li>
+<li><a href="remote-agent.html">Remote agent</a></li>
+<li><a href="downstream-monitoring.html">Devices behind a gateway</a></li>
+<li><a href="wireguard-services.html">WireGuard forwarding</a></li>
+<li><a href="dude-import.html">Import from The Dude</a></li>
+</ul>
+<p id="nav-5">Administer</p>
+<ul aria-labelledby="nav-5">
+<li><a href="collector.html">Collector</a></li>
+<li><a href="telemetry-recovery.html">Telemetry recovery</a></li>
+<li><a href="capacity-forecast.html">Capacity forecast</a></li>
+<li><a href="security.html">Security model</a></li>
+<li><a href="licensing.html">Licensing</a></li>
+</ul>
+<p id="nav-6">API</p>
+<ul aria-labelledby="nav-6">
+<li><a href="api.html">API reference</a></li>
+<li><a href="api-keys.html">API keys</a></li>
+<li><a href="api-key-routes.html">API key permissions</a></li>
+</ul>
+</nav>
+<main id="main">
+<article class="prose">
+<h1 id="firmware-upgrades">Firmware upgrades</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#automatic-extra-package-downloads-9110">Automatic extra-package downloads (9.11.0)</a></li><li><a href="#requirements-and-limits">Requirements and limits</a></li><li><a href="#ssh-authentication">SSH authentication</a></li><li><a href="#production-cache-mount">Production cache mount</a></li><li><a href="#verification-in-9110">Verification in 9.11.0</a></li></ul></details>
+<h2 id="automatic-extra-package-downloads-9110">Automatic extra-package downloads (9.11.0)</h2>
+<p>Start a device upgrade or staged fleet rollout from the Firmware page. No extra-package option or manual archive extraction is required. TOD inventories the device's installed packages and downloads the target RouterOS NPK plus matching extras from MikroTik's official <code>all_<wbr>packages-{architecture}-{version}.<wbr>zip</code> archive.</p>
+<ul>
+<li>Disabled installed packages are included. Packages listed as available but not installed are excluded.</li>
+<li>Downloads use the job's target version and device architecture. For example, an arm64 device with <code>routeros</code>, <code>container</code> and <code>wifi-qcom</code> receives all three NPKs for the target release.</li>
+<li>RouterOS 6 bundled subpackages are covered by the main bundle; separately installed packages retain their separate layout.</li>
+<li>TOD creates a mandatory configuration backup, validates the downloads and rechecks the package inventory before transferring files. A backup failure, missing required package, ambiguous inventory or changed inventory stops the job.</li>
+<li>Transfers reserve <code>/.tod-firmware-upgrade</code> and use temporary filenames that RouterOS will not install. TOD checks file sizes and promotes the complete set to NPK filenames before rebooting.</li>
+<li>After reconnecting, TOD requires the exact target RouterOS version and every originally installed package at that version before reporting success.</li>
+</ul>
+<p>Upgrades can reboot the device. Use a maintenance window and review the job's failure message before retrying.</p>
+<h2 id="requirements-and-limits">Requirements and limits</h2>
+<p>The API needs outbound HTTPS access to MikroTik's download server and a writable firmware cache. The device credentials need access to package inventory, configuration backup, SFTP upload and reboot.</p>
+<p>TOD refuses an upgrade when root-level NPK files or another staging reservation already exist. Inspect these files and any earlier job before retrying. A failed transfer attempts to remove its own staged files; incomplete cleanup is reported in the job error.</p>
+<p>Resolve scheduled RouterOS package changes before starting a TOD upgrade. Cross-major package-layout migrations and upgrades crossing the RouterOS 7.13 wireless-package split require the RouterOS updater. TOD does not automatically choose replacement wireless drivers or add optional packages that were not installed.</p>
+<p>MikroTik documents package installation and downgrade behavior in its <a href="https://help.mikrotik.com/docs/spaces/ROS/pages/40992872/Packages">RouterOS package manual</a>.</p>
+<h2 id="ssh-authentication">SSH authentication</h2>
+<p>Upgrades run over SSH and verify the router against the host key pinned for it on first use (shown on the device page under <strong>Pinned identity</strong>). If the key has changed, the upgrade is refused before any login; compare the fingerprint the device page shows with the router and choose <strong>Accept new host key</strong> there. See <a href="deployment.html#trust-settings-for-the-9124-security-patch">Compose and Helm trust settings</a>.</p>
+<p>RouterOS 7.25 accepts about ten SSH logins a minute, counted for the whole router, and answers any more with "permission denied" even when the password is right (measured on 7.25.3). TOD therefore tries a refused login again after 10 seconds and after another 20. A scheduled backup whose login is refused tries again an hour later. If a router reports refused logins while its password is correct, look in its log for other programs or a password scan reaching SSH.</p>
+<p>Backups and firmware operations use the device's configured <strong>SSH Port</strong> (default 22). A device that disables SSH password authentication needs a stored private key with its matching public key installed on the RouterOS account.</p>
+<p>SSH key profiles are currently configured through the authenticated API:</p>
+<ol>
+<li>Create a profile with <code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>credential-profiles</code>: set <code>name</code>, <code>credential_<wbr>type: "ssh_<wbr>key"</code>, <code>username</code> and <code>private_key</code>. The key must be in OpenSSH format. Supply <code>key_<wbr>passphrase</code> if it is encrypted. A <code>password</code> is optional and provides a fallback if the key is rejected; omit it for key-only authentication.</li>
+<li>Attach the returned profile ID using <code>PUT /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}</code> with <code>{"credential_<wbr>profile_<wbr>id": "&lt;profile-id&gt;"}</code>. The profile must belong to the same organization. Leave existing inline RouterOS API credentials in place; the binary API does not authenticate with SSH keys.</li>
+<li>Ensure that account can export configuration, create/download a binary backup, read package inventory, upload over SFTP and reboot. Then start the upgrade from Firmware.</li>
+</ol>
+<p>For SSH, TOD prefers an explicit device key, then the attached profile's key, then device/profile password credentials. Each username and its key/password remain together. The API host's SSH agent and default keys are not used. Keys are encrypted at rest with OpenBao Transit; an upload passphrase is used to decrypt the key and is not retained. Mandatory pre-upgrade backup failure stops the job; SSH errors identify the port/credential configuration to check.</p>
+<h2 id="production-cache-mount">Production cache mount</h2>
+<p>The production Compose API service mounts:</p>
+<pre><code><span>volumes:
+</span><span>  - ./docker-data/firmware-cache:/data/firmware-cache
+</span></code></pre>
+<p>The host directory must be writable by the API container's UID 1001. The installer creates and assigns ownership to this directory. <code>FIRMWARE_<wbr>CACHE_<wbr>DIR</code> defaults to <code>/data/<wbr>firmware-cache</code>; downloaded NPKs and extra-package archives are cached there.</p>
+<p>For an existing installation, update the Compose files from v9.11.0 and recreate the API container using the same Compose files and environment file used for that installation. Pulling the new image alone does not add the mount. See <a href="deployment.html#storage-configuration">Deployment</a> and <a href="configuration.html#firmware">Configuration</a>.</p>
+<h2 id="verification-in-9110">Verification in 9.11.0</h2>
+<p>Tests cover archive selection, corrupt or incomplete downloads, package inventories, transfer failures and post-reboot version checks. A real arm64 hAP ax³ was downgraded from 7.20.6 to 7.20.5 with <code>routeros</code>, <code>container</code> and <code>wifi-qcom</code>. The released TOD backend service then ran a PostgreSQL-backed upgrade job to 7.20.6: mandatory configuration backup, complete-package transfer, reboot, reconnect and exact package verification. The job reached <code>completed</code> in 74.33 seconds. Configuration commands matched the pre-test export; the backhaul reconnected and the body radio reported running with zero clients. Temporary test credentials were removed.</p>
+<p>This exercised the backend job rather than the browser workflow. The harness used legacy encrypted credentials and the backup service's plaintext fallback with OpenBao unavailable; backups were kept in a restricted local directory. RouterOS 6 archive extraction was tested against the official 6.49.19/mipsbe archive; there was no live RouterOS 6 hardware test.</p>
+<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/FIRMWARE.md">Source of this page</a></p>
+</article>
+</main>
+</body>
+</html>

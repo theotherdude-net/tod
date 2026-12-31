@@ -1,0 +1,32 @@
+# Optional Prometheus monitoring. For external Grafana, see docs/DEPLOYMENT.md.
+# Build prometheus before starting this overlay.
+
+services:
+  api:
+    environment:
+      PROMETHEUS_URL: http://prometheus:9090
+
+  prometheus:
+    image: tod-local/prometheus:10.0.0
+    pull_policy: never
+    build:
+      context: ./infrastructure/dependencies
+      dockerfile: Dockerfile.prometheus
+    container_name: tod_prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./infrastructure/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./docker-data/prometheus:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=15d'
+      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+      - '--web.console.templates=/usr/share/prometheus/consoles'
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    networks:
+      - tod

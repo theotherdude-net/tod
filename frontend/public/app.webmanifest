@@ -1,0 +1,16 @@
+{
+  "name": "The Other Dude",
+  "short_name": "TOD",
+  "description": "Monitor your network and manage devices on your TOD installation.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#f5f5f7",
+  "background_color": "#f5f5f7",
+  "icons": [
+    { "src": "/tod-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/tod-512.png", "type": "image/png", "sizes": "512x512" },
+    { "src": "/tod-maskable.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ]
+}

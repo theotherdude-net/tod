@@ -1,0 +1,118 @@
+{{- if .Values.collector.enabled }}
+{{- $c := .Values.collector }}
+{{- $name := include "tod.fullname" . }}
+{{- $labels := include "tod.componentSelectorLabels" (dict "context" . "component" "collector") }}
+{{- if or (not .Values.nats.enabled) (ne (int .Values.nats.service.port) 4222) }}
+{{- fail "collector.enabled requires bundled NATS on port 4222" }}
+{{- end }}
+{{- if or (empty $c.password) (eq $c.password .Values.nats.apiPassword) (eq $c.password .Values.nats.pollerPassword) }}
+{{- fail "collector.password must be distinct" }}
+{{- end }}
+{{- $octet := "(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])" }}
+{{- $ip := printf "^%s([.]%s){3}" $octet $octet }}
+{{- if or (not (regexMatch (printf "%s$" $ip) $c.bindAddress)) (eq $c.bindAddress "0.0.0.0") }}
+{{- fail "collector.bindAddress must specify one restricted IPv4 address" }}
+{{- end }}
+{{- if empty $c.sourceCIDRs }}
+{{- fail "collector.sourceCIDRs must specify restricted senders" }}
+{{- end }}
+{{- range $cidr := $c.sourceCIDRs }}
+{{- if not (regexMatch (printf "%s/([1-9]|[12][0-9]|3[0-2])$" $ip) $cidr) }}
+{{- fail "collector.sourceCIDRs requires restricted IPv4 networks" }}
+{{- end }}
+{{- end }}
+{{- $uuid := "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}" }}
+{{- range $grant := $c.grants }}
+{{- if not (regexMatch (printf "^telemetry[.]events[.]main[.]%s[.]%s$" $uuid $uuid) $grant) }}
+{{- fail "collector.grants requires exact event subjects" }}
+{{- end }}
+{{- end }}
+{{- $ports := dict "syslog" (list 514 5514) "trap" (list 162 5162) "netflow" (list 2055 2055) "sflow" (list 6343 6343) }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}-collector
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels:
+      {{- $labels | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- $labels | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: true
+      containers:
+        - name: collector
+          image: "{{ .Values.poller.image.repository }}:{{ .Values.poller.image.tag }}"
+          imagePullPolicy: {{ .Values.poller.image.pullPolicy }}
+          args: ["collector"]
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+            seccompProfile: {type: RuntimeDefault}
+          resources:
+            limits: {memory: 256Mi}
+          env:
+            - name: COLLECTOR_HOST_IP
+              value: {{ $c.bindAddress | quote }}
+            - name: NATS_HOST
+              value: "$({{ $name | upper | replace "-" "_" }}_NATS_SERVICE_HOST)"
+            - name: NATS_COLLECTOR_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $name }}-secrets
+                  key: NATS_COLLECTOR_PASSWORD
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}-collector
+spec:
+  externalIPs: [{{ $c.bindAddress | quote }}]
+  externalTrafficPolicy: Local
+  selector:
+    {{- $labels | nindent 4 }}
+  ports:
+    {{- range $protocol, $pair := $ports }}
+    - name: {{ $protocol }}
+      protocol: UDP
+      port: {{ first $pair }}
+      targetPort: {{ last $pair }}
+    {{- end }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}-collector
+spec:
+  podSelector:
+    matchLabels:
+      {{- $labels | nindent 6 }}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        {{- range $cidr := $c.sourceCIDRs }}
+        - ipBlock: {cidr: {{ $cidr | quote }}}
+        {{- end }}
+      ports:
+        {{- range $pair := $ports }}
+        - protocol: UDP
+          port: {{ last $pair }}
+        {{- end }}
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "tod.componentSelectorLabels" (dict "context" . "component" "nats") | nindent 14 }}
+      ports:
+        - protocol: TCP
+          port: 4222
+{{- end }}

@@ -1,0 +1,46 @@
+{
+ "v2c-link-down": {
+  "severity": 3,
+  "message": "link down",
+  "attributes": {
+   "version": "2c",
+   "trap_oid": "1.3.6.1.6.3.1.1.5.3",
+   "uptime": 12345,
+   "varbind_count": 3,
+   "varbinds": [
+    ["1.3.6.1.2.1.2.2.1.1.7", "integer", "7"],
+    ["1.3.6.1.2.1.31.1.1.1.1.7", "string", "ether7"],
+    ["1.3.6.1.2.1.2.2.1.8.7", "integer", "2"]
+   ],
+   "if_index": "7",
+   "if_name": "ether7",
+   "if_oper_status": "2"
+  }
+ },
+ "v1-vendor": {
+  "message": "Unknown trap",
+  "attributes": {
+   "version": "1",
+   "trap_oid": "1.3.6.1.4.1.14988.1.0.17",
+   "uptime": 12345,
+   "varbind_count": 1,
+   "varbinds": [["1.3.6.1.4.1.14988.1.1.99.1", "string", "fan failed"]]
+  }
+ },
+ "v2c-vendor": {
+  "message": "Unknown trap",
+  "attributes": {
+   "version": "2c",
+   "trap_oid": "1.3.6.1.4.1.14988.1.1.99.0.7",
+   "uptime": 12345,
+   "varbind_count": 5,
+   "varbinds": [
+    ["1.3.6.1.4.1.14988.1.1.99.1", "string", "fan failed"],
+    ["1.3.6.1.4.1.14988.1.1.99.2", "hex", "00ff1b5b"],
+    ["1.3.6.1.4.1.14988.1.1.99.3", "counter32", "42"],
+    ["1.3.6.1.4.1.14988.1.1.99.4", "ip", "192.0.2.9"],
+    ["1.3.6.1.4.1.14988.1.1.99.5", "oid", "1.3.6.1.4.1.14988.1"]
+   ]
+  }
+ }
+}

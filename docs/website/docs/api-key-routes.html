@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API key permissions · The Other Dude</title>
+<meta name="description" content="Each route that accepts a key, and the scope it needs.">
+<link rel="canonical" href="https://theotherdude.net/docs/api-key-routes.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script src="../appearance.js"></script>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-mono-v20-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../palette.css">
+<link rel="stylesheet" href="../palette-system.css">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+<button type="button" class="menu" popovertarget="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<a class="brand" href="../index.html"><span><svg viewBox="0 0 40 40" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" d="M20 2 38 20 20 38 2 20Z M20 9 31 20 20 31 9 20Z"/><path fill="currentColor" d="m20 13 2.7 4.3L27 20l-4.3 2.7L20 27l-2.7-4.3L13 20l4.3-2.7z"/></svg></span>The Other Dude</a>
+</header>
+<nav id="nav" class="sidebar" popover aria-label="Site">
+<p id="nav-0">Product</p>
+<ul aria-labelledby="nav-0">
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../index.html#install">Install</a></li>
+<li><a href="../index.html#pricing">License and price</a></li>
+<li><a href="../index.html#help">Help</a></li>
+<li><a href="https://github.com/theotherdude-net/tod">Source code</a></li>
+</ul>
+<p id="nav-1">Manual</p>
+<ul aria-labelledby="nav-1">
+<li><a href="../docs.html">Contents</a></li>
+</ul>
+<p id="nav-2">Set up</p>
+<ul aria-labelledby="nav-2">
+<li><a href="quickstart.html">Quick start</a></li>
+<li><a href="https.html">HTTPS</a></li>
+<li><a href="install-and-upgrade.html">Install and upgrade</a></li>
+<li><a href="release-notes.html">Release notes</a></li>
+<li><a href="deployment.html">Deployment guide</a></li>
+<li><a href="configuration.html">Configuration</a></li>
+</ul>
+<p id="nav-3">Everyday work</p>
+<ul aria-labelledby="nav-3">
+<li><a href="devices.html">Devices and sites</a></li>
+<li><a href="alerts.html">Alerts</a></li>
+<li><a href="incidents.html">Incidents</a></li>
+<li><a href="link-health.html">Link health</a></li>
+<li><a href="remote-access.html">Remote access</a></li>
+<li><a href="terminal.html">Operator terminal</a></li>
+<li><a href="logs-and-traps.html">Logs and traps</a></li>
+<li><a href="traffic-flows.html">Traffic flows</a></li>
+<li><a href="firmware.html">Firmware</a></li>
+<li><a href="configuration-comparison.html">Compare backups</a></li>
+<li><a href="scheduled-backups.html">Scheduled backups</a></li>
+<li><a href="user-guide.html">User guide</a></li>
+</ul>
+<p id="nav-4">Connect</p>
+<ul aria-labelledby="nav-4">
+<li><a href="unifi.html">UniFi</a></li>
+<li><a href="proxmox.html">Proxmox VE</a></li>
+<li><a href="local-agent.html">Local AI companion (experimental)</a></li>
+<li><a href="remote-agent.html">Remote agent</a></li>
+<li><a href="downstream-monitoring.html">Devices behind a gateway</a></li>
+<li><a href="wireguard-services.html">WireGuard forwarding</a></li>
+<li><a href="dude-import.html">Import from The Dude</a></li>
+</ul>
+<p id="nav-5">Administer</p>
+<ul aria-labelledby="nav-5">
+<li><a href="collector.html">Collector</a></li>
+<li><a href="telemetry-recovery.html">Telemetry recovery</a></li>
+<li><a href="capacity-forecast.html">Capacity forecast</a></li>
+<li><a href="security.html">Security model</a></li>
+<li><a href="licensing.html">Licensing</a></li>
+</ul>
+<p id="nav-6">API</p>
+<ul aria-labelledby="nav-6">
+<li><a href="api.html">API reference</a></li>
+<li><a href="api-keys.html">API keys</a></li>
+<li><a href="api-key-routes.html" aria-current="page">API key permissions</a></li>
+</ul>
+</nav>
+<main id="main">
+<article class="prose">
+<h1 id="api-key-permissions-in-tod-100">API key permissions in TOD 10.0</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#alertsread">alerts:read</a></li><li><a href="#alertswrite">alerts:write</a></li><li><a href="#configread">config:read</a></li><li><a href="#configwrite">config:write</a></li><li><a href="#devicesread">devices:read</a></li><li><a href="#deviceswrite">devices:write</a></li><li><a href="#firmwarewrite">firmware:write</a></li><li><a href="#flowsread">flows:read</a></li><li><a href="#logsread">logs:read</a></li><li><a href="#mspevidence">msp:evidence</a></li></ul></details>
+<p>Use the <a href="api.html#ai-agent-access">agent access guide</a> before issuing a key. Only the operations below accept an API key as authorization. Supply the organization UUID of the key for <code>{tenant_id}</code>. Other identifiers must belong to that organization. Read and write scopes are independent. Some reads, including firmware status and restore previews, require additional care because of the data returned.</p>
+<h2 id="alertsread">alerts:read</h2>
+<ul>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>alert-events/<wbr>count</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>alert-rules/<wbr>preview</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>alert-rules</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>alerts/<wbr>active-count</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>alerts</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>checks/<wbr>places</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>checks/<wbr>{check_<wbr>id}/<wbr>results</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>checks</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>alerts</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>evidence/<wbr>incidents/<wbr>{alert_<wbr>id}</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>evidence</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>notification-channels</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>alert-events</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>alert-rules/<wbr>{rule_<wbr>id}</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>alert-rules</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>evidence/<wbr>resolutions/<wbr>search</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>evidence/<wbr>search</code></li>
+</ul>
+<h2 id="alertswrite">alerts:write</h2>
+<ul>
+<li><code>DELETE /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>alert-rules/<wbr>{rule_<wbr>id}</code></li>
+<li><code>DELETE /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>notification-channels/<wbr>{channel_<wbr>id}</code></li>
+<li><code>DELETE /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>alert-rules/<wbr>{rule_<wbr>id}</code></li>
+<li><code>PATCH /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>alert-rules/<wbr>{rule_<wbr>id}/<wbr>toggle</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>alert-events/<wbr>{event_<wbr>id}/<wbr>resolve</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>alert-rules</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>alerts/<wbr>{alert_<wbr>id}/<wbr>acknowledge</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>alerts/<wbr>{alert_<wbr>id}/<wbr>silence</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>notification-channels/<wbr>test-smtp</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>notification-channels/<wbr>{channel_<wbr>id}/<wbr>test</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>notification-channels</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>alert-rules</code></li>
+<li><code>PUT /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>alert-rules/<wbr>{rule_<wbr>id}</code></li>
+<li><code>PUT /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>notification-channels/<wbr>{channel_<wbr>id}</code></li>
+<li><code>PUT /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>alert-rules/<wbr>{rule_<wbr>id}</code></li>
+</ul>
+<h2 id="configread">config:read</h2>
+<ul>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>config-editor/<wbr>browse</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>config-history</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>config/<wbr>backups/<wbr>{commit_<wbr>sha}/<wbr>binary</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>config/<wbr>backups/<wbr>{commit_<wbr>sha}/<wbr>export</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>config/<wbr>backups</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>config/<wbr>schedules</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>config/<wbr>{snapshot_<wbr>id}/<wbr>diff</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>config/<wbr>{snapshot_<wbr>id}</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>templates/<wbr>push-status/<wbr>{rollout_<wbr>id}</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>templates/<wbr>push-status</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>templates/<wbr>{template_<wbr>id}</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>templates</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>config/<wbr>preview-restore</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>templates/<wbr>{template_<wbr>id}/<wbr>preview</code></li>
+</ul>
+<h2 id="configwrite">config:write</h2>
+<ul>
+<li><code>DELETE /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>templates/<wbr>{template_<wbr>id}</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>config/<wbr>restore-jobs/<wbr>{job_<wbr>id}</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>config-editor/<wbr>add</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>config-editor/<wbr>execute</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>config-editor/<wbr>remove</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>config-editor/<wbr>set</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>config-snapshot/<wbr>trigger</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>config/<wbr>backups</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>config/<wbr>checkpoint</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>config/<wbr>emergency-rollback</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>config/<wbr>restore-jobs</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>config/<wbr>restore</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>templates/<wbr>push-status/<wbr>{rollout_<wbr>id}/<wbr>{action}</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>templates/<wbr>{template_<wbr>id}/<wbr>push</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>templates</code></li>
+<li><code>PUT /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>config/<wbr>schedules</code></li>
+<li><code>PUT /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>templates/<wbr>{template_<wbr>id}</code></li>
+</ul>
+<h2 id="devicesread">devices:read</h2>
+<ul>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>checks/<wbr>places</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>checks/<wbr>{check_<wbr>id}/<wbr>results</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>checks</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>credential-profiles/<wbr>{profile_<wbr>id}/<wbr>devices</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>credential-profiles/<wbr>{profile_<wbr>id}</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>credential-profiles</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>device-groups</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>device-tags</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>capabilities</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>clients</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>link-health</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>links</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>metrics/<wbr>health</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>metrics/<wbr>interfaces/<wbr>list</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>metrics/<wbr>interfaces/<wbr>unifi</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>metrics/<wbr>interfaces</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>metrics/<wbr>snmp/<wbr>names</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>metrics/<wbr>snmp</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>metrics/<wbr>sparkline</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>metrics/<wbr>wireless/<wbr>latest</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>metrics/<wbr>wireless</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>registrations</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>rf-stats</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>signal-history</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>unknown-clients</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>dude/<wbr>bindings</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>dude</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>events</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>evidence/<wbr>incidents/<wbr>{alert_<wbr>id}</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>evidence</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>fleet/<wbr>summary</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>fleet/<wbr>wireless-issues</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>links</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>links</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>sectors</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>snmp-profiles/<wbr>{profile_<wbr>id}</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>snmp-profiles</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>topology</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>evidence/<wbr>resolutions/<wbr>search</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>evidence/<wbr>search</code></li>
+</ul>
+<h2 id="deviceswrite">devices:write</h2>
+<ul>
+<li><code>DELETE /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>groups/<wbr>{group_<wbr>id}</code></li>
+<li><code>DELETE /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>tags/<wbr>{tag_<wbr>id}</code></li>
+<li><code>DELETE /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>device-groups</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>device-tags</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>bulk-add</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>bulk-tag</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>bulk</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>scan</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>groups/<wbr>{group_<wbr>id}</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>tags/<wbr>{tag_<wbr>id}</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>test-connection</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>devices/<wbr>bulk-assign</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>sectors</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites</code></li>
+<li><code>PUT /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>device-groups/<wbr>{group_<wbr>id}</code></li>
+<li><code>PUT /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>device-tags/<wbr>{tag_<wbr>id}</code></li>
+<li><code>PUT /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>sector</code></li>
+<li><code>PUT /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}</code></li>
+<li><code>PUT /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>sectors/<wbr>{sector_<wbr>id}</code></li>
+<li><code>PUT /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}</code></li>
+</ul>
+<h2 id="firmwarewrite">firmware:write</h2>
+<ul>
+<li><code>GET /api/<wbr>firmware/<wbr>versions</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>firmware/<wbr>overview</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>firmware/<wbr>rollouts/<wbr>{rollout_<wbr>group_<wbr>id}</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>firmware/<wbr>upgrades/<wbr>{job_<wbr>id}</code></li>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>firmware/<wbr>upgrades</code></li>
+<li><code>PATCH /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>device-groups/<wbr>{group_<wbr>id}/<wbr>preferred-channel</code></li>
+<li><code>PATCH /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>preferred-channel</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>firmware/<wbr>mass-upgrade</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>firmware/<wbr>rollouts/<wbr>{rollout_<wbr>group_<wbr>id}/<wbr>abort</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>firmware/<wbr>rollouts/<wbr>{rollout_<wbr>group_<wbr>id}/<wbr>pause</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>firmware/<wbr>rollouts/<wbr>{rollout_<wbr>group_<wbr>id}/<wbr>resume</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>firmware/<wbr>upgrade</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>firmware/<wbr>upgrades/<wbr>{job_<wbr>id}/<wbr>cancel</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>firmware/<wbr>upgrades/<wbr>{job_<wbr>id}/<wbr>retry</code></li>
+</ul>
+<h2 id="flowsread">flows:read</h2>
+<ul>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>flows/<wbr>top</code></li>
+</ul>
+<h2 id="logsread">logs:read</h2>
+<ul>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>telemetry/<wbr>events</code></li>
+</ul>
+<h2 id="mspevidence">msp:evidence</h2>
+<ul>
+<li><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>msp/<wbr>evidence</code></li>
+<li><code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>sites/<wbr>{site_<wbr>id}/<wbr>msp/<wbr>evidence/<wbr>search</code></li>
+</ul>
+<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/10/api-key-routes.md">Source of this page</a></p>
+</article>
+</main>
+</body>
+</html>

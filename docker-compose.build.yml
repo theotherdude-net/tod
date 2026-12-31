@@ -1,0 +1,39 @@
+# docker-compose.build.yml -- Build-from-source override
+#
+# Adds build contexts so Docker Compose builds images locally instead of
+# pulling pre-built images from GHCR.
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml \
+#     -f docker-compose.build.yml --env-file .env.prod up -d --build
+
+services:
+  terminal:
+    build:
+      context: ./terminal
+      dockerfile: gateway/Dockerfile.bundled
+  migrate:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.api
+
+  api:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.api
+
+  poller:
+    build:
+      context: ./poller
+      dockerfile: ./Dockerfile
+
+  frontend:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.frontend
+      args:
+        VITE_BUILD_VERSION: ${TOD_VERSION:-10.0.0}
+
+  winbox-worker:
+    build:
+      context: ./winbox-worker

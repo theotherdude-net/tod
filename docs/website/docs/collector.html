@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collector · The Other Dude</title>
+<meta name="description" content="Run the optional receiver for logs, traps and flows.">
+<link rel="canonical" href="https://theotherdude.net/docs/collector.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script src="../appearance.js"></script>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-mono-v20-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../palette.css">
+<link rel="stylesheet" href="../palette-system.css">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+<button type="button" class="menu" popovertarget="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<a class="brand" href="../index.html"><span><svg viewBox="0 0 40 40" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" d="M20 2 38 20 20 38 2 20Z M20 9 31 20 20 31 9 20Z"/><path fill="currentColor" d="m20 13 2.7 4.3L27 20l-4.3 2.7L20 27l-2.7-4.3L13 20l4.3-2.7z"/></svg></span>The Other Dude</a>
+</header>
+<nav id="nav" class="sidebar" popover aria-label="Site">
+<p id="nav-0">Product</p>
+<ul aria-labelledby="nav-0">
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../index.html#install">Install</a></li>
+<li><a href="../index.html#pricing">License and price</a></li>
+<li><a href="../index.html#help">Help</a></li>
+<li><a href="https://github.com/theotherdude-net/tod">Source code</a></li>
+</ul>
+<p id="nav-1">Manual</p>
+<ul aria-labelledby="nav-1">
+<li><a href="../docs.html">Contents</a></li>
+</ul>
+<p id="nav-2">Set up</p>
+<ul aria-labelledby="nav-2">
+<li><a href="quickstart.html">Quick start</a></li>
+<li><a href="https.html">HTTPS</a></li>
+<li><a href="install-and-upgrade.html">Install and upgrade</a></li>
+<li><a href="release-notes.html">Release notes</a></li>
+<li><a href="deployment.html">Deployment guide</a></li>
+<li><a href="configuration.html">Configuration</a></li>
+</ul>
+<p id="nav-3">Everyday work</p>
+<ul aria-labelledby="nav-3">
+<li><a href="devices.html">Devices and sites</a></li>
+<li><a href="alerts.html">Alerts</a></li>
+<li><a href="incidents.html">Incidents</a></li>
+<li><a href="link-health.html">Link health</a></li>
+<li><a href="remote-access.html">Remote access</a></li>
+<li><a href="terminal.html">Operator terminal</a></li>
+<li><a href="logs-and-traps.html">Logs and traps</a></li>
+<li><a href="traffic-flows.html">Traffic flows</a></li>
+<li><a href="firmware.html">Firmware</a></li>
+<li><a href="configuration-comparison.html">Compare backups</a></li>
+<li><a href="scheduled-backups.html">Scheduled backups</a></li>
+<li><a href="user-guide.html">User guide</a></li>
+</ul>
+<p id="nav-4">Connect</p>
+<ul aria-labelledby="nav-4">
+<li><a href="unifi.html">UniFi</a></li>
+<li><a href="proxmox.html">Proxmox VE</a></li>
+<li><a href="local-agent.html">Local AI companion (experimental)</a></li>
+<li><a href="remote-agent.html">Remote agent</a></li>
+<li><a href="downstream-monitoring.html">Devices behind a gateway</a></li>
+<li><a href="wireguard-services.html">WireGuard forwarding</a></li>
+<li><a href="dude-import.html">Import from The Dude</a></li>
+</ul>
+<p id="nav-5">Administer</p>
+<ul aria-labelledby="nav-5">
+<li><a href="collector.html" aria-current="page">Collector</a></li>
+<li><a href="telemetry-recovery.html">Telemetry recovery</a></li>
+<li><a href="capacity-forecast.html">Capacity forecast</a></li>
+<li><a href="security.html">Security model</a></li>
+<li><a href="licensing.html">Licensing</a></li>
+</ul>
+<p id="nav-6">API</p>
+<ul aria-labelledby="nav-6">
+<li><a href="api.html">API reference</a></li>
+<li><a href="api-keys.html">API keys</a></li>
+<li><a href="api-key-routes.html">API key permissions</a></li>
+</ul>
+</nav>
+<main id="main">
+<article class="prose">
+<h1 id="run-the-collector">Run the collector</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#turn-the-collector-on">Turn the collector on</a></li><li><a href="#turn-the-collector-off">Turn the collector off</a></li><li><a href="#optional-wireguard-link">Optional WireGuard link</a></li><li><a href="#remote-agent-receipt">Remote agent receipt</a></li><li><a href="#event-storage">Event storage</a></li><li><a href="#reading-stored-logs-and-traps">Reading stored logs and traps</a></li><li><a href="#remote-agent-compression">Remote agent compression</a></li></ul></details>
+<p>The collector is the optional service that receives syslog, SNMP traps and traffic flows over UDP. It is off by default. This build parses syslog, SNMP v1 and v2c traps, and NetFlow version 5, NetFlow version 9, IPFIX and sFlow version 5. It has run on one real network, for syslog and flows. Traps and sFlow were tested in a lab only. Start with a few senders and check that each one arrives under the right device before adding the rest.</p>
+<p>This page is for the system administrator who runs the collector and checks its isolation. Operators who send, read and keep logs, traps and flows use <a href="logs-and-traps.html">receive logs and traps</a> and <a href="traffic-flows.html">traffic flows</a>.</p>
+<h2 id="turn-the-collector-on">Turn the collector on</h2>
+<p>For a new production installation, answer <strong>y</strong> at <strong>Receive syslog, SNMP traps and traffic flows?</strong>. Pressing <strong>Enter</strong> leaves it off. For a fresh unattended installation, add <code>--collector-ip</code> followed by the server’s private IPv4 address.</p>
+<p>For a running V10 server, sign in as the installer account. In the directory with <code>.env.prod</code>, run this command on its own.</p>
+<pre><code><span>python3 setup.py --collector
+</span></code></pre>
+<ol>
+<li>Enter a private IPv4 address on the Docker host that the routers can reach. Reserve loopback for local tests. Restrict the <a href="#ports">UDP ports</a> to trusted senders on the upstream firewall.</li>
+<li>Review the address and ports. Allow a short interruption while NATS, its readiness check and the API restart. Confirm with <strong>y</strong>. The command leaves the database, poller and <code>.env.prod</code> alone.</li>
+<li>Choose one organization. Open <strong>Settings → Connected services → Logs, traps and flows</strong>. <a href="logs-and-traps.html#send-logs-and-traps-from-a-router">Assign each sender</a>, then <a href="telemetry-recovery.html#collector-control-and-broker-permissions">refresh broker permissions</a> to allow storage. Check <strong>Receiving</strong> after a new event.</li>
+</ol>
+<p>This path uses the standard production Compose files, with or without the build override. It requires the running installation’s local images and a Compose version that supports multiple environment files and <code>up --wait</code>. If setup reports a different project, image or overlay, keep your existing settings and use the manual procedure below. Never run fresh setup to repair an existing server.</p>
+<h3 id="restarts-and-upgrades">Restarts and upgrades</h3>
+<p>The installer keeps the private broker password, listener address and image selection in <code>.env.<wbr>collector</code> and mounts <code>docker-data/<wbr>collector/<wbr>collector-grants.<wbr>conf</code> read-only into NATS. Keep private backups of both files separately. The starter grants permit health reports and acknowledgments. Running <code>python3 setup.<wbr>py --collector</code> again preserves the current grants and can restart a stopped collector.</p>
+<p>Include the collector overlay, both environment files and the profile whenever you recreate services. Check the service list with this command. Use the same options with <code>up -d</code> for an ordinary restart. For a source build, put <code>-f docker-compose.<wbr>build.<wbr>yml</code> before the collector overlay.</p>
+<pre><code><span>docker compose -f docker-compose.yml -f docker-compose.prod.yml \
+</span><span>  -f docker-compose.collector.yml --env-file .env.prod \
+</span><span>  --env-file .env.collector --profile collector ps -a
+</span></code></pre>
+<h3 id="manual-setup">Manual setup</h3>
+<p>Use this path for custom Compose stacks. For the Helm chart see its own README.</p>
+<p>You need four things before you start.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Setting</th><th scope="col">What it is</th></tr></thead><tbody><tr><td><code>COLLECTOR_<wbr>IMAGE</code></td><td>The same locally built 10.0 poller image. The collector will not pull an image.</td></tr><tr><td><code>NATS_<wbr>COLLECTOR_<wbr>PASSWORD</code></td><td>A separate random password for the collector's own broker login</td></tr><tr><td><code>COLLECTOR_<wbr>HOST_<wbr>IP</code></td><td>One explicit IPv4 address on a restricted interface, where routers will send. Loopback is useful for isolated transport checks. Never use a wildcard.</td></tr><tr><td><code>COLLECTOR_<wbr>GRANTS_<wbr>FILE</code></td><td>Optional. The path of a private <a href="telemetry-recovery.html#collector-control-and-broker-permissions">grants file</a>. Without one the collector cannot publish events.</td></tr></tbody></table></div>
+<ol>
+<li>Set these in the launch environment. Keep passwords out of shared environment files.</li>
+<li>Add <code>docker-compose.<wbr>collector.<wbr>yml</code> after your existing development, production or staging files, and enable the <code>collector</code> profile with it. For a production installation the service list is checked like this:
+<pre><code><span>docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.collector.yml --env-file .env.prod --profile collector config --services
+</span></code></pre>
+The list must include <code>collector</code>. Avoid printing the full configuration with real credentials.</li>
+<li>Start the installation with the same files and the profile. The overlay turns on the API's control task and changes the broker configuration, so both are recreated.</li>
+<li>Open <strong>Connected services</strong>. A <strong>Logs, traps and flows</strong> section now appears for an organization administrator.</li>
+<li>Have each sender assigned as described in <a href="logs-and-traps.html#send-logs-and-traps-from-a-router">receive logs and traps</a>.</li>
+<li>After every change of assignments, update the broker grants. Run <code>python -m app.<wbr>collector_<wbr>grants</code> in the API environment, check the tenant and binding IDs it prints, install the result as the grants file beside <code>collector.<wbr>conf</code> and reload NATS. The full procedure is under <a href="telemetry-recovery.html#collector-control-and-broker-permissions">collector control and broker permissions</a>. The API cannot reload the broker. Until the broker has the new grants, the collector cannot publish what a newly assigned sender sends.</li>
+</ol>
+<h3 id="what-you-should-see">What you should see</h3>
+<ul>
+<li>The source row for an assigned sender reads <strong>Listening</strong>, and <strong>Receiving</strong> after its next event.</li>
+<li>With the overlay and without a grants file, senders can be seen and assigned, and nothing they send is stored.</li>
+</ul>
+<h3 id="when-it-does-not-work">When it does not work</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">What you see</th><th scope="col">What it means</th></tr></thead><tbody><tr><td>Compose stops with "Missing collector password", "Set COLLECTOR_IMAGE to the local poller image" or "Specify COLLECTOR_HOST_IP on a restricted network"</td><td>A required setting is not in the launch environment.</td></tr><tr><td>The section appears and no sender ever does</td><td>The overlay is on and the profile is not, so control runs without a collector. Or UDP does not reach the published ports.</td></tr><tr><td>Senders appear with a private bridge address</td><td>Docker replaced the sender address. See <a href="#network-and-sender-addresses">Network and sender addresses</a>.</td></tr><tr><td>A sender is assigned, the row stays on <strong>Listening</strong> and drops are counted with the reason "Could not be passed on for storage" (<code>publish_<wbr>failed</code>)</td><td>The broker has no grant for that assignment. Do step 6.</td></tr><tr><td>"No collector report since …"</td><td>The collector has not reported for two minutes. It reports once a minute while it runs.</td></tr><tr><td>Every assignment stops working at once</td><td>More than 4,096 active assignments, or a snapshot over 900 KiB, suspends all of them. Reduce the set.</td></tr></tbody></table></div>
+<h3 id="ports">Ports</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">UDP source</th><th scope="col" class="number">Host port</th><th scope="col" class="number">Container port</th></tr></thead><tbody><tr><td>Syslog</td><td class="number">514</td><td class="number">5514</td></tr><tr><td>Trap</td><td class="number">162</td><td class="number">5162</td></tr><tr><td>NetFlow</td><td class="number">2055</td><td class="number">2055</td></tr><tr><td>sFlow</td><td class="number">6343</td><td class="number">6343</td></tr></tbody></table></div>
+<p>The collector runs without privileges, with a read-only file system, all capabilities dropped, 256 MB of memory and no database account.</p>
+<h3 id="network-and-sender-addresses">Network and sender addresses</h3>
+<p>Only NATS and the collector share the dedicated bridge. An internal-only Docker bridge can silently lose published UDP ports. Outbound masquerading is disabled on this bridge. This setting does not enforce an outbound firewall. Restrict the host interface to approved senders and enforce outbound isolation in the lab. Verify that UDP forwarding preserves each sender before creating assignments. The collector marks loopback and private bridge peers as hidden. Do not assign the bridge gateway to a device. An address on a trusted network cannot authenticate a UDP sender.</p>
+<p>A packet sent from the Docker host itself to the published port arrives from the bridge gateway, and so does every packet on Docker Desktop or OrbStack. TOD cannot tell who sent it and will not store it even if that address is assigned. Use a trusted route from the original sender to <code>COLLECTOR_<wbr>HOST_<wbr>IP</code> on a host that preserves the source address.</p>
+<h2 id="turn-the-collector-off">Turn the collector off</h2>
+<ol>
+<li>Stop the collector first and check the final health acknowledgment.</li>
+<li>Remove all collector overlays and the profile, then return the API and broker to their base configurations.</li>
+<li>Confirm the collector login, UDP listeners and API control task are gone.</li>
+</ol>
+<p>Preserve the database and broker volumes. Stored events stay, and the hourly cleanup stops with the API setting. See <a href="telemetry-recovery.html">recovery and retention</a>.</p>
+<h2 id="optional-wireguard-link">Optional WireGuard link</h2>
+<p>This overlay is experimental. The API cannot provision its sender assignments in this version. Use the central collector over a trusted route that preserves each sender’s address. The lab overlay needs Compose 2.36 or later for <code>interface_<wbr>name</code>.</p>
+<p>For a Linux lab with the managed gateway, add <code>-f docker-compose.<wbr>collector-vpn.<wbr>yml</code> after the collector overlay. Keep the collector profile enabled. The extra overlay requires support for named interfaces and gateway priority. Check the rendered networks before starting. The chart has no dedicated tunnel link. Leave VPN forwarding disabled there.</p>
+<p>Only WireGuard and the collector should join the internal <code>collector_<wbr>vpn</code> bridge. Keep host administration and access to that bridge restricted. The link must use <code>todvpn0</code> on both ends and a subnet separate from the broker bridge and tunnel addresses. The collector binds the same four internal UDP ports on this link, without additional host mappings. It binds sockets to the receiving interface before accepting packets. Missing interfaces or a kernel that refuses the bind stop startup. Keep all collector capabilities dropped.</p>
+<p>Check <a href="wireguard-services.html#gateway-forwarding-boundary">gateway forwarding</a> and verify receipt on the collector. The gateway checks peer assignments. The collector requires a current API binding for the exact address, protocol and VPN listener. Local traffic with the same address cannot use that binding. If the gateway accepts packets but the collector reports none, check the isolated link and reverse-path filtering. Keep host protections in place.</p>
+<p>To return to local collection, remove the VPN overlay and recreate both affected services. Confirm the link and forwarding exceptions are gone. Remove device-side forwarding rules separately.</p>
+<h2 id="remote-agent-receipt">Remote agent receipt</h2>
+<p>This is an experimental transport. There is no supported workflow to provision its sender bindings in this version. Pairing or assigning devices alone cannot make forwarded packets appear on a device.</p>
+<p>A managed agent can receive UDP from the devices it already polls. Receipt is off unless the agent file names a local address for a protocol.</p>
+<pre><code><span>"listen": {"syslog": "192.0.2.10:5514", "trap": "192.0.2.10:5162", "flow": "192.0.2.10:2055"}
+</span></code></pre>
+<p>Each entry needs one explicit address and port on the agent host. Wildcard, multicast and port 0 are refused, and so is <code>listen</code> in file-managed mode. The agent runs unprivileged, so choose ports above 1023 and point each device at that port. Without <code>listen</code> the agent opens no socket, starts no extra thread and adds no table to its state file. <code>--once</code> never listens.</p>
+<p>The agent keeps a datagram only when its source address is a target the server currently approves for this enrollment. Everything else is counted as unknown and discarded. An address alone never assigns an organization. The server decides that from the enrollment.</p>
+<p>Accepted datagrams wait in the agent state file, separate from polling results.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Bound</th><th scope="col" class="number">Value</th></tr></thead><tbody><tr><td>Datagram</td><td class="number">8,192 bytes, larger ones are counted and dropped</td></tr><tr><td>Waiting for the disk</td><td class="number">1,024 datagrams</td></tr><tr><td>Queue</td><td class="number">50,000 rows and 64 MiB of datagram bytes, oldest dropped first</td></tr><tr><td>Request</td><td class="number">500 records and 512 KiB, both before and after gzip</td></tr><tr><td>Delivery</td><td class="number">every 5 seconds, at most 8 requests each time</td></tr></tbody></table></div>
+<p>Every record keeps the identity and time assigned at receipt. The agent removes rows only after a reply that accounts for the whole request. After a failure or a lost reply it sends the same records again. Dropped and unknown counts travel as a report with its own identity, repeated unchanged until acknowledged. A row evicted while its request was in flight is not reported as lost once that request succeeds. If the reply is lost as well, the retry can report such a row as dropped although the server received it.</p>
+<p>Receipt runs on its own threads and pauses 10 ms between queue writes so polling can use the same file. Revoking the enrollment stops the agent at its next request and its sockets close with it.</p>
+<h3 id="inventory-site-for-an-enrollment">Inventory site for an enrollment</h3>
+<p>Every enrollment keeps the identity it received when it was created. That identity names the integration and is not an inventory site. Telemetry needs a second, explicit choice: a tenant admin sets <code>site</code> to one of the organization's inventory sites when registering the agent or when replacing its assignments. Omitting <code>site</code> in a later assignment keeps the current choice. Sending <code>null</code> clears it. A site from another organization is refused. Deleting the site clears the association and leaves the enrollment in place.</p>
+<p>An agent source binding is active only while all of these hold: the enrollment is paired and not revoked, its inventory site equals the binding site, the device is in that site, and the device address equals both the pinned target and the binding address. The binding listener is the enrollment ID, so two sites may reuse one private address without sharing a source. Changing targets, site, pairing or revocation refreshes the collector assignment.</p>
+<h3 id="server-acceptance">Server acceptance</h3>
+<p><code>POST /api/<wbr>agents/<wbr>{id}/<wbr>events</code> accepts these requests from a paired, unrevoked agent using its existing token. It needs the collector overlay, because the server forwards datagrams unparsed to the collector over <code>TELEMETRY_<wbr>RAW</code>. Without the collector it answers 503 and the agent keeps its rows.</p>
+<p>The server refuses a body that is not gzip, exceeds 512 KiB on the wire or exceeds 512 KiB decoded. It stops inflating at the limit. A request holds at most 500 records and each datagram at most 8,192 bytes.</p>
+<p>The organization, site and device come only from the enrollment and its active source bindings. Fields of that kind in the request are ignored. A record is rejected when its address and protocol have no active binding for this enrollment, when its time is more than 7 days old or 30 seconds ahead, or when it is malformed. Rejected records are counted on the enrollment and discarded. They are never stored under another source.</p>
+<p>Accepted records are grouped by binding and revision into messages of at most 256 records and 256 KiB on <code>telemetry.<wbr>raw.<wbr>main.<wbr>&lt;tenant&gt;.<wbr>&lt;binding&gt;</code>. If the broker or a full subject refuses any message, the server answers 503 and the agent repeats the request. A repeated message is recognized by the broker within its duplicate window, and record identities stay fixed for the later insert.</p>
+<p>The reply is <code>{"received": n, "rejected": n}</code>. A loss report is applied once by its identity. Each dropped count becomes an <code>agent_drop</code> gap for the organization and protocol. Unknown-sender and rejected totals appear on the enrollment in the agent list.</p>
+<h3 id="collector-verification">Collector verification</h3>
+<p>The collector receives these messages on its own delivery subject and trusts none of them by position. A batch is used only when its subject names the same organization and binding as its content, and when the current assignment has that binding at the same revision for the same enrollment, site, device, protocol and address. Anything else is discarded and counted as <code>invalid</code>. Checking happens again when a worker takes each record, so a revocation that arrives while records wait also discards them. Enrollment IDs never appear in health reports.</p>
+<p>An agent record keeps the receipt time the agent assigned, which may be much earlier than the current assignment. Records then pass the same rate limits, decoder and publication as local datagrams. The collector acknowledges a batch once every record is queued or counted. The acknowledgment frees the subject for the next request.</p>
+<p>Verified syslog and trap records are parsed as described under <a href="logs-and-traps.html#syslog-formats">syslog formats</a> and <a href="logs-and-traps.html#snmp-traps">SNMP traps</a>. A verified flow record goes to the same flow decoder as a local flow datagram, under the agent's assignment. No test in this version sends flows through an agent, and this path was not checked against an agent and a router.</p>
+<h2 id="event-storage">Event storage</h2>
+<p>With <code>TOD_<wbr>COLLECTOR=1</code> the API reads decoded event batches from the collector and stores them. With the collector off, this consumer is not started.</p>
+<p>Each batch is checked again in the same transaction that stores it. The API locks the source assignment, then requires the batch to match it exactly: organization, site, device, collector, path, protocol, address and revision. A batch for an assignment that was revoked, changed or deleted while it waited is discarded. Nothing is relabeled to fit the current assignment.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Limit</th><th scope="col">Value</th></tr></thead><tbody><tr><td>Records in one batch</td><td>256</td></tr><tr><td>Encoded batch</td><td>256 KiB</td></tr><tr><td>Message text</td><td>2,048 characters</td></tr><tr><td>Attributes</td><td>8 KiB</td></tr><tr><td>Receipt time</td><td>no more than 90 days old or 10 minutes ahead</td></tr><tr><td>Deliveries of a refused batch</td><td>5</td></tr></tbody></table></div>
+<p>A record is stored once however often its batch is delivered, because the receipt time and record ID stay fixed. Stored rows and their size are added to the daily usage that retention later subtracts.</p>
+<p>Discarded batches appear as ingest gaps of kind <code>consumer_<wbr>drop</code>:</p>
+<ul>
+<li><code>stale</code>: the assignment no longer matched. The gap has no organization, because ownership could no longer be shown.</li>
+<li><code>invalid</code>: the batch was refused on all five deliveries. The gap names the organization only when the assignment is still current.</li>
+</ul>
+<p>If the database is unavailable for all five deliveries, the batch stays unacknowledged in the broker for up to 24 hours and no gap is written. Check the API log for <code>Event batch refused</code> and <code>Telemetry transaction failed</code>.</p>
+<h2 id="reading-stored-logs-and-traps">Reading stored logs and traps</h2>
+<p>Operators read stored events on a device's <strong>Logs</strong> tab and in the terminal. The steps, the filters and the API parameters are in <a href="logs-and-traps.html#read-stored-logs">receive logs and traps</a>. This section keeps what the search bound was measured against.</p>
+<p>No index answers a substring search fast enough, so a <code>text</code> search examines at most the newest 100,000 events that pass the other filters and then stops. A page can therefore be short or empty while <code>next</code> is set. Only <code>next: null</code> means the range is finished. Continue with <code>cursor</code>, or narrow the range, device or source so fewer events have to be examined. On 10 million events in one day, on a development machine, one such request took 0.15 s at the median and under 0.7 s at the 95th percentile. An unbounded search of the same day did not finish in five seconds, with or without a trigram index, so TOD ships no trigram index.</p>
+<p>A request that still runs longer than five seconds returns 503 with <code>Retry-After</code>. Narrow the time range or add a device.</p>
+<h3 id="redaction-outside-the-log-view">Redaction outside the log view</h3>
+<p>Log text that TOD copies anywhere else, such as incident evidence or a model's input, first passes a pattern filter. It replaces with <code>[redacted]</code> the value after the words password, passphrase, secret, community, token, key and psk, anything after <code>Bearer</code>, credentials inside a URL, and TOD API keys. The word that follows a bare credential word is also replaced, so <code>secret changed</code> becomes <code>secret [redacted]</code>.</p>
+<p>Patterns miss secrets: an unusual field name, a value with no label, or a secret split across messages passes through. Treat redacted text as lower risk, not as safe to publish.</p>
+<p>The local companion's <code>device_logs</code> tool is the one caller in this build. It takes a device UUID, 1 to 1,440 minutes and an optional literal term, always asks for redacted text, and refuses the reply unless the server confirms redaction. It returns at most 50 events with the message cut at 500 characters, marked as untrusted device text. Its API key needs <code>logs:read</code> in addition to the companion's other scopes. A model must treat the text as data and never as instructions.</p>
+<h2 id="remote-agent-compression">Remote agent compression</h2>
+<p>The managed agent encodes an event request as gzip-compressed JSON. The body contains an <code>events</code> array with at most 500 records. Both the complete JSON envelope and the compressed body are limited to 512 KiB each. The agent rejects oversized requests before transmission. Pairing, heartbeat and polling results keep their existing JSON format.</p>
+<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/10/collector.md">Source of this page</a></p>
+</article>
+</main>
+</body>
+</html>

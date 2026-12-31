@@ -1,0 +1,138 @@
+/* Letter, no bleed. Only used for the linked product PDF. */
+@page {size:letter;margin:0}
+html.print-edition {
+  font-family:'IBM Plex Sans',sans-serif;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  --ink:#16161b;--body:#262631;--muted:#555562;--accent:#3e468f;--panel:#f5f5f8;
+  --line:#dedee6;--flag:#ebecfb;--warning:#a45520;--positive:#326751;color-scheme:light
+}
+#folio {font-family:'IBM Plex Sans',sans-serif;background:#fff;letter-spacing:0}
+.leaf {width:8.5in;height:10.99in;display:grid;position:relative;
+  grid-template-rows:.37in minmax(0,1fr) .36in;gap:.3in;
+  padding:.46in .68in .38in;break-after:page;
+  --body-size:12.8pt;--leading:1.5;--space:13pt;--sub:18pt;--heading:26pt;--shot:3.58in;
+  --td-pad:9px;--note-pad:13px;--li-gap:7pt}
+.leaf:last-child {break-after:auto}
+.folio-head,.folio-foot {display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:10pt}
+.folio-head {border-bottom:1px solid var(--line);padding-bottom:14px;font-weight:500}
+.wordmark {display:flex;gap:8px;align-items:center;font-size:12pt;color:var(--ink);font-weight:600;letter-spacing:-.025em}
+.wordmark svg {height:23px;width:23px;color:var(--accent)}
+.wordmark span {font-size:10.5pt;letter-spacing:0;margin-left:2px;color:var(--muted);font-weight:500}
+.folio-foot {border-top:1px solid var(--line);padding-top:12px}
+.folio-foot a {color:var(--accent);font-weight:500}
+.page-number {font-family:'IBM Plex Mono',monospace}
+.copy-area {min-width:0;min-height:0;display:flex;flex-direction:column}
+.copy-area > * {flex:none}
+.leaf article {break-before:auto;display:block}
+.leaf h1 {font-size:var(--heading);font-weight:600;line-height:1.12;letter-spacing:-.035em;text-wrap:balance;max-width:100%}
+.leaf .prose {color:var(--body);font-size:var(--body-size);line-height:var(--leading);margin-top:16pt}
+.leaf .prose h2 {font-size:14.4pt;margin-top:var(--sub);letter-spacing:-.018em}
+.leaf .prose .expanded > h2 {font-size:13pt;margin-bottom:6pt}
+.leaf .prose > *+* {margin-top:var(--space)}
+.leaf .prose li+li {margin-top:var(--li-gap)}
+.leaf .prose .notice {font-size:calc(var(--body-size) - .45pt);line-height:var(--leading);padding:var(--note-pad);border-radius:10px}
+.leaf .prose a {font-weight:500}
+.leaf .prose code {font-size:.87em;background:var(--panel);overflow-wrap:anywhere}
+.leaf .prose :is(td,th) {font-size:calc(var(--body-size) - .8pt);padding:var(--td-pad) 12px}
+.leaf .prose th {font-weight:600}
+.leaf .prose td:first-child code {white-space:nowrap}
+.leaf .prose .example-code {font-size:9.8pt;padding:8px 10px;line-height:1.42}
+.leaf .prose figure img {height:auto}
+.leaf .prose .table {overflow:visible;border-radius:0}
+.leaf .prose figure {margin-top:var(--space)}
+.leaf .prose figure img {display:block;max-height:var(--shot);max-width:100%;width:auto;object-fit:contain;margin:auto;border-radius:8px}
+.leaf .prose figcaption {font-size:9.2pt;text-align:center;margin:6px 0 0;line-height:1.25}
+.leaf .related {display:flex!important;align-items:baseline;justify-content:start;flex-wrap:wrap;
+  margin:0;padding-top:22pt;gap:5px 19px}
+.leaf .related :is(h2,a) {display:inline;color:var(--accent);margin:0;padding:0;min-height:0;
+  border:none;font-size:9.5pt;font-weight:500;line-height:1.4}
+.leaf .related h2 {color:var(--muted)}
+.leaf .related a span {margin-left:5px;color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:8.75pt}
+.leaf.fit {--body-size:11.95pt;--space:11pt;--sub:16pt;--heading:25pt;--leading:1.46;--shot:3.18in;--td-pad:9px}
+.leaf.tight {--body-size:11.25pt;--space:9pt;--sub:13pt;--heading:23pt;--shot:2.88in;--note-pad:11px;--td-pad:8px;--li-gap:5pt}
+.leaf.dense {--body-size:10.9pt;--leading:1.34;--shot:2.80in;--td-pad:7px;--space:8pt;--sub:11pt}
+.leaf.fit .related {padding-top:15pt}
+.leaf.dense .related {padding-top:9pt}
+.leaf.task.compact-guide {--heading:21pt;--body-size:10.4pt;--leading:1.31;--shot:2.47in;--space:7pt;--sub:9pt}
+.leaf.task.compact-guide .prose h2 {font-size:12.5pt}
+.leaf.task.compact-guide .prose {margin-top:10pt}
+.leaf.task.compact-guide .prose .example-code {font-size:9.5pt;line-height:1.28}
+.leaf.task.compact-guide .prose figcaption {font-size:8.85pt}
+
+/* Title page and linked subject index */
+.cover h1 {font-size:43pt;margin:30pt 0 7pt}
+.cover-line {font-size:15pt;color:var(--body);max-width:28em}
+.cover figure {margin-top:32pt}
+.cover img {width:100%;height:auto;border-radius:10px}
+.cover figcaption {font-size:10pt;color:var(--muted)}
+.cover .install-note {margin-top:auto;border-left:3px solid var(--accent);padding-left:15px;font-size:12pt;line-height:1.48;max-width:32em;color:var(--body)}
+.column-list {margin-top:21pt;display:grid;grid-template-columns:1fr 1fr;gap:.36in}
+.table-group+.table-group {margin-top:16px}
+.table-group h2 {margin:0 0 5px;color:var(--ink);font-size:12.3pt;font-weight:600;letter-spacing:-.015em}
+.table-group a {display:flex;align-items:baseline;justify-content:space-between;color:var(--body);gap:8px;
+  font-size:9.75pt;line-height:1.26;padding:4px 0;border-bottom:.65px solid var(--line)}
+.table-group b {flex:none;color:var(--accent);font:500 9pt 'IBM Plex Mono',monospace}
+.index.fit .table-group a {padding:3.25px 0}
+.index.tight .table-group+.table-group {margin-top:12px}
+.index.dense .table-group a {padding:3px 0;font-size:9.45pt}
+
+/* API methods are searchable text, each bounded to the permission shown above. */
+.matrix-top {display:flex;align-items:center;justify-content:space-between}
+.matrix-top span {font:500 10pt 'IBM Plex Mono',monospace;color:var(--muted)}
+.matrix .copy-area > p {margin-top:12px;font-size:10.8pt;color:var(--body)}
+.matrix h2 {display:flex;justify-content:space-between;align-items:baseline;margin-top:17pt;margin-bottom:5px;color:var(--accent);
+  font:500 12pt 'IBM Plex Mono',monospace}
+.matrix h2 span {font:400 9pt 'IBM Plex Sans',sans-serif;color:var(--muted)}
+.matrix-list {list-style:none;padding:0}
+.matrix-list li {display:grid;grid-template-columns:63px minmax(0,1fr);padding:3px 0;align-items:baseline;border-bottom:.6pt solid var(--line);font-size:9.15pt;line-height:1.34}
+.matrix-list li b {color:var(--accent);font-size:8.55pt;font-weight:600}
+.matrix-list code {overflow-wrap:anywhere;font-variant-ligatures:none}
+.matrix.fit li {padding:2px 0}
+.matrix.tight h2 {margin-top:10pt}
+.matrix.tight li {padding:1.8px 0;font-size:9pt}
+.matrix.dense li {padding:1.4px 0;font-size:8.8pt}
+
+.index .matrix-top a {color:var(--accent);font-size:10pt;font-weight:500}
+.column-list {margin-top:19pt}
+.table-group a {font-size:10.15pt;padding:5px 0}
+.table-group h2 {font-size:13pt}
+.task .prose .expanded {margin-top:var(--sub)}
+.task .prose .expanded h2 {margin-top:0}
+.task .prose .expanded > *+* {margin-top:8px}
+.task .prose .expanded :is(.snippet,.sample) {font-size:9.5pt}
+.task .prose .expanded .snippet pre {font-size:10pt;white-space:pre-wrap}
+.task .prose .sample {background:#f6f6f8}
+.task .prose .sample ol {padding-left:11px}
+.task .prose .sample li {padding:6px 2px}
+.task .prose .sample li+li {margin-top:0}
+.task .prose .sample li code {overflow-wrap:anywhere}
+.task .prose .snippet code {font:11.5pt/1.42 'IBM Plex Sans',sans-serif}
+.folio-foot .turn {margin:0 18px 0 auto}
+.continued h1 {font-size:21pt}
+.continued .prose figure:first-child {margin-top:0}
+#sheet-remote-access .prose figure img {max-height:2.35in}
+#sheet-remote-access-more-1 .prose figure img {max-height:none;width:100%}
+
+.leaf.paired h1 {font-size:21pt}
+.leaf.paired .prose {margin-top:10pt}
+.leaf.paired .related {padding-top:11pt}
+.leaf.paired .related a {font-size:9.3pt}
+.leaf .adjacent {border-top:1px solid var(--line);margin-top:22pt;padding-top:20pt}
+.continued .prose .expanded:first-child {margin-top:0}
+.continued .prose .expanded:first-child h2 {margin-top:0}
+
+/* Short follow-ups can sit beside their heading, saving space without smaller type. */
+.leaf:is(.paired,.illustrated.tight,.continued.tight) {
+  --space:8pt;--sub:9pt;--leading:1.38;--li-gap:4pt;--td-pad:6px
+}
+.leaf.paired .adjacent {padding-top:14pt;margin-top:14pt}
+.leaf.paired .prose h2 {font-size:13pt}
+.leaf.paired .prose {margin-top:8pt}
+.leaf.paired .related {padding-top:8pt}
+.leaf.paired .prose .expanded {margin-top:8pt}
+.leaf:is(.paired,.illustrated.tight,.continued.tight) .expanded:not(:has(.table,li,pre,.sample)) > h2 {
+  display:inline;margin:0 .35em 0 0;font-size:1em
+}
+.leaf:is(.paired,.illustrated.tight,.continued.tight) .expanded:not(:has(.table,li,pre,.sample)) > p:first-of-type {display:inline}
+.leaf.continued.tight .prose {margin-top:9pt}
+.leaf.continued.tight .prose figure img {max-height:2.62in}

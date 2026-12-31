@@ -1,0 +1,133 @@
+# Environment files with secrets
+.env
+.env.prod
+.env.staging
+.env*.backup.*
+/scripts/init-postgres-prod.sql
+/review/
+.env.local
+.env.*.local
+
+# Docker data
+docker-data/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+
+# Node
+node_modules/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Build caches
+.go-cache/
+.npm-cache/
+.tmp/
+
+# Git worktrees
+.worktrees/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Playwright MCP logs
+.playwright-mcp/
+
+# Helm local overrides (contain dev credentials)
+infrastructure/helm/values-local.yaml
+
+# Incident reports (internal), at the repository root only
+/incidents/
+
+# Local-only planning and design docs
+.planning/
+.superpowers/
+docs/superpowers/
+docs/comparison-*.md
+
+# Local dev tools (mock servers, screenshot automation)
+tools/dev/
+
+# PMTiles map data (large binaries, downloaded per-region)
+frontend/public/tiles/*.pmtiles
+fleet-dashboard.png
+frontend/public/map-assets/
+
+# Database, key store and environment backup archives
+/backups/
+/scripts/init-postgres-staging.sql
+proxy-drafts/
+
+# Device configuration history created by the local backend
+/backend/git-store/
+
+# Local development and review
+/.phase*/
+/plans/
+/.private*/
+/scratch/
+/.mcp.json
+/.claude/
+/.codex/
+/.tod-nano/
+/backend/tests/test_license_issuer.py
+/.agents/
+/.cursor/
+/.githooks/
+/.github/copilot-instructions.md
+/AGENTS.md
+/CLAUDE.md
+/docs/9.15/security-review.md
+/docs/9.16/FABLE-REVIEW.md
+/docs/9.16/interface-review.md
+/docs/9.16/router-lab.md
+/docs/DEVELOPMENT.md
+/docs/DESIGN.md
+/docs/ROADMAP.md
+/local-agent/examples/*_replay.py
+!/local-agent/examples/msp_replay.py
+/scripts/router_lab/
+/tools/mint_license.py
+/web_redesign.md
+/frontend/README.md
+/frontend/public/vite.svg
+/frontend/src/assets/react.svg
+
+# Local settings, credentials and runtime state
+.env.*
+!.env.example
+!.env.*.example
+*.key
+*.p12
+*.pfx
+*.pem
+signing.hex
+signing_key.hex
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.bak
+*.orig
+*.rej
+*.tsbuildinfo
+.ruff_cache/
+.mypy_cache/
+.coverage.*
+/logs/
+/coverage/
+/frontend/coverage/
+/poller/collector

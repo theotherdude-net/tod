@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API keys · The Other Dude</title>
+<meta name="description" content="Create a key, choose its scopes and revoke it.">
+<link rel="canonical" href="https://theotherdude.net/docs/api-keys.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script src="../appearance.js"></script>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-mono-v20-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../palette.css">
+<link rel="stylesheet" href="../palette-system.css">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+<button type="button" class="menu" popovertarget="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<a class="brand" href="../index.html"><span><svg viewBox="0 0 40 40" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" d="M20 2 38 20 20 38 2 20Z M20 9 31 20 20 31 9 20Z"/><path fill="currentColor" d="m20 13 2.7 4.3L27 20l-4.3 2.7L20 27l-2.7-4.3L13 20l4.3-2.7z"/></svg></span>The Other Dude</a>
+</header>
+<nav id="nav" class="sidebar" popover aria-label="Site">
+<p id="nav-0">Product</p>
+<ul aria-labelledby="nav-0">
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../index.html#install">Install</a></li>
+<li><a href="../index.html#pricing">License and price</a></li>
+<li><a href="../index.html#help">Help</a></li>
+<li><a href="https://github.com/theotherdude-net/tod">Source code</a></li>
+</ul>
+<p id="nav-1">Manual</p>
+<ul aria-labelledby="nav-1">
+<li><a href="../docs.html">Contents</a></li>
+</ul>
+<p id="nav-2">Set up</p>
+<ul aria-labelledby="nav-2">
+<li><a href="quickstart.html">Quick start</a></li>
+<li><a href="https.html">HTTPS</a></li>
+<li><a href="install-and-upgrade.html">Install and upgrade</a></li>
+<li><a href="release-notes.html">Release notes</a></li>
+<li><a href="deployment.html">Deployment guide</a></li>
+<li><a href="configuration.html">Configuration</a></li>
+</ul>
+<p id="nav-3">Everyday work</p>
+<ul aria-labelledby="nav-3">
+<li><a href="devices.html">Devices and sites</a></li>
+<li><a href="alerts.html">Alerts</a></li>
+<li><a href="incidents.html">Incidents</a></li>
+<li><a href="link-health.html">Link health</a></li>
+<li><a href="remote-access.html">Remote access</a></li>
+<li><a href="terminal.html">Operator terminal</a></li>
+<li><a href="logs-and-traps.html">Logs and traps</a></li>
+<li><a href="traffic-flows.html">Traffic flows</a></li>
+<li><a href="firmware.html">Firmware</a></li>
+<li><a href="configuration-comparison.html">Compare backups</a></li>
+<li><a href="scheduled-backups.html">Scheduled backups</a></li>
+<li><a href="user-guide.html">User guide</a></li>
+</ul>
+<p id="nav-4">Connect</p>
+<ul aria-labelledby="nav-4">
+<li><a href="unifi.html">UniFi</a></li>
+<li><a href="proxmox.html">Proxmox VE</a></li>
+<li><a href="local-agent.html">Local AI companion (experimental)</a></li>
+<li><a href="remote-agent.html">Remote agent</a></li>
+<li><a href="downstream-monitoring.html">Devices behind a gateway</a></li>
+<li><a href="wireguard-services.html">WireGuard forwarding</a></li>
+<li><a href="dude-import.html">Import from The Dude</a></li>
+</ul>
+<p id="nav-5">Administer</p>
+<ul aria-labelledby="nav-5">
+<li><a href="collector.html">Collector</a></li>
+<li><a href="telemetry-recovery.html">Telemetry recovery</a></li>
+<li><a href="capacity-forecast.html">Capacity forecast</a></li>
+<li><a href="security.html">Security model</a></li>
+<li><a href="licensing.html">Licensing</a></li>
+</ul>
+<p id="nav-6">API</p>
+<ul aria-labelledby="nav-6">
+<li><a href="api.html">API reference</a></li>
+<li><a href="api-keys.html" aria-current="page">API keys</a></li>
+<li><a href="api-key-routes.html">API key permissions</a></li>
+</ul>
+</nav>
+<main id="main">
+<article class="prose">
+<h1 id="api-keys">API keys</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#create-a-key">Create a key</a></li><li><a href="#choose-scopes">Choose scopes</a></li><li><a href="#replace-or-revoke-a-key">Replace or revoke a key</a></li><li><a href="#limits">Limits</a></li></ul></details>
+<p>An API key lets a script, an integration or an AI agent call TOD without a person signing in. A key belongs to one organization and can do only what its scopes allow. Use this page to create a key, choose its scopes, replace it and revoke it.</p>
+<p>Only an organization administrator or a super admin can manage keys, and only while signed in. A key cannot create or revoke keys.</p>
+<h2 id="create-a-key">Create a key</h2>
+<ol>
+<li>Open <strong>Settings → TOD API keys</strong>. A super admin first selects the organization in the header.</li>
+<li>Choose <strong>Create TOD API key</strong> and give the key a name that says who uses it and for what.</li>
+<li>Under <strong>Permissions</strong>, tick only the scopes the task needs. Write access does not include read access: a key that enrolls devices and then lists them needs both <code>devices:<wbr>write</code> and <code>devices:read</code>.</li>
+<li>Set an <strong>Expiry date</strong>. It is optional, and a key without one works until it is revoked. Use one key with its own expiry for each agent and task.</li>
+<li>Choose <strong>Create Key</strong>. TOD shows the full key once. Copy it into a secret manager or a file only its user can read. TOD stores a hash of the key, so nobody can show it to you again.</li>
+</ol>
+<h3 id="what-you-should-see">What you should see</h3>
+<p>The key appears in the list with its name, the first characters of the key, its scopes, its expiry or <strong>Never</strong>, when it was last used, and the status <strong>Active</strong>. Creating a key is recorded in the audit log with its name, prefix, scopes and expiry, never the key itself.</p>
+<h3 id="use-the-key">Use the key</h3>
+<p>Send it as a bearer token to your own TOD address over HTTPS, with the organization's ID in the path:</p>
+<pre><code><span>GET /api/tenants/{tenant_id}/devices
+</span><span>Authorization: Bearer mktp_…
+</span></code></pre>
+<p>Send no session cookie with it. Keep the key out of prompts, URLs, command arguments and logs. Give an agent the place where the key is stored, not the key.</p>
+<h3 id="when-it-does-not-work">When it does not work</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Reply</th><th scope="col">Meaning</th><th scope="col">What to do</th></tr></thead><tbody><tr><td>401</td><td>The key is missing, mistyped, expired or revoked.</td><td>Check the status in the list. Create a new key if needed.</td></tr><tr><td>403 "API key missing required scope: …" or "API key lacks a required scope."</td><td>The key is valid and lacks the scope this route needs.</td><td>Create a key with that scope. A key's scopes cannot be changed afterwards.</td></tr><tr><td>403 "API key organization mismatch."</td><td>The organization in the path is not the key's organization.</td><td>Use the key's own organization ID.</td></tr><tr><td>403 "This operation requires a user session."</td><td>The route accepts a signed-in person only. It is not in the <a href="api-key-routes.html">route list</a>.</td><td>Have a person do it. No scope opens it.</td></tr></tbody></table></div>
+<h2 id="choose-scopes">Choose scopes</h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Scope</th><th scope="col">Allows</th><th scope="col">Take care</th></tr></thead><tbody><tr><td><code>devices:read</code></td><td>Listing devices, sites, device credential names, metrics and inventory</td><td></td></tr><tr><td><code>devices:<wbr>write</code></td><td>Enrolling and changing devices</td><td></td></tr><tr><td><code>config:read</code></td><td>Reading device configuration, backups, schedules and templates, and previewing a restore</td><td>A backup can hold secrets.</td></tr><tr><td><code>config:write</code></td><td>Changing configuration, schedules, restores</td><td>Restores and edits change routers.</td></tr><tr><td><code>alerts:read</code></td><td>Reading alerts, rules and incident evidence</td><td></td></tr><tr><td><code>alerts:write</code></td><td>Changing rules and channels, resolving alerts</td><td></td></tr><tr><td><code>firmware:<wbr>write</code></td><td>Reading firmware status, and starting, pausing, cancelling and retrying upgrades</td><td>Upgrades restart routers. There is no separate read scope for firmware.</td></tr><tr><td><code>logs:read</code></td><td>Reading <a href="logs-and-traps.html">stored logs and traps</a></td><td>Log text can hold passwords or keys a device logged.</td></tr><tr><td><code>flows:read</code></td><td>Reading <a href="traffic-flows.html">traffic flows</a></td><td>Shows who talked to whom.</td></tr><tr><td><code>msp:evidence</code></td><td>Evidence for one site</td><td>See below.</td></tr></tbody></table></div>
+<p>This table is a summary. The exact method and path each scope opens is in the <a href="api-key-routes.html">route list</a>, which is checked against the running routes by a test. No scope includes another: <code>logs:read</code> and <code>flows:read</code> come with nothing else, and nothing else comes with them.</p>
+<p>Some things no key can do: managing keys, the health, retention and sender routes for logs, traps and flows, and anything else that is not in the route list.</p>
+<p><strong>MSP evidence for one site.</strong> Tick <strong>Grant MSP evidence access to one site</strong>, choose the site and set an expiry date. This kind of key must have exactly one site, a future expiry and no other scope. The key expires at midnight UTC on that date.</p>
+<p>Tools that ship with TOD need these scopes on a key you create for them:</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Tool</th><th scope="col">Scope</th></tr></thead><tbody><tr><td>Local companion's <code>device_logs</code> tool</td><td><code>logs:read</code>, in addition to the companion's other scopes</td></tr><tr><td>Standalone terminal gateway, stored logs (<strong>o</strong>)</td><td><code>logs:read</code></td></tr><tr><td>Standalone terminal gateway, flows (<strong>x</strong>)</td><td><code>flows:read</code></td></tr></tbody></table></div>
+<p>The terminal bundled with a regular installation uses the signed-in operator's permissions and needs no key.</p>
+<h2 id="replace-or-revoke-a-key">Replace or revoke a key</h2>
+<p>To replace a key without an outage:</p>
+<ol>
+<li>Create the new key with the same scopes.</li>
+<li>Put it where the script or agent reads its key, and check that a request succeeds.</li>
+<li>Revoke the old key.</li>
+</ol>
+<p>To revoke, choose <strong>Revoke</strong> on the key's row and confirm with <strong>Revoke Key</strong>. Requests with that key are refused at once. Revoking cannot be undone. The key stays in the list with the status <strong>Revoked</strong>, and the revocation is in the audit log.</p>
+<p>Revoke a key at once if it may have been exposed. Do not wait for its expiry.</p>
+<h2 id="limits">Limits</h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Limit</th><th scope="col">Value</th></tr></thead><tbody><tr><td>Organization</td><td>One per key. A key never reaches another organization.</td></tr><tr><td>Scopes</td><td>Fixed when the key is created</td></tr><tr><td>Expiry</td><td>Optional, by date. Required for MSP evidence keys.</td></tr><tr><td>Seeing the key again</td><td>Not possible. Only the first characters are kept for the list.</td></tr><tr><td>Last used</td><td>Updated at most once a minute</td></tr></tbody></table></div>
+<p>For the request examples and the boundaries for AI agents, see <a href="api.html#ai-agent-access">agent access</a>.</p>
+<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/10/api-keys.md">Source of this page</a></p>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,125 @@
+name: Remote agent installers
+
+on:
+  workflow_call:
+    outputs:
+      bundle_id:
+        description: Artifact containing only the three installers and their SHA-256 checksums
+        value: ${{ jobs.bundle.outputs.bundle_id }}
+
+permissions:
+  contents: read
+
+env:
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  linux:
+    name: Linux ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            target: x86_64-unknown-linux-musl
+            runner: ubuntu-24.04
+          - arch: arm64
+            target: aarch64-unknown-linux-musl
+            runner: ubuntu-24.04-arm
+    defaults:
+      run:
+        working-directory: remote-agent
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Prepare native musl tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends musl-tools
+          rustup target add "${{ matrix.target }}"
+      - name: Check the agent and installer
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+          python3 -m unittest discover -s installer -p test_linux.py
+      - name: Build and verify the service installer
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          cargo build --locked --release --target "$TARGET" --bin tod-agent
+          binary="target/$TARGET/release/tod-agent"
+          "$binary" --version
+          python3 installer/build_linux.py "$binary"
+          sh "target/installers/TOD-Agent-V10-linux-${{ matrix.arch }}.run" --verify
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: agent-build-linux-${{ matrix.arch }}
+          path: remote-agent/target/installers/TOD-Agent-V10-linux-${{ matrix.arch }}.run
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+  windows:
+    name: Windows x64
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Check the agent and build the Windows service installer
+        shell: pwsh
+        working-directory: remote-agent
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $finder = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $vs = & $finder -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vs) { throw 'Missing x64 Visual Studio tools' }
+          Import-Module (Join-Path $vs 'Common7\Tools\Microsoft.VisualStudio.DevShell.dll')
+          Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
+          .\installer\windows\test-build.ps1
+          .\installer\windows\build.ps1
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: agent-build-windows-x64
+          path: remote-agent/target/installers/TOD-Agent-V10-windows-x64.exe
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+  bundle:
+    name: Verify installer bundle
+    needs: [linux, windows]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      bundle_id: ${{ steps.package.outputs.artifact-id }}
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: agent-build-*
+          merge-multiple: true
+          path: installers
+      - name: Check all targets and write the download manifest
+        working-directory: installers
+        run: |
+          set -euo pipefail
+          test "$(find . -mindepth 1 | wc -l)" -eq 3
+          for arch in x64 arm64; do
+            sh "TOD-Agent-V10-linux-$arch.run" --verify
+          done
+          test "$(head -c 2 TOD-Agent-V10-windows-x64.exe)" = MZ
+          sha256sum TOD-Agent-V10-linux-{arm64,x64}.run TOD-Agent-V10-windows-x64.exe > SHA256SUMS
+          sha256sum --strict --check SHA256SUMS
+      - id: package
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: TOD-V10-Agents-${{ github.run_attempt }}
+          path: installers
+          if-no-files-found: error
+          retention-days: 1

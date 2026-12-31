@@ -1,0 +1,24 @@
+{
+  "duration": 143.04,
+  "times": {
+    "connect": 0.0,
+    "switch": 10.6,
+    "before": 16.0,
+    "backup": 22.64,
+    "line1": 26.8,
+    "line2": 33.08,
+    "line3": 39.8,
+    "copy": 44.2,
+    "prompt": 48.48,
+    "paste": 54.48,
+    "enter": 70.64,
+    "errors": 80.96,
+    "verify": 86.56,
+    "back": 105.12,
+    "waiting": 110.52,
+    "finish": 115.56,
+    "status": 119.68,
+    "open": 126.4,
+    "seen": 128.92
+  }
+}

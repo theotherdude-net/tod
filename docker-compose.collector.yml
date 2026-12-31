@@ -1,0 +1,49 @@
+# Add before any collector VPN overlay, together with --profile collector. Keep the password out of the
+# shared application env file. Use the same built image as the poller.
+services:
+  api:
+    environment:
+      TOD_COLLECTOR: "1"
+      NATS_COLLECTOR_PASSWORD: ""
+  nats:
+    command: ["-c", "/etc/nats/collector.conf"]
+    environment:
+      NATS_COLLECTOR_PASSWORD: ${NATS_COLLECTOR_PASSWORD:?Missing collector password}
+    volumes:
+      - ./infrastructure/helm/files/nats.conf:/etc/nats/nats.conf:ro
+      - ./infrastructure/helm/files/collector.conf:/etc/nats/collector.conf:ro
+      - ${COLLECTOR_GRANTS_FILE:-./infrastructure/helm/files/collector-grants.conf}:/etc/nats/collector-grants.conf:ro
+    networks: [tod, collector_bus]
+
+  collector:
+    profiles: [collector]
+    image: ${COLLECTOR_IMAGE:?Set COLLECTOR_IMAGE to the local poller image}
+    pull_policy: never
+    command: ["collector"]
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 64
+    restart: unless-stopped
+    depends_on:
+      nats-ready:
+        condition: service_healthy
+    networks: [collector_bus]
+    environment:
+      NATS_HOST: nats
+      NATS_COLLECTOR_PASSWORD: ${NATS_COLLECTOR_PASSWORD:?Missing collector password}
+      COLLECTOR_HOST_IP: ${COLLECTOR_HOST_IP:?Specify COLLECTOR_HOST_IP on a restricted network}
+    ports:
+      - "${COLLECTOR_HOST_IP:?Specify COLLECTOR_HOST_IP}:514:5514/udp"
+      - "${COLLECTOR_HOST_IP:?Specify COLLECTOR_HOST_IP}:162:5162/udp"
+      - "${COLLECTOR_HOST_IP:?Specify COLLECTOR_HOST_IP}:2055:2055/udp"
+      - "${COLLECTOR_HOST_IP:?Specify COLLECTOR_HOST_IP}:6343:6343/udp"
+
+networks:
+  collector_bus:
+    # An internal-only bridge silently loses the published UDP ports.
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"

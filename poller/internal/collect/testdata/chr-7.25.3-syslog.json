@@ -1,0 +1,602 @@
+[
+ {
+  "hex": "3c33303e323032362d31322d32345431363a35383a34372e3735362b30303a303020666978747572652d6368722066697874757265206d61726b65722031",
+  "received": "2026-12-24T16:58:47.779384+00:00",
+  "settings": "syslog iso8601",
+  "text": "<30>2026-12-24T16:58:47.756+00:00 fixture-chr fixture marker 1",
+  "want": {
+   "device_time": "2026-12-24T16:58:47.756Z",
+   "device_time_text": "2026-12-24T16:58:47.756+00:00",
+   "drift_seconds": 0,
+   "severity": 6,
+   "facility": 3,
+   "message": "fixture marker 1",
+   "attributes": {
+    "host": "fixture-chr"
+   }
+  }
+ },
+ {
+  "hex": "3c32383e323032362d31322d32345431363a35383a34392e3237352b30303a303020666978747572652d6368722066697874757265207761726e696e672031",
+  "received": "2026-12-24T16:58:49.297842+00:00",
+  "settings": "syslog iso8601",
+  "text": "<28>2026-12-24T16:58:49.275+00:00 fixture-chr fixture warning 1",
+  "want": {
+   "device_time": "2026-12-24T16:58:49.275Z",
+   "device_time_text": "2026-12-24T16:58:49.275+00:00",
+   "drift_seconds": 0,
+   "severity": 4,
+   "facility": 3,
+   "message": "fixture warning 1",
+   "attributes": {
+    "host": "fixture-chr"
+   }
+  }
+ },
+ {
+  "hex": "3c32373e323032362d31322d32345431363a35383a35302e3739332b30303a303020666978747572652d6368722066697874757265206572726f722031",
+  "received": "2026-12-24T16:58:50.816263+00:00",
+  "settings": "syslog iso8601",
+  "text": "<27>2026-12-24T16:58:50.793+00:00 fixture-chr fixture error 1",
+  "want": {
+   "device_time": "2026-12-24T16:58:50.793Z",
+   "device_time_text": "2026-12-24T16:58:50.793+00:00",
+   "drift_seconds": 0,
+   "severity": 3,
+   "facility": 3,
+   "message": "fixture error 1",
+   "attributes": {
+    "host": "fixture-chr"
+   }
+  }
+ },
+ {
+  "hex": "3c33303e323032362d31322d32345431363a35383a35322e3333312b30303a303020666978747572652d63687220757365722061646d696e206c6f67676564206f757420766961206c6f63616c",
+  "received": "2026-12-24T16:58:52.356342+00:00",
+  "settings": "syslog iso8601",
+  "text": "<30>2026-12-24T16:58:52.331+00:00 fixture-chr user admin logged out via local",
+  "want": {
+   "device_time": "2026-12-24T16:58:52.331Z",
+   "device_time_text": "2026-12-24T16:58:52.331+00:00",
+   "drift_seconds": 0,
+   "severity": 6,
+   "facility": 3,
+   "message": "user admin logged out via local",
+   "attributes": {
+    "host": "fixture-chr"
+   }
+  }
+ },
+ {
+  "hex": "3c32373e323032362d31322d32345431363a35383a35322e3434332b30303a303020666978747572652d636872206c6f67696e206661696c75726520666f7220757365722061646d696e20766961206c6f63616c",
+  "received": "2026-12-24T16:58:52.465596+00:00",
+  "settings": "syslog iso8601",
+  "text": "<27>2026-12-24T16:58:52.443+00:00 fixture-chr login failure for user admin via local",
+  "want": {
+   "device_time": "2026-12-24T16:58:52.443Z",
+   "device_time_text": "2026-12-24T16:58:52.443+00:00",
+   "drift_seconds": 0,
+   "severity": 3,
+   "facility": 3,
+   "message": "login failure for user admin via local",
+   "attributes": {
+    "host": "fixture-chr"
+   }
+  }
+ },
+ {
+  "hex": "3c33303e323032362d31322d32345431363a35383a35332e3537312b30303a303020666978747572652d63687220757365722061646d696e206c6f6767656420696e20766961206c6f63616c",
+  "received": "2026-12-24T16:58:53.594059+00:00",
+  "settings": "syslog iso8601",
+  "text": "<30>2026-12-24T16:58:53.571+00:00 fixture-chr user admin logged in via local",
+  "want": {
+   "device_time": "2026-12-24T16:58:53.571Z",
+   "device_time_text": "2026-12-24T16:58:53.571+00:00",
+   "drift_seconds": 0,
+   "severity": 6,
+   "facility": 3,
+   "message": "user admin logged in via local",
+   "attributes": {
+    "host": "fixture-chr"
+   }
+  }
+ },
+ {
+  "hex": "3c33303e323032362d31322d32345431363a35393a30372e3938312b30303a303020666978747572652d63687220657468657232206c696e6b20646f776e",
+  "received": "2026-12-24T16:59:08.008246+00:00",
+  "settings": "syslog iso8601",
+  "text": "<30>2026-12-24T16:59:07.981+00:00 fixture-chr ether2 link down",
+  "want": {
+   "device_time": "2026-12-24T16:59:07.981Z",
+   "device_time_text": "2026-12-24T16:59:07.981+00:00",
+   "drift_seconds": 0,
+   "severity": 6,
+   "facility": 3,
+   "message": "ether2 link down",
+   "attributes": {
+    "host": "fixture-chr"
+   }
+  }
+ },
+ {
+  "hex": "3c33303e323032362d31322d32345431363a35393a32362e3030332b30303a303020666978747572652d63687220657468657232206c696e6b207570",
+  "received": "2026-12-24T16:59:26.026704+00:00",
+  "settings": "syslog iso8601",
+  "text": "<30>2026-12-24T16:59:26.003+00:00 fixture-chr ether2 link up",
+  "want": {
+   "device_time": "2026-12-24T16:59:26.003Z",
+   "device_time_text": "2026-12-24T16:59:26.003+00:00",
+   "drift_seconds": 0,
+   "severity": 6,
+   "facility": 3,
+   "message": "ether2 link up",
+   "attributes": {
+    "host": "fixture-chr"
+   }
+  }
+ },
+ {
+  "hex": "7363726970742c696e666f2066697874757265206d61726b65722032",
+  "received": "2026-12-24T16:59:51.381897+00:00",
+  "settings": "default",
+  "text": "script,info fixture marker 2",
+  "want": {
+   "severity": 6,
+   "program": "script,info",
+   "message": "fixture marker 2"
+  }
+ },
+ {
+  "hex": "7363726970742c7761726e696e672066697874757265207761726e696e672032",
+  "received": "2026-12-24T16:59:52.904283+00:00",
+  "settings": "default",
+  "text": "script,warning fixture warning 2",
+  "want": {
+   "severity": 4,
+   "program": "script,warning",
+   "message": "fixture warning 2"
+  }
+ },
+ {
+  "hex": "7363726970742c6572726f722066697874757265206572726f722032",
+  "received": "2026-12-24T16:59:54.418038+00:00",
+  "settings": "default",
+  "text": "script,error fixture error 2",
+  "want": {
+   "severity": 3,
+   "program": "script,error",
+   "message": "fixture error 2"
+  }
+ },
+ {
+  "hex": "73797374656d2c696e666f2c6163636f756e7420757365722061646d696e206c6f67676564206f757420766961206c6f63616c",
+  "received": "2026-12-24T16:59:55.964136+00:00",
+  "settings": "default",
+  "text": "system,info,account user admin logged out via local",
+  "want": {
+   "severity": 6,
+   "program": "system,info,account",
+   "message": "user admin logged out via local"
+  }
+ },
+ {
+  "hex": "73797374656d2c6572726f722c637269746963616c206c6f67696e206661696c75726520666f7220757365722061646d696e20766961206c6f63616c",
+  "received": "2026-12-24T16:59:56.081107+00:00",
+  "settings": "default",
+  "text": "system,error,critical login failure for user admin via local",
+  "want": {
+   "severity": 2,
+   "program": "system,error,critical",
+   "message": "login failure for user admin via local"
+  }
+ },
+ {
+  "hex": "73797374656d2c696e666f2c6163636f756e7420757365722061646d696e206c6f6767656420696e20766961206c6f63616c",
+  "received": "2026-12-24T16:59:57.199594+00:00",
+  "settings": "default",
+  "text": "system,info,account user admin logged in via local",
+  "want": {
+   "severity": 6,
+   "program": "system,info,account",
+   "message": "user admin logged in via local"
+  }
+ },
+ {
+  "hex": "696e746572666163652c696e666f20657468657232206c696e6b20646f776e",
+  "received": "2026-12-24T17:00:11.056472+00:00",
+  "settings": "default",
+  "text": "interface,info ether2 link down",
+  "want": {
+   "severity": 6,
+   "program": "interface,info",
+   "message": "ether2 link down"
+  }
+ },
+ {
+  "hex": "696e746572666163652c696e666f20657468657232206c696e6b207570",
+  "received": "2026-12-24T17:00:30.080161+00:00",
+  "settings": "default",
+  "text": "interface,info ether2 link up",
+  "want": {
+   "severity": 6,
+   "program": "interface,info",
+   "message": "ether2 link up"
+  }
+ },
+ {
+  "hex": "3c33303e4465632032342031373a30303a353420666978747572652d6368722066697874757265206d61726b65722033",
+  "received": "2026-12-24T17:00:54.947769+00:00",
+  "settings": "syslog bsd-syslog",
+  "text": "<30>Dec 24 17:00:54 fixture-chr fixture marker 3",
+  "want": {
+   "device_time_text": "Dec 24 17:00:54",
+   "severity": 6,
+   "facility": 3,
+   "message": "fixture marker 3",
+   "attributes": {
+    "host": "fixture-chr"
+   }
+  }
+ },
+ {
+  "hex": "3c32383e4465632032342031373a30303a353620666978747572652d6368722066697874757265207761726e696e672033",
+  "received": "2026-12-24T17:00:56.458159+00:00",
+  "settings": "syslog bsd-syslog",
+  "text": "<28>Dec 24 17:00:56 fixture-chr fixture warning 3",
+  "want": {
+   "device_time_text": "Dec 24 17:00:56",
+   "severity": 4,
+   "facility": 3,
+   "message": "fixture warning 3",
+   "attributes": {
+    "host": "fixture-chr"
+   }
+  }
+ },
+ {
+  "hex": "3c32373e4465632032342031373a30303a353720666978747572652d6368722066697874757265206572726f722033",
+  "received": "2026-12-24T17:00:57.976511+00:00",
+  "settings": "syslog bsd-syslog",
+  "text": "<27>Dec 24 17:00:57 fixture-chr fixture error 3",
+  "want": {
+   "device_time_text": "Dec 24 17:00:57",
+   "severity": 3,
+   "facility": 3,
+   "message": "fixture error 3",
+   "attributes": {
+    "host": "fixture-chr"
+   }
+  }
+ },
+ {
+  "hex": "3c33303e4465632032342031373a30303a353920666978747572652d63687220757365722061646d696e206c6f67676564206f757420766961206c6f63616c",
+  "received": "2026-12-24T17:00:59.513253+00:00",
+  "settings": "syslog bsd-syslog",
+  "text": "<30>Dec 24 17:00:59 fixture-chr user admin logged out via local",
+  "want": {
+   "device_time_text": "Dec 24 17:00:59",
+   "severity": 6,
+   "facility": 3,
+   "message": "user admin logged out via local",
+   "attributes": {
+    "host": "fixture-chr"
+   }
+  }
+ },
+ {
+  "hex": "3c32373e4465632032342031373a30303a353920666978747572652d636872206c6f67696e206661696c75726520666f7220757365722061646d696e20766961206c6f63616c",
+  "received": "2026-12-24T17:00:59.622716+00:00",
+  "settings": "syslog bsd-syslog",
+  "text": "<27>Dec 24 17:00:59 fixture-chr login failure for user admin via local",
+  "want": {
+   "device_time_text": "Dec 24 17:00:59",
+   "severity": 3,
+   "facility": 3,
+   "message": "login failure for user admin via local",
+   "attributes": {
+    "host": "fixture-chr"
+   }
+  }
+ },
+ {
+  "hex": "3c33303e4465632032342031373a30313a303020666978747572652d63687220757365722061646d696e206c6f6767656420696e20766961206c6f63616c",
+  "received": "2026-12-24T17:01:00.733712+00:00",
+  "settings": "syslog bsd-syslog",
+  "text": "<30>Dec 24 17:01:00 fixture-chr user admin logged in via local",
+  "want": {
+   "device_time_text": "Dec 24 17:01:00",
+   "severity": 6,
+   "facility": 3,
+   "message": "user admin logged in via local",
+   "attributes": {
+    "host": "fixture-chr"
+   }
+  }
+ },
+ {
+  "hex": "3c33303e4465632032342031373a30313a313520666978747572652d63687220657468657232206c696e6b20646f776e",
+  "received": "2026-12-24T17:01:15.110333+00:00",
+  "settings": "syslog bsd-syslog",
+  "text": "<30>Dec 24 17:01:15 fixture-chr ether2 link down",
+  "want": {
+   "device_time_text": "Dec 24 17:01:15",
+   "severity": 6,
+   "facility": 3,
+   "message": "ether2 link down",
+   "attributes": {
+    "host": "fixture-chr"
+   }
+  }
+ },
+ {
+  "hex": "3c33303e4465632032342031373a30313a333320666978747572652d63687220657468657232206c696e6b207570",
+  "received": "2026-12-24T17:01:33.120182+00:00",
+  "settings": "syslog bsd-syslog",
+  "text": "<30>Dec 24 17:01:33 fixture-chr ether2 link up",
+  "want": {
+   "device_time_text": "Dec 24 17:01:33",
+   "severity": 6,
+   "facility": 3,
+   "message": "ether2 link up",
+   "attributes": {
+    "host": "fixture-chr"
+   }
+  }
+ },
+ {
+  "hex": "3c33303e323032362d31322d32345431373a30313a35382e3531392b30303a303020666978747572652d636872207363726970742c696e666f2066697874757265206d61726b65722034",
+  "received": "2026-12-24T17:01:58.544267+00:00",
+  "settings": "syslog iso8601 topics",
+  "text": "<30>2026-12-24T17:01:58.519+00:00 fixture-chr script,info fixture marker 4",
+  "want": {
+   "device_time": "2026-12-24T17:01:58.519Z",
+   "device_time_text": "2026-12-24T17:01:58.519+00:00",
+   "drift_seconds": 0,
+   "severity": 6,
+   "facility": 3,
+   "message": "fixture marker 4",
+   "attributes": {
+    "host": "fixture-chr"
+   },
+   "program": "script,info"
+  }
+ },
+ {
+  "hex": "3c32383e323032362d31322d32345431373a30323a30302e3034302b30303a303020666978747572652d636872207363726970742c7761726e696e672066697874757265207761726e696e672034",
+  "received": "2026-12-24T17:02:00.064213+00:00",
+  "settings": "syslog iso8601 topics",
+  "text": "<28>2026-12-24T17:02:00.040+00:00 fixture-chr script,warning fixture warning 4",
+  "want": {
+   "device_time": "2026-12-24T17:02:00.04Z",
+   "device_time_text": "2026-12-24T17:02:00.040+00:00",
+   "drift_seconds": 0,
+   "severity": 4,
+   "facility": 3,
+   "message": "fixture warning 4",
+   "attributes": {
+    "host": "fixture-chr"
+   },
+   "program": "script,warning"
+  }
+ },
+ {
+  "hex": "3c32373e323032362d31322d32345431373a30323a30312e3535332b30303a303020666978747572652d636872207363726970742c6572726f722066697874757265206572726f722034",
+  "received": "2026-12-24T17:02:01.578020+00:00",
+  "settings": "syslog iso8601 topics",
+  "text": "<27>2026-12-24T17:02:01.553+00:00 fixture-chr script,error fixture error 4",
+  "want": {
+   "device_time": "2026-12-24T17:02:01.553Z",
+   "device_time_text": "2026-12-24T17:02:01.553+00:00",
+   "drift_seconds": 0,
+   "severity": 3,
+   "facility": 3,
+   "message": "fixture error 4",
+   "attributes": {
+    "host": "fixture-chr"
+   },
+   "program": "script,error"
+  }
+ },
+ {
+  "hex": "3c33303e323032362d31322d32345431373a30323a30352e3131322b30303a303020666978747572652d63687220696e746572666163652c696e666f20657468657232206c696e6b20646f776e",
+  "received": "2026-12-24T17:02:05.140065+00:00",
+  "settings": "syslog iso8601 topics",
+  "text": "<30>2026-12-24T17:02:05.112+00:00 fixture-chr interface,info ether2 link down",
+  "want": {
+   "device_time": "2026-12-24T17:02:05.112Z",
+   "device_time_text": "2026-12-24T17:02:05.112+00:00",
+   "drift_seconds": 0,
+   "severity": 6,
+   "facility": 3,
+   "message": "ether2 link down",
+   "attributes": {
+    "host": "fixture-chr"
+   },
+   "program": "interface,info"
+  }
+ },
+ {
+  "hex": "3c33303e323032362d31322d32345431373a30323a31312e3131322b30303a303020666978747572652d63687220696e746572666163652c696e666f20657468657232206c696e6b207570",
+  "received": "2026-12-24T17:02:11.137460+00:00",
+  "settings": "syslog iso8601 topics",
+  "text": "<30>2026-12-24T17:02:11.112+00:00 fixture-chr interface,info ether2 link up",
+  "want": {
+   "device_time": "2026-12-24T17:02:11.112Z",
+   "device_time_text": "2026-12-24T17:02:11.112+00:00",
+   "drift_seconds": 0,
+   "severity": 6,
+   "facility": 3,
+   "message": "ether2 link up",
+   "attributes": {
+    "host": "fixture-chr"
+   },
+   "program": "interface,info"
+  }
+ },
+ {
+  "hex": "323032362d31322d32345431373a30323a32342e3833312b30303a303020666978747572652d636872204345463a307c4d696b726f54696b7c4348522051454d55205374616e646172642050432028693434304658202b20504949582c2031393936297c372e32352e337c397c7363726970742c696e666f7c4c6f777c647663686f73743d666978747572652d636872206476633d31302e302e322e3135206d73673d66697874757265206d61726b657220350d0a",
+  "received": "2026-12-24T17:02:24.855455+00:00",
+  "settings": "cef",
+  "text": "2026-12-24T17:02:24.831+00:00 fixture-chr CEF:0|MikroTik|CHR QEMU Standard PC (i440FX + PIIX, 1996)|7.25.3|9|script,info|Low|dvchost=fixture-chr dvc=10.0.2.15 msg=fixture marker 5\r\n",
+  "want": {
+   "device_time": "2026-12-24T17:02:24.831Z",
+   "device_time_text": "2026-12-24T17:02:24.831+00:00",
+   "drift_seconds": 0,
+   "severity": 6,
+   "program": "script,info",
+   "message": "fixture marker 5",
+   "attributes": {
+    "cef_class": "9",
+    "cef_product": "CHR QEMU Standard PC (i440FX + PIIX, 1996)",
+    "cef_vendor": "MikroTik",
+    "cef_version": "7.25.3",
+    "dvc": "10.0.2.15",
+    "dvchost": "fixture-chr",
+    "host": "fixture-chr"
+   }
+  }
+ },
+ {
+  "hex": "323032362d31322d32345431373a30323a32362e3334362b30303a303020666978747572652d636872204345463a307c4d696b726f54696b7c4348522051454d55205374616e646172642050432028693434304658202b20504949582c2031393936297c372e32352e337c397c7363726970742c7761726e696e677c4d656469756d7c647663686f73743d666978747572652d636872206476633d31302e302e322e3135206d73673d66697874757265207761726e696e6720350d0a",
+  "received": "2026-12-24T17:02:26.370444+00:00",
+  "settings": "cef",
+  "text": "2026-12-24T17:02:26.346+00:00 fixture-chr CEF:0|MikroTik|CHR QEMU Standard PC (i440FX + PIIX, 1996)|7.25.3|9|script,warning|Medium|dvchost=fixture-chr dvc=10.0.2.15 msg=fixture warning 5\r\n",
+  "want": {
+   "device_time": "2026-12-24T17:02:26.346Z",
+   "device_time_text": "2026-12-24T17:02:26.346+00:00",
+   "drift_seconds": 0,
+   "severity": 4,
+   "program": "script,warning",
+   "message": "fixture warning 5",
+   "attributes": {
+    "cef_class": "9",
+    "cef_product": "CHR QEMU Standard PC (i440FX + PIIX, 1996)",
+    "cef_vendor": "MikroTik",
+    "cef_version": "7.25.3",
+    "dvc": "10.0.2.15",
+    "dvchost": "fixture-chr",
+    "host": "fixture-chr"
+   }
+  }
+ },
+ {
+  "hex": "323032362d31322d32345431373a30323a32372e3836302b30303a303020666978747572652d636872204345463a307c4d696b726f54696b7c4348522051454d55205374616e646172642050432028693434304658202b20504949582c2031393936297c372e32352e337c397c7363726970742c6572726f727c486967687c647663686f73743d666978747572652d636872206476633d31302e302e322e3135206d73673d66697874757265206572726f7220350d0a",
+  "received": "2026-12-24T17:02:27.884744+00:00",
+  "settings": "cef",
+  "text": "2026-12-24T17:02:27.860+00:00 fixture-chr CEF:0|MikroTik|CHR QEMU Standard PC (i440FX + PIIX, 1996)|7.25.3|9|script,error|High|dvchost=fixture-chr dvc=10.0.2.15 msg=fixture error 5\r\n",
+  "want": {
+   "device_time": "2026-12-24T17:02:27.86Z",
+   "device_time_text": "2026-12-24T17:02:27.860+00:00",
+   "drift_seconds": 0,
+   "severity": 3,
+   "program": "script,error",
+   "message": "fixture error 5",
+   "attributes": {
+    "cef_class": "9",
+    "cef_product": "CHR QEMU Standard PC (i440FX + PIIX, 1996)",
+    "cef_vendor": "MikroTik",
+    "cef_version": "7.25.3",
+    "dvc": "10.0.2.15",
+    "dvchost": "fixture-chr",
+    "host": "fixture-chr"
+   }
+  }
+ },
+ {
+  "hex": "323032362d31322d32345431373a30323a33312e3133352b30303a303020666978747572652d636872204345463a307c4d696b726f54696b7c4348522051454d55205374616e646172642050432028693434304658202b20504949582c2031393936297c372e32352e337c36317c696e746572666163652c696e666f7c4c6f777c647663686f73743d666978747572652d636872206476633d31302e302e322e3135206d73673d657468657232206c696e6b20646f776e0d0a",
+  "received": "2026-12-24T17:02:31.159337+00:00",
+  "settings": "cef",
+  "text": "2026-12-24T17:02:31.135+00:00 fixture-chr CEF:0|MikroTik|CHR QEMU Standard PC (i440FX + PIIX, 1996)|7.25.3|61|interface,info|Low|dvchost=fixture-chr dvc=10.0.2.15 msg=ether2 link down\r\n",
+  "want": {
+   "device_time": "2026-12-24T17:02:31.135Z",
+   "device_time_text": "2026-12-24T17:02:31.135+00:00",
+   "drift_seconds": 0,
+   "severity": 6,
+   "program": "interface,info",
+   "message": "ether2 link down",
+   "attributes": {
+    "cef_class": "61",
+    "cef_product": "CHR QEMU Standard PC (i440FX + PIIX, 1996)",
+    "cef_vendor": "MikroTik",
+    "cef_version": "7.25.3",
+    "dvc": "10.0.2.15",
+    "dvchost": "fixture-chr",
+    "host": "fixture-chr"
+   }
+  }
+ },
+ {
+  "hex": "323032362d31322d32345431373a30323a33382e3133312b30303a303020666978747572652d636872204345463a307c4d696b726f54696b7c4348522051454d55205374616e646172642050432028693434304658202b20504949582c2031393936297c372e32352e337c36317c696e746572666163652c696e666f7c4c6f777c647663686f73743d666978747572652d636872206476633d31302e302e322e3135206d73673d657468657232206c696e6b2075700d0a",
+  "received": "2026-12-24T17:02:38.156135+00:00",
+  "settings": "cef",
+  "text": "2026-12-24T17:02:38.131+00:00 fixture-chr CEF:0|MikroTik|CHR QEMU Standard PC (i440FX + PIIX, 1996)|7.25.3|61|interface,info|Low|dvchost=fixture-chr dvc=10.0.2.15 msg=ether2 link up\r\n",
+  "want": {
+   "device_time": "2026-12-24T17:02:38.131Z",
+   "device_time_text": "2026-12-24T17:02:38.131+00:00",
+   "drift_seconds": 0,
+   "severity": 6,
+   "program": "interface,info",
+   "message": "ether2 link up",
+   "attributes": {
+    "cef_class": "61",
+    "cef_product": "CHR QEMU Standard PC (i440FX + PIIX, 1996)",
+    "cef_vendor": "MikroTik",
+    "cef_version": "7.25.3",
+    "dvc": "10.0.2.15",
+    "dvchost": "fixture-chr",
+    "host": "fixture-chr"
+   }
+  }
+ },
+ {
+  "hex": "3c33303e323032362d31322d32345431373a30333a30322e3630362b30303a303020666978747572652d63687220726f75746572207265626f6f746564",
+  "received": "2026-12-24T17:03:13.826377+00:00",
+  "settings": "syslog iso8601 boot",
+  "text": "<30>2026-12-24T17:03:02.606+00:00 fixture-chr router rebooted",
+  "want": {
+   "device_time": "2026-12-24T17:03:02.606Z",
+   "device_time_text": "2026-12-24T17:03:02.606+00:00",
+   "drift_seconds": -11,
+   "severity": 6,
+   "facility": 3,
+   "message": "router rebooted",
+   "attributes": {
+    "host": "fixture-chr"
+   }
+  }
+ },
+ {
+  "hex": "3c33303e323032362d31322d32345431373a30333a30322e3736382b30303a303020666978747572652d636872206c6f206c696e6b207570",
+  "received": "2026-12-24T17:03:13.826528+00:00",
+  "settings": "syslog iso8601 boot",
+  "text": "<30>2026-12-24T17:03:02.768+00:00 fixture-chr lo link up",
+  "want": {
+   "device_time": "2026-12-24T17:03:02.768Z",
+   "device_time_text": "2026-12-24T17:03:02.768+00:00",
+   "drift_seconds": -11,
+   "severity": 6,
+   "facility": 3,
+   "message": "lo link up",
+   "attributes": {
+    "host": "fixture-chr"
+   }
+  }
+ },
+ {
+  "hex": "3c33303e323032362d31322d32345431373a30333a31322e3831332b30303a303020666978747572652d63687220636c69656e7431206f6e2065746865723120676f7420495020616464726573732031302e302e322e3135",
+  "received": "2026-12-24T17:03:13.826644+00:00",
+  "settings": "syslog iso8601 boot",
+  "text": "<30>2026-12-24T17:03:12.813+00:00 fixture-chr client1 on ether1 got IP address 10.0.2.15",
+  "want": {
+   "device_time": "2026-12-24T17:03:12.813Z",
+   "device_time_text": "2026-12-24T17:03:12.813+00:00",
+   "drift_seconds": -1,
+   "severity": 6,
+   "facility": 3,
+   "message": "client1 on ether1 got IP address 10.0.2.15",
+   "attributes": {
+    "host": "fixture-chr"
+   }
+  }
+ }
+]

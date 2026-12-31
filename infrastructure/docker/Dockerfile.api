@@ -1,0 +1,64 @@
+# Build the pinned RKS public API for the image's native architecture.
+FROM rust:1.93-alpine AS rks-builder
+RUN apk add --no-cache musl-dev
+WORKDIR /rks
+COPY infrastructure/docker/rks-0259e26.tar.gz /tmp/rks.tar.gz
+RUN echo '30661e75c6a773507b62d4fa3ee5bd8121b066390f3dfe7983d22982b8d2bff2  /tmp/rks.tar.gz' | sha256sum -c - && tar xzf /tmp/rks.tar.gz && cargo build --locked --release --bin rks
+
+COPY infrastructure/docker/rks-notices.sh /tmp/
+RUN sh /tmp/rks-notices.sh
+
+# Multi-stage build for TOD API
+# Stage 0: build MIB parser binary from Go source
+FROM golang:1.26.12-alpine AS mib-builder
+WORKDIR /build
+COPY poller/go.mod poller/go.sum ./
+RUN go mod download
+COPY poller/ .
+RUN CGO_ENABLED=0 GOOS=linux GOMAXPROCS=1 go build -o /tod-mib-parser ./cmd/mib-parser
+
+# Stage 1: install the locked Python runtime independently of the application source.
+FROM python:3.12-slim AS builder
+# Use the Python package index already needed for application wheels.
+# Hashes cover the Linux amd64 and arm64 wheels of uv 0.10.3.
+RUN echo 'uv==0.10.3 --hash=sha256:f8daf6530d6496da799dd53a4bfafe138b412a714ea0bff34472c1267229054c --hash=sha256:4c5dbc7071c7f18ddf8e445ca59e2f4e4f34872ddffcb971c0ec2d0aee959b3e --hash=sha256:d930818bfa78976d68dac888123e6dda8e6fc506f0baf5058d8b4e7f514c8e17' \
+    | python -m pip install --no-cache-dir --only-binary=:all: --require-hashes -r /dev/stdin
+WORKDIR /build
+COPY backend/pyproject.toml backend/uv.lock ./
+# Fail on a stale lock, missing wheel or hash mismatch. Only the runtime stage needs app/.
+RUN uv export --locked --offline --no-dev --no-emit-project --output-file requirements.txt >/dev/null
+
+# Install only hash-locked wheels compatible with the final musl runtime.
+FROM python:3.12-alpine3.25@sha256:bc21b0346f531d55bcf3759f1f03df668fa0f0ba6bb1f5fa50f395f9dd680ea7 AS wheels
+COPY --from=builder /build/requirements.txt /requirements.txt
+RUN python -m pip install --no-cache-dir --prefix=/install \
+        --require-hashes --only-binary=:all: -r /requirements.txt
+
+FROM python:3.12-alpine3.25@sha256:bc21b0346f531d55bcf3759f1f03df668fa0f0ba6bb1f5fa50f395f9dd680ea7 AS runtime
+# Provide Compose routing, time zone data and WeasyPrint's native text/rendering libraries.
+RUN apk upgrade --no-cache \
+    && apk add --no-cache iproute2 libpq pango cairo gdk-pixbuf glib libffi font-dejavu tzdata \
+    && addgroup -g 1001 appuser \
+    && adduser -D -u 1001 -G appuser appuser
+
+WORKDIR /app
+
+# Copy the locked Python runtime
+COPY --from=wheels /install /usr/local
+
+# Copy application source
+COPY backend/ .
+
+# Copy MIB parser binary from Go builder stage (after COPY backend/ so it's not overwritten)
+COPY --from=rks-builder /rks/target/release/rks /usr/local/bin/rks
+COPY --from=rks-builder /rks-notices /usr/local/share/doc/rks
+COPY --from=mib-builder /tod-mib-parser /usr/local/bin/tod-mib-parser
+
+# Change ownership to non-root user
+RUN mkdir -p /run/tod-terminal && chmod 700 /run/tod-terminal && chown -R appuser:appuser /app /run/tod-terminal
+
+USER appuser
+
+EXPOSE 8000
+
+CMD ["gunicorn", "app.main:app", "--config", "gunicorn.conf.py"]

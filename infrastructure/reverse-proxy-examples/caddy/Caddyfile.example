@@ -1,0 +1,17 @@
+# Caddy 2 site block. Replace tod.example.com and YOUR_TOD_HOST.
+# For a private site configure the appropriate internal certificate issuer.
+tod.example.com {
+	# Caddy handles WebSocket upgrades on both routes. Do not strip /api/.
+	# Leave API streams unbuffered and preserve TOD's response headers.
+	handle /api/* {
+		reverse_proxy {$API_HOST:YOUR_TOD_HOST}:8001 {
+			flush_interval -1
+		}
+	}
+
+	# Includes /ws/ssh, served by the frontend relay.
+	handle {
+		encode zstd gzip
+		reverse_proxy {$FRONTEND_HOST:YOUR_TOD_HOST}:3000
+	}
+}

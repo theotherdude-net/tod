@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuration · The Other Dude</title>
+<meta name="description" content="Environment variables and their defaults.">
+<link rel="canonical" href="https://theotherdude.net/docs/configuration.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script src="../appearance.js"></script>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-mono-v20-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../palette.css">
+<link rel="stylesheet" href="../palette-system.css">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+<button type="button" class="menu" popovertarget="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<a class="brand" href="../index.html"><span><svg viewBox="0 0 40 40" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" d="M20 2 38 20 20 38 2 20Z M20 9 31 20 20 31 9 20Z"/><path fill="currentColor" d="m20 13 2.7 4.3L27 20l-4.3 2.7L20 27l-2.7-4.3L13 20l4.3-2.7z"/></svg></span>The Other Dude</a>
+</header>
+<nav id="nav" class="sidebar" popover aria-label="Site">
+<p id="nav-0">Product</p>
+<ul aria-labelledby="nav-0">
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../index.html#install">Install</a></li>
+<li><a href="../index.html#pricing">License and price</a></li>
+<li><a href="../index.html#help">Help</a></li>
+<li><a href="https://github.com/theotherdude-net/tod">Source code</a></li>
+</ul>
+<p id="nav-1">Manual</p>
+<ul aria-labelledby="nav-1">
+<li><a href="../docs.html">Contents</a></li>
+</ul>
+<p id="nav-2">Set up</p>
+<ul aria-labelledby="nav-2">
+<li><a href="quickstart.html">Quick start</a></li>
+<li><a href="https.html">HTTPS</a></li>
+<li><a href="install-and-upgrade.html">Install and upgrade</a></li>
+<li><a href="release-notes.html">Release notes</a></li>
+<li><a href="deployment.html">Deployment guide</a></li>
+<li><a href="configuration.html" aria-current="page">Configuration</a></li>
+</ul>
+<p id="nav-3">Everyday work</p>
+<ul aria-labelledby="nav-3">
+<li><a href="devices.html">Devices and sites</a></li>
+<li><a href="alerts.html">Alerts</a></li>
+<li><a href="incidents.html">Incidents</a></li>
+<li><a href="link-health.html">Link health</a></li>
+<li><a href="remote-access.html">Remote access</a></li>
+<li><a href="terminal.html">Operator terminal</a></li>
+<li><a href="logs-and-traps.html">Logs and traps</a></li>
+<li><a href="traffic-flows.html">Traffic flows</a></li>
+<li><a href="firmware.html">Firmware</a></li>
+<li><a href="configuration-comparison.html">Compare backups</a></li>
+<li><a href="scheduled-backups.html">Scheduled backups</a></li>
+<li><a href="user-guide.html">User guide</a></li>
+</ul>
+<p id="nav-4">Connect</p>
+<ul aria-labelledby="nav-4">
+<li><a href="unifi.html">UniFi</a></li>
+<li><a href="proxmox.html">Proxmox VE</a></li>
+<li><a href="local-agent.html">Local AI companion (experimental)</a></li>
+<li><a href="remote-agent.html">Remote agent</a></li>
+<li><a href="downstream-monitoring.html">Devices behind a gateway</a></li>
+<li><a href="wireguard-services.html">WireGuard forwarding</a></li>
+<li><a href="dude-import.html">Import from The Dude</a></li>
+</ul>
+<p id="nav-5">Administer</p>
+<ul aria-labelledby="nav-5">
+<li><a href="collector.html">Collector</a></li>
+<li><a href="telemetry-recovery.html">Telemetry recovery</a></li>
+<li><a href="capacity-forecast.html">Capacity forecast</a></li>
+<li><a href="security.html">Security model</a></li>
+<li><a href="licensing.html">Licensing</a></li>
+</ul>
+<p id="nav-6">API</p>
+<ul aria-labelledby="nav-6">
+<li><a href="api.html">API reference</a></li>
+<li><a href="api-keys.html">API keys</a></li>
+<li><a href="api-key-routes.html">API key permissions</a></li>
+</ul>
+</nav>
+<main id="main">
+<article class="prose">
+<h1 id="configuration-reference">Configuration Reference</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#environment-variables">Environment Variables</a></li><li><a href="#production-safety">Production Safety</a></li><li><a href="#docker-compose-profiles">Docker Compose Profiles</a></li><li><a href="#container-memory-limits">Container Memory Limits</a></li><li><a href="#system-notifications-915">System notifications (9.15)</a></li><li><a href="#adaptive-polling-in-916">Adaptive polling in 9.16</a></li></ul></details>
+<p>TOD uses Pydantic Settings for configuration. All values can be set via environment variables or an env file. In Docker Compose deployments, environment variables are loaded from <code>.env.prod</code> in the project root via <code>--env-file</code>. For local development without Docker, the backend also reads <code>backend/.env</code>.</p>
+<h2 id="environment-variables">Environment Variables</h2>
+<h3 id="application">Application</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Variable</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>APP_NAME</code></td><td><code>TOD - The Other Dude</code></td><td>Application display name</td></tr><tr><td><code>APP_VERSION</code></td><td><code>10.0.0</code></td><td>Base version. Production Compose sets this to the full release ID, including the RC suffix.</td></tr><tr><td><code>TOD_VERSION</code></td><td>From <code>RELEASE</code></td><td>Use the release tag without the leading v for all five application images.</td></tr><tr><td><code>ENVIRONMENT</code></td><td><code>dev</code></td><td>Runtime environment: <code>dev</code>, <code>staging</code>, or <code>production</code></td></tr><tr><td><code>DEBUG</code></td><td><code>false</code></td><td>Enable debug mode</td></tr><tr><td><code>CORS_ORIGINS</code></td><td><code>http://localhost:3000,<wbr>http://localhost:5173,<wbr>http://localhost:8080</code></td><td>Comma-separated list of the addresses people use to reach TOD. The default is for development. In production set it to your HTTPS address only: one <code>http://</code> entry turns off compulsory account security setup and leaves cookies not marked Secure. See <a href="install-and-upgrade.html#sign-in-after-the-upgrade">sign-in after the upgrade</a>.</td></tr><tr><td><code>APP_BASE_URL</code></td><td><code>http://localhost:3000</code></td><td>Public frontend URL for password resets. Set it to a hostname operators can reach.</td></tr></tbody></table></div>
+<h3 id="authentication--jwt">Authentication &amp; JWT</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Variable</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>JWT_<wbr>SECRET_<wbr>KEY</code></td><td><em>(insecure dev default)</em></td><td>HMAC signing key for JWTs. <strong>Must be changed in production.</strong> Generate with: <code>python -c "import secrets; print(secrets.<wbr>token_<wbr>urlsafe(64))"</code></td></tr><tr><td><code>JWT_<wbr>ALGORITHM</code></td><td><code>HS256</code></td><td>JWT signing algorithm</td></tr><tr><td><code>JWT_<wbr>ACCESS_<wbr>TOKEN_<wbr>EXPIRE_<wbr>MINUTES</code></td><td><code>15</code></td><td>Access token lifetime in minutes</td></tr><tr><td><code>COOKIE_<wbr>PREFIX</code></td><td>Empty</td><td>Optional in 9.13. Prefix both session cookie names with up to 32 ASCII letters, digits or underscores. Different prefixes avoid name collisions on shared hosts. Cookies are shared across ports, so use separate hostnames for security isolation. Changing this value requires signing in again.</td></tr><tr><td><code>JWT_<wbr>REFRESH_<wbr>TOKEN_<wbr>EXPIRE_<wbr>DAYS</code></td><td><code>7</code></td><td>Refresh token lifetime in days</td></tr><tr><td><code>PASSWORD_<wbr>RESET_<wbr>TOKEN_<wbr>EXPIRE_<wbr>MINUTES</code></td><td><code>30</code></td><td>Password reset link validity in minutes</td></tr></tbody></table></div>
+<h3 id="database">Database</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Variable</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>DATABASE_URL</code></td><td><code>postgresql+asyncpg://postgres:<wbr>postgres@<wbr>localhost:5432/<wbr>tod</code></td><td>In the Compose env file this is the migration administrator URL. Compose supplies the DML-only service URL to the serving API under the same variable name.</td></tr><tr><td><code>TOD_<wbr>SERVICE_<wbr>DATABASE_<wbr>URL</code></td><td>Generated by setup or upgrade</td><td>DML-only service login used by shared API jobs.</td></tr><tr><td><code>SYNC_<wbr>DATABASE_<wbr>URL</code></td><td>Empty in the serving API</td><td>Legacy installer compatibility. The migration job uses the asynchronous migration URL.</td></tr><tr><td><code>APP_<wbr>USER_<wbr>DATABASE_<wbr>URL</code></td><td><code>postgresql+asyncpg://app_<wbr>user:<wbr>app_<wbr>password@<wbr>localhost:5432/<wbr>tod</code></td><td>Non-superuser async database URL. Enforces PostgreSQL RLS for tenant isolation.</td></tr><tr><td><code>POSTGRES_<wbr>MEMORY_<wbr>LIMIT</code></td><td><code>512M</code></td><td>Compose PostgreSQL container limit. See <a href="deployment.html#postgresql-profiles-in-tod-10">sizing profiles</a> for resizing and verification.</td></tr><tr><td><code>POSTGRES_<wbr>MAX_<wbr>CONNECTIONS</code></td><td><code>100</code></td><td>Compose PostgreSQL connection limit (requires container recreation)</td></tr><tr><td><code>DB_POOL_SIZE</code></td><td><code>5</code></td><td>App user connection pool size</td></tr><tr><td><code>DB_<wbr>MAX_<wbr>OVERFLOW</code></td><td><code>5</code></td><td>App user pool max overflow connections</td></tr><tr><td><code>DB_<wbr>POOL_<wbr>RECYCLE</code></td><td><code>1847</code></td><td>Connection pool recycle time in seconds</td></tr><tr><td><code>DB_<wbr>ADMIN_<wbr>POOL_<wbr>SIZE</code></td><td><code>5</code></td><td>Admin connection pool size</td></tr><tr><td><code>DB_<wbr>ADMIN_<wbr>MAX_<wbr>OVERFLOW</code></td><td><code>0</code></td><td>Admin pool max overflow connections</td></tr></tbody></table></div>
+<h3 id="security">Security</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Variable</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>CREDENTIAL_<wbr>ENCRYPTION_<wbr>KEY</code></td><td><em>(insecure dev default)</em></td><td>AES-256-GCM encryption key for device credentials at rest. Must be exactly 32 bytes, base64-encoded. <strong>Must be changed in production.</strong> Generate with: <code>python -c "import secrets, base64; print(base64.<wbr>b64encode(secrets.<wbr>token_<wbr>bytes(32)).<wbr>decode())"</code></td></tr><tr><td><code>TOD_<wbr>DEVICE_<wbr>DENY_<wbr>CIDRS</code></td><td><code>172.30.250.0/24</code> in the Compose files, unset elsewhere</td><td>Comma-separated networks that are never accepted as a device address or a check target. Read by the API and the poller. A value you set replaces the default, so keep TOD's own service network in it. While it is unset, the API reserves no address. While it is unset or cannot be read, the poller runs no service check from the server. While it cannot be read, the API refuses every device address and check target with "Addresses cannot be checked: the operator's list of reserved networks is not valid." and logs the faulty entry once. See <a href="install-and-upgrade.html#addresses-tod-now-refuses">addresses TOD now refuses</a>.</td></tr></tbody></table></div>
+<h3 id="openbao--vault-kms">OpenBao / Vault (KMS)</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Variable</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>OPENBAO_ADDR</code></td><td><code>http://localhost:8200</code></td><td>OpenBao Transit server address for per-tenant envelope encryption</td></tr><tr><td><code>OPENBAO_<wbr>TOKEN</code> / <code>BAO_<wbr>UNSEAL_<wbr>KEY</code></td><td>Installer-managed</td><td>Protect the bootstrap and unseal material in the deployment environment and backups.</td></tr><tr><td><code>OPENBAO_<wbr>TOKEN_<wbr>FILE</code></td><td><code>/run/<wbr>tod-transit/<wbr>token</code> in production Compose</td><td>The API and poller each read their own mounted service token.</td></tr><tr><td><code>TOD_<wbr>OPENBAO_<wbr>DATA_<wbr>VOLUME</code></td><td>Project OpenBao volume</td><td>Select the migrated Raft volume when upgrading an existing file store.</td></tr></tbody></table></div>
+<p>OpenBao is the key management service used to encrypt device credentials on a per-tenant basis. In Docker deployments, it runs as a container alongside the other services.</p>
+<h3 id="nats">NATS</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Variable</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>NATS_URL</code></td><td>Generated in Compose</td><td>Authenticated JetStream URL for each service.</td></tr><tr><td><code>NATS_<wbr>API_<wbr>PASSWORD</code> / <code>NATS_<wbr>POLLER_<wbr>PASSWORD</code></td><td>Required</td><td>Use distinct URL-safe values starting with a letter. NATS can parse a leading hyphen as a negative number. Setup prefixes each random value with <code>n</code>. Upgrades preserve existing values.</td></tr></tbody></table></div>
+<h3 id="redis">Redis</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Variable</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>REDIS_URL</code></td><td><code>redis://localhost:6379/0</code></td><td>Redis URL for caching, distributed locks, and rate limiting</td></tr></tbody></table></div>
+<h3 id="smtp-notifications">SMTP (Notifications)</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Variable</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>SMTP_HOST</code></td><td><code>localhost</code></td><td>SMTP server hostname</td></tr><tr><td><code>SMTP_PORT</code></td><td><code>587</code></td><td>SMTP server port</td></tr><tr><td><code>SMTP_USER</code></td><td><em>(none)</em></td><td>SMTP authentication username</td></tr><tr><td><code>SMTP_<wbr>PASSWORD</code></td><td><em>(none)</em></td><td>SMTP authentication password</td></tr><tr><td><code>SMTP_USE_TLS</code></td><td><code>false</code></td><td>Enable STARTTLS for SMTP connections. If using port 587 (STARTTLS), set <code>SMTP_<wbr>USE_<wbr>TLS=<wbr>true</code>.</td></tr><tr><td><code>SMTP_<wbr>FROM_<wbr>ADDRESS</code></td><td><code>noreply@<wbr>the-other-dude.<wbr>local</code></td><td>Sender address for outbound emails</td></tr></tbody></table></div>
+<h3 id="firmware">Firmware</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Variable</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>FIRMWARE_<wbr>CACHE_<wbr>DIR</code></td><td><code>/data/<wbr>firmware-cache</code></td><td>Path to firmware download cache; production Compose bind-mounts <code>./docker-data/<wbr>firmware-cache</code></td></tr><tr><td><code>FIRMWARE_<wbr>CHECK_<wbr>INTERVAL_<wbr>HOURS</code></td><td><code>24</code></td><td>Hours between automatic RouterOS version checks</td></tr></tbody></table></div>
+<p>Automatic extra-package downloads require no additional setting. The API needs a writable cache and outbound HTTPS access to MikroTik's download server. See <a href="firmware.html">Firmware upgrades</a> for package selection, transfer behavior and migration limits.</p>
+<h3 id="signal-trending--site-alerting">Signal Trending &amp; Site Alerting</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Variable</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>SIGNAL_<wbr>DEGRADATION_<wbr>THRESHOLD_<wbr>DB</code></td><td><code>5</code></td><td>Signal degradation threshold in dB for trend detection</td></tr><tr><td><code>ALERT_<wbr>EVALUATION_<wbr>INTERVAL_<wbr>SECONDS</code></td><td><code>300</code></td><td>How often site alert rules are evaluated</td></tr><tr><td><code>TREND_<wbr>DETECTION_<wbr>INTERVAL_<wbr>SECONDS</code></td><td><code>3600</code></td><td>How often signal trending analysis runs</td></tr></tbody></table></div>
+<h3 id="retention">Retention</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Variable</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>CONFIG_<wbr>RETENTION_<wbr>DAYS</code></td><td><code>90</code></td><td>How long config snapshots are retained</td></tr><tr><td><code>TOD_<wbr>COLLECTOR</code></td><td><code>0</code></td><td>Set to <code>1</code> on the API to store what the <a href="collector.html">collector</a> receives: the API then reads and stores logs, traps and flows, sends sender assignments to the collector and shows the <strong>Logs, traps and flows</strong> section. The <a href="telemetry-recovery.html#retention">hourly cleanup</a> runs whatever this is set to. With the collector off it removes expired check results.</td></tr><tr><td><code>CONFIG_<wbr>RESTORE_<wbr>REBOOT_<wbr>TIMEOUT_<wbr>SECONDS</code></td><td><code>210</code></td><td>Longest wait for a router to come back after a restore or rollback reboots it. Web restore jobs report progress separately. Synchronous restore and emergency rollback requests stay open this long plus about a minute. keep it under the reverse proxy's read timeout (300 s in the shipped nginx config)</td></tr></tbody></table></div>
+<h3 id="storage-paths">Storage Paths</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Variable</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>GIT_<wbr>STORE_<wbr>PATH</code></td><td><code>./git-store</code></td><td>Path to bare git repos for config backup history (one repo per tenant). Compose sets <code>/data/<wbr>git-store</code> on a host bind mount. Helm mounts the PVC at <code>storagePaths.<wbr>gitStorePath</code>.</td></tr><tr><td><code>WIREGUARD_<wbr>CONFIG_<wbr>PATH</code></td><td><code>/data/<wbr>wireguard</code></td><td>Shared volume path for WireGuard configuration files</td></tr></tbody></table></div>
+<h3 id="remote-access-go-poller">Remote Access (Go Poller)</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Variable</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>TUNNEL_<wbr>PORT_<wbr>MIN</code></td><td><code>49000</code></td><td>Start of WinBox tunnel port range</td></tr><tr><td><code>TUNNEL_<wbr>PORT_<wbr>MAX</code></td><td><code>49100</code></td><td>End of WinBox tunnel port range</td></tr><tr><td><code>TUNNEL_<wbr>IDLE_<wbr>TIMEOUT</code></td><td><code>300</code></td><td>WinBox tunnel idle timeout (seconds)</td></tr><tr><td><code>WINBOX_<wbr>WORKER_<wbr>TOKEN</code></td><td>Required with browser WinBox</td><td><code>setup.py</code> generates a shared secret for <code>api</code> and <code>winbox-worker</code>. Production Compose requires it. For manual setup, generate one value with <code>python -c "import secrets; print(secrets.<wbr>token_<wbr>urlsafe(32))"</code> and set it on both services. In installations without the worker, an empty token disables periodic browser session reconciliation.</td></tr><tr><td><code>SSH_<wbr>RELAY_<wbr>PORT</code></td><td><code>8080</code></td><td>SSH relay HTTP server port</td></tr><tr><td><code>SSH_<wbr>IDLE_<wbr>TIMEOUT</code></td><td><code>900</code></td><td>SSH session idle timeout (seconds)</td></tr><tr><td><code>SSH_<wbr>MAX_<wbr>SESSIONS</code></td><td><code>200</code></td><td>Maximum concurrent SSH sessions</td></tr><tr><td><code>SSH_<wbr>MAX_<wbr>PER_<wbr>USER</code></td><td><code>10</code></td><td>Maximum SSH sessions per user</td></tr><tr><td><code>SSH_<wbr>MAX_<wbr>PER_<wbr>DEVICE</code></td><td><code>20</code></td><td>Maximum SSH sessions per device</td></tr></tbody></table></div>
+<h3 id="telemetry">Telemetry</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Variable</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>TELEMETRY_<wbr>ENABLED</code></td><td><code>false</code></td><td>Records the diagnostics choice for this setup run. Reporting ends when setup exits.</td></tr><tr><td><code>TELEMETRY_<wbr>COLLECTOR_<wbr>URL</code></td><td><code>https://telemetry.<wbr>theotherdude.<wbr>net</code></td><td>Records the built-in setup destination. Editing this value does not redirect the installer.</td></tr></tbody></table></div>
+<h3 id="bootstrap">Bootstrap</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Variable</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>FIRST_<wbr>ADMIN_<wbr>EMAIL</code></td><td><em>(none)</em></td><td>Email for the initial super_admin user. Only used if no users exist in the database.</td></tr><tr><td><code>FIRST_<wbr>ADMIN_<wbr>PASSWORD</code></td><td><em>(none)</em></td><td>Password for the initial super_admin user. On first login, you will be guided through a one-time security enrollment to set up zero-knowledge credentials.</td></tr></tbody></table></div>
+<h2 id="production-safety">Production Safety</h2>
+<p>Protect <code>.env.prod</code> and all copies. Replace development secrets before startup. The migration job uses <code>DATABASE_URL</code>, the API uses <code>TOD_<wbr>SERVICE_<wbr>DATABASE_<wbr>URL</code> and <code>APP_<wbr>USER_<wbr>DATABASE_<wbr>URL</code>, and the poller uses <code>POLLER_<wbr>DATABASE_<wbr>URL</code>. Keep the bootstrap token out of API and poller settings.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Setting</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>TOD_<wbr>VPN_<wbr>SITE_<wbr>ROUTES</code></td><td>Tenant UUID to approved site CIDRs, encoded as JSON. Read by the API and the poller. The Compose files pass it to both and use an empty table when it is not set. While the poller cannot read it, or it lists one organization twice, no service check runs from the server at all. Review existing routes before regeneration. See <a href="install-and-upgrade.html#site-networks-for-wireguard">site networks for WireGuard</a>.</td></tr><tr><td><code>NOTIFICATION_<wbr>DESTINATIONS</code></td><td>Tenant UUID to approved webhook or SMTP origins, with explicit address lists for private receivers. Test each channel after configuration.</td></tr><tr><td><code>PROMETHEUS_<wbr>URL</code></td><td>Private Prometheus base URL for the API. The <a href="deployment.html#monitoring-optional">monitoring overlay</a> sets <code>http://prometheus:9090</code>. Unset by default.</td></tr><tr><td><code>GRAFANA_<wbr>ADMIN_<wbr>PASSWORD</code></td><td>Legacy setting. The <a href="deployment.html#monitoring-optional">Prometheus overlay</a> no longer needs it. Manage credentials in your separate Grafana installation.</td></tr><tr><td><code>TOD_<wbr>INIT_<wbr>SQL_<wbr>PATH</code></td><td>Read-only PostgreSQL initialization file. New installations use <code>./docker-data/<wbr>postgres-init/<wbr>init.<wbr>sql</code>.</td></tr></tbody></table></div>
+<p>For the exact JSON formats, verified SSH host keys and Helm equivalents, see <a href="deployment.html#trust-settings-for-the-9124-security-patch">trust settings</a>.</p>
+<h2 id="docker-compose-profiles">Docker Compose Profiles</h2>
+<p>Compose automatically loads <code>docker-compose.<wbr>override.<wbr>yml</code> for development. For production use <code>docker-compose.<wbr>yml</code> and <code>docker-compose.<wbr>prod.<wbr>yml</code> explicitly with <code>--env-file .env.<wbr>prod</code>. Use the staging overlay with its own environment file and project. The <code>mail-testing</code> profile adds Mailpit. See <a href="deployment.html#updating">Deployment</a> before changing an existing installation.</p>
+<h2 id="container-memory-limits">Container Memory Limits</h2>
+<p>The production Compose files set the following runtime limits. Image builds require separate headroom.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Service</th><th scope="col">Memory Limit</th></tr></thead><tbody><tr><td>PostgreSQL</td><td>512 MiB default, 1 or 2 GiB optional</td></tr><tr><td>Redis</td><td>128 MB</td></tr><tr><td>NATS</td><td>384 MB</td></tr><tr><td>API</td><td>512 MB</td></tr><tr><td>Poller</td><td>512 MB</td></tr><tr><td>OpenBao</td><td>256 MB</td></tr><tr><td>WireGuard</td><td>128 MB</td></tr><tr><td>WinBox worker</td><td>1 GB</td></tr><tr><td>Frontend</td><td>64 MB</td></tr></tbody></table></div>
+<p>Build Docker images sequentially (not in parallel) to avoid OOM during builds.</p>
+<h3 id="database-connection-budget">Database connection budget</h3>
+<p>Pool settings apply to each API worker. With the production default of two workers,
+the app and admin pools together can open at most 30 connections:
+<code>2 × ((5 + 5) + (5 + 0))</code>. The Compose database explicitly allows 100 connections,
+leaving room for the poller, TimescaleDB workers and administration. Increase the
+budget together if adding API workers, API replicas or other database clients.
+Existing environment overrides still take precedence; review old pool settings
+when upgrading. PostgreSQL's connection limit is applied at every container start,
+including existing data directories. Recreate the database container with the updated
+Compose file; no reinstall or data-volume removal is required.</p>
+<h3 id="ssh-authentication-and-ports">SSH authentication and ports</h3>
+<p>RouterOS devices expose an SSH Port setting (1–65535; default 22) in Add Device and
+Edit Device. Certificate deployment, SSH terminal and backend config backups use
+that port. SSH operations prefer a stored device key, then a key from the attached
+same-organization credential profile, then device/profile password credentials.
+An SSH key profile can be attached while retaining the device’s inline RouterOS API
+credentials for polling. Each username and its key/password stay together; credentials
+from different accounts are never combined.
+The firmware pre-upgrade backup remains mandatory.</p>
+<h3 id="quick-add-connection-mode">Quick Add connection mode</h3>
+<ul>
+<li><strong>TLS (automatic)</strong> pins the router's certificate on first use. The first successful login records the SHA-256 of the certificate's public key on the device. Every later connection (polling, commands, connection tests, certificate deployment) must present the same key before any credentials are sent. If the key differs, no login is sent, the device shows <strong>certificate changed</strong>, a critical alert is raised and polling stops until an operator compares the fingerprint and chooses <strong>Accept new certificate</strong> on the device page. Pinning cannot protect the very first connection, and an existing device is pinned by its first poll after upgrading. A certificate that a supplied CA verifies needs no pin.</li>
+<li><strong>TLS (skip certificate verification)</strong> uses unverified TLS immediately and pins nothing. It sends the device's credentials to whatever answers on its address, so use it only where that is acceptable. Both TLS choices encrypt traffic and neither retries credentials over plain API.</li>
+<li><strong>Plain API (unencrypted)</strong> sends credentials and commands in cleartext. It requires an explicit choice, such as selecting Plain in the adoption wizard. A failed TLS probe can suggest Plain after a separate check with disposable credentials. It does not switch the device automatically.</li>
+</ul>
+<p>Check the saved mode on the device detail page. Choosing Plain-Text there requires confirmation. To stop using plain API, switch to a TLS mode. Use <strong>CA Verified</strong> (<code>portal_ca</code>) with a provisioned certificate to require verification. It fails if the CA is missing or verification fails.</p>
+<h2 id="system-notifications-915">System notifications (9.15)</h2>
+<p>Set <code>SYSTEM_<wbr>ALERT_<wbr>EMAIL</code> on the API to one administrator mailbox and configure the existing transactional SMTP settings. Leave the address empty to disable delivery. The API checks once per minute independently of browser sessions. Two consecutive failures trigger an email. A succeeding check sends a recovery. Reports contain check names only. Delivery uses the instance mail server, never an organization's alert channels.</p>
+<p>State is per API process and resets on restart. Enable the recipient on one process if running multiple replicas to avoid duplicate mail. A stopped API or broken mail path cannot report its own outage. Keep an external availability check for those cases.</p>
+<h3 id="grouping-offline-notifications">Grouping offline notifications</h3>
+<p><code>GROUP_<wbr>OFFLINE_<wbr>NOTIFICATIONS=<wbr>true</code> on the API groups notifications for confirmed upstream incidents over a 15-second window. The default is false for immediate delivery. The window is per API process and organization. Only devices already destined for a given channel can be grouped on it. Recovery notices stay individual. The original alert records remain visible immediately. A lookup failure sends notifications separately. Abrupt process termination can lose queued messages. Leave grouping off if immediate delivery is essential.</p>
+<h2 id="adaptive-polling-in-916">Adaptive polling in 9.16</h2>
+<p>Open <strong>Devices → device → Edit → Polling profile</strong> (or <strong>SNMP polling</strong>). Save the setting and check Overview. The direct poller applies changes when it next refreshes inventory. Existing devices use <strong>Server default</strong> (<code>POLL_<wbr>INTERVAL_<wbr>SECONDS</code>). Select a profile to opt in. For a controller-managed device with supplemental SNMP, this controls only its direct SNMP poll. Controller syncs, remote agents and scheduled backups have separate schedules.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Profile</th><th scope="col" class="number">Normal</th><th scope="col" class="number">New firing alert or failed poll</th></tr></thead><tbody><tr><td>Real-time</td><td class="number">10 s</td><td class="number">5 s</td></tr><tr><td>Balanced</td><td class="number">20 s</td><td class="number">5 s</td></tr><tr><td>Low bandwidth</td><td class="number">5 min</td><td class="number">60 s</td></tr><tr><td>Custom</td><td class="number">10–300 s</td><td class="number">5 s</td></tr></tbody></table></div>
+<p>New firing alerts accelerate checks for two minutes. <strong>Investigate</strong> requests five-second polls for ten minutes, even on constrained links. Uncheck and save to cancel early. Profiles change elapsed detection time for rules measured in polls. Allow for the normal interval when setting coverage thresholds.</p>
+<p><strong>Direct poller retries.</strong> The fifth consecutive failure starts a 30-second pause by default. If the next check still reports the device offline, Balanced and Real-time split the first doubled pause into two equal waits. This adds one opportunity to detect recovery without increasing healthy polling. With the defaults, the successive pauses are 30, 30, 30 and then 120 seconds. The extra check applies only when the configured ceiling allows at least twice the first pause. Server default and Custom pause 30, 60 and then 120 seconds.</p>
+<p>A device that does not answer is asked again within two minutes, however long it has been away. Before version 10 the pause grew to 15 minutes. It still does for a device that answers and refuses the login, so that TOD does not lock an account, and for the Low bandwidth profile: 30, 60, 120, 240, 480 and then 900 seconds.</p>
+<p>Skipped checks do not count as failures. If a check falls inside the pause, the poller reschedules it for the end of the pause. A slower profile keeps its normal next check if that falls later. A device that recovers just after a failed retry can still wait nearly the full next pause before detection. A successful poll clears the failure count. An active incident or investigation may still keep checks frequent.</p>
+<p>Set the threshold, first pause and ceiling with <code>CIRCUIT_<wbr>BREAKER_<wbr>MAX_<wbr>FAILURES</code>, <code>CIRCUIT_<wbr>BREAKER_<wbr>BASE_<wbr>BACKOFF_<wbr>SECONDS</code> and <code>CIRCUIT_<wbr>BREAKER_<wbr>MAX_<wbr>BACKOFF_<wbr>SECONDS</code>. Changing the threshold leaves the first pause unchanged.</p>
+<p>After three successful routine polls, RouterOS refreshes interface identity every five minutes and board identity every six hours on the next eligible poll. Traffic counters, health and wireless readings stay together at the selected cadence. Firmware update checks keep their daily schedule. During an investigation or incident the direct poller collects full details.</p>
+<p>Use <code>PUT /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}</code> with <code>{"polling_<wbr>profile":<wbr>"custom",<wbr>"polling_<wbr>seconds":45}</code>. Presets accept <code>real-time</code>, <code>balanced</code>, <code>low-bandwidth</code> or <code>inherit</code> without seconds. Send <code>{"poll_<wbr>boost":<wbr>true}</code> to start or <code>{"poll_<wbr>boost":<wbr>false}</code> to end an investigation. Apply migration 064 before starting the updated API and poller.</p>
+<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/CONFIGURATION.md">Source of this page</a></p>
+</article>
+</main>
+</body>
+</html>

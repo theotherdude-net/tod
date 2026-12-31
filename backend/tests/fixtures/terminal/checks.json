@@ -1,0 +1,208 @@
+{
+ "about": "Answers of GET /api/tenants/{tenant}/checks as the API gave them, with ids and times set to fixed ones. test_terminal_check_answers.py fails when the API stops giving them. The terminal and the companion replay them in their own tests. Do not edit by hand.",
+ "ids": {
+  "tenant": "00000000-0000-4000-8000-000000000001",
+  "device": "00000000-0000-4000-8000-000000000002",
+  "second": "00000000-0000-4000-8000-000000000003",
+  "agent": "00000000-0000-4000-8000-000000000004",
+  "checks": {
+   "gateway": "00000000-0000-4000-8000-000000000011",
+   "off": "00000000-0000-4000-8000-000000000012",
+   "quiet": "00000000-0000-4000-8000-000000000013",
+   "dns name": "00000000-0000-4000-8000-000000000014",
+   "web port": "00000000-0000-4000-8000-000000000015"
+  }
+ },
+ "cases": {
+  "list": {
+   "status": 200,
+   "body": {
+    "items": [
+     {
+      "agents": [],
+      "created_at": "2026-01-04T12:00:00.250000+00:00",
+      "device_id": "00000000-0000-4000-8000-000000000002",
+      "enabled": true,
+      "failing_after": 2,
+      "from_server": true,
+      "id": "00000000-0000-4000-8000-000000000014",
+      "interval_s": 60,
+      "kind": "dns",
+      "min_vantages": 1,
+      "name": "dns name",
+      "options": {
+       "record": "AAAA",
+       "server": "192.0.2.53"
+      },
+      "port": null,
+      "target": "svc.example.net",
+      "timeout_s": 5,
+      "updated_at": "2026-01-04T12:00:00.250000+00:00",
+      "verdict": {
+       "places": [
+        {
+         "at": "2026-01-05T11:59:55.250000+00:00",
+         "failures": 0,
+         "id": null,
+         "latency_ms": 2.25,
+         "latest": "ok",
+         "name": "TOD server",
+         "state": "passing"
+        }
+       ],
+       "since": null,
+       "state": "passing"
+      }
+     },
+     {
+      "agents": [
+       "00000000-0000-4000-8000-000000000004"
+      ],
+      "created_at": "2026-01-04T12:00:00.250000+00:00",
+      "device_id": "00000000-0000-4000-8000-000000000002",
+      "enabled": true,
+      "failing_after": 2,
+      "from_server": true,
+      "id": "00000000-0000-4000-8000-000000000011",
+      "interval_s": 60,
+      "kind": "ping",
+      "min_vantages": 2,
+      "name": "gateway",
+      "options": {},
+      "port": null,
+      "target": "192.0.2.1",
+      "timeout_s": 5,
+      "updated_at": "2026-01-04T12:00:00.250000+00:00",
+      "verdict": {
+       "places": [
+        {
+         "at": "2026-01-05T11:59:55.250000+00:00",
+         "failures": 2,
+         "id": null,
+         "latency_ms": 12.5,
+         "latest": "fail",
+         "name": "TOD server",
+         "state": "failing"
+        },
+        {
+         "at": "2026-01-05T11:59:55.250000+00:00",
+         "failures": 0,
+         "id": "00000000-0000-4000-8000-000000000004",
+         "latency_ms": 31.0,
+         "latest": "ok",
+         "name": "mine",
+         "state": "passing"
+        }
+       ],
+       "since": "2026-01-05T11:58:55.250000+00:00",
+       "state": "partial"
+      }
+     },
+     {
+      "agents": [],
+      "created_at": "2026-01-04T12:00:00.250000+00:00",
+      "device_id": "00000000-0000-4000-8000-000000000002",
+      "enabled": false,
+      "failing_after": 2,
+      "from_server": true,
+      "id": "00000000-0000-4000-8000-000000000012",
+      "interval_s": 60,
+      "kind": "ping",
+      "min_vantages": 1,
+      "name": "off",
+      "options": {},
+      "port": null,
+      "target": "192.0.2.1",
+      "timeout_s": 5,
+      "updated_at": "2026-01-04T12:00:00.250000+00:00",
+      "verdict": null
+     },
+     {
+      "agents": [],
+      "created_at": "2026-01-04T12:00:00.250000+00:00",
+      "device_id": "00000000-0000-4000-8000-000000000003",
+      "enabled": true,
+      "failing_after": 2,
+      "from_server": true,
+      "id": "00000000-0000-4000-8000-000000000013",
+      "interval_s": 60,
+      "kind": "ping",
+      "min_vantages": 1,
+      "name": "quiet",
+      "options": {},
+      "port": null,
+      "target": "192.0.2.1",
+      "timeout_s": 5,
+      "updated_at": "2026-01-04T12:00:00.250000+00:00",
+      "verdict": {
+       "places": [
+        {
+         "at": null,
+         "failures": 0,
+         "id": null,
+         "latency_ms": null,
+         "latest": null,
+         "name": "TOD server",
+         "state": "silent"
+        }
+       ],
+       "since": null,
+       "state": "unknown"
+      }
+     },
+     {
+      "agents": [],
+      "created_at": "2026-01-04T12:00:00.250000+00:00",
+      "device_id": null,
+      "enabled": true,
+      "failing_after": 2,
+      "from_server": true,
+      "id": "00000000-0000-4000-8000-000000000015",
+      "interval_s": 60,
+      "kind": "tcp",
+      "min_vantages": 1,
+      "name": "web port",
+      "options": {},
+      "port": 443,
+      "target": "192.0.2.80",
+      "timeout_s": 5,
+      "updated_at": "2026-01-04T12:00:00.250000+00:00",
+      "verdict": {
+       "places": [
+        {
+         "at": "2026-01-05T11:59:55.250000+00:00",
+         "failures": 0,
+         "id": null,
+         "latency_ms": null,
+         "latest": "error",
+         "name": "TOD server",
+         "state": "silent"
+        }
+       ],
+       "since": null,
+       "state": "unknown"
+      }
+     }
+    ]
+   }
+  },
+  "missing_scope": {
+   "status": 403,
+   "body": {
+    "detail": "API key lacks a required scope."
+   }
+  },
+  "other_organization": {
+   "status": 401,
+   "body": {
+    "detail": "Invalid, expired, or revoked API key"
+   }
+  },
+  "revoked": {
+   "status": 401,
+   "body": {
+    "detail": "Invalid, expired, or revoked API key"
+   }
+  }
+ }
+}

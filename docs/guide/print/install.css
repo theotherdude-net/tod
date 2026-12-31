@@ -1,0 +1,93 @@
+/* The product manual supplies the shared page dimensions, brand and rules. */
+@font-face{font-family:"IBM Plex Sans";font-weight:400;src:url(../../../frontend/src/assets/fonts/ibm-plex-sans-latin-400.woff2)}
+@font-face{font-family:"IBM Plex Sans";font-weight:500;src:url(../../../frontend/src/assets/fonts/ibm-plex-sans-latin-500.woff2)}
+@font-face{font-family:"IBM Plex Sans";font-weight:600 800;src:url(../../../frontend/src/assets/fonts/ibm-plex-sans-latin-600.woff2)}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;src:url(../../../frontend/src/assets/fonts/IBMPlexMono-Regular.woff2)}
+@font-face{font-family:"IBM Plex Mono";font-weight:500 700;src:url(../../../frontend/src/assets/fonts/IBMPlexMono-Medium.woff2)}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,section,ul,ol,pre,figure,aside,header,footer{margin:0;padding:0}
+html,body{background:#fff;color:var(--ink)}
+#folio strong{font-weight:600}
+a{color:var(--accent);text-decoration:none}
+.folio-head h1,.folio-head .chapter{font:500 10pt "IBM Plex Sans";letter-spacing:0;color:var(--muted)}
+.folio-foot .turn{margin-left:auto;font-size:9.5pt}
+.folio-foot span{font-weight:500}
+.folio-foot .page-number{min-width:1.5em;text-align:right}
+.leaf.install{--type:12.6pt;--lh:1.46;--gap:15pt;--subgap:9pt;--hero:25.6pt;--note:11pt;--bodytext:var(--body)}
+.leaf.install.trim{--type:12.1pt;--lh:1.42;--gap:12pt;--subgap:7pt;--hero:25pt;--note:9pt}
+.leaf.install.neat{--type:11.65pt;--lh:1.38;--gap:10pt;--subgap:6.5pt;--hero:24pt;--note:8.5pt}
+.leaf.install.close{--type:11.2pt;--lh:1.34;--gap:8.5pt;--subgap:5pt;--hero:23.25pt;--note:7.5pt}
+.install .copy-area{font-size:var(--type);line-height:var(--lh);color:var(--bodytext)}
+.install .stephead{display:flex;align-items:baseline;gap:11px;color:var(--muted);font-size:10.6pt;line-height:1.3;margin-top:2px;margin-bottom:9px}
+.stephead .n{color:var(--accent);font-weight:600;letter-spacing:-.01em}
+.stephead .where{border-left:1px solid var(--line);padding-left:11px}
+.stephead .watch{display:flex;gap:7px;align-items:baseline;margin-left:auto}
+.stephead time{font:500 9.5pt "IBM Plex Mono";color:var(--body)}
+.install h2{color:var(--ink);font-size:var(--hero);line-height:1.14;font-weight:600;letter-spacing:-.036em}
+.install .body>*, .install .addon{margin-top:var(--gap)}
+.install p,.install li,.install figcaption{text-wrap:pretty}
+.install code{font:400 .87em/1.34 "IBM Plex Mono";letter-spacing:-.01em;font-variant-ligatures:none}
+.install p code,.install li code,.install aside code{background:var(--panel);color:var(--ink);border-radius:4px;box-decoration-break:clone;padding:0 .15em;overflow-wrap:anywhere}
+.install ul,.install ol{padding-left:1.34em}
+.install li{padding-left:4px}
+.install li+li{margin-top:calc(var(--subgap) * .8)}
+.install li::marker{font-weight:600;color:var(--accent)}
+.install .shot{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:0;gap:6px}
+.install .shot img{display:block;margin:auto;max-width:100%;height:auto;width:auto;max-height:calc(var(--limit,630px) * var(--weight,1));border-radius:8px}
+.install .shot figcaption{font-size:9.6pt;color:var(--muted);line-height:1.28;text-align:center;text-wrap:balance}
+.install .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;align-items:start}
+.install .duo img{margin:0 auto}
+.install .duo figcaption{font-size:9.25pt}
+.install .supplement{padding-top:var(--gap);border-top:.75pt solid var(--line);font-size:calc(var(--type) - .3pt)}
+.install .supplement+.supplement{padding-top:0;border:0}
+.install .supplement>*+*{margin-top:var(--subgap)}
+.install .detail-name{font-size:calc(var(--type) + 1pt);line-height:1.29;font-weight:600;letter-spacing:-.018em;color:var(--ink)}
+.install aside{background:var(--panel);padding:var(--note) calc(var(--note) + 3pt);border-radius:9px;font-size:calc(var(--type) - .38pt);display:flex;gap:10px;align-items:flex-start}
+.install aside svg{flex:0 0 18px;width:18px;height:18px;margin-top:2px;color:var(--accent)}
+.install aside.warning svg{color:var(--warning)}
+.install aside.check svg{color:var(--positive)}
+.install aside b{display:block;margin-bottom:2px;font-weight:600;color:var(--ink)}
+.install .code,.install .demonstration{background:var(--panel);border-radius:9px;padding:var(--note) calc(var(--note) + 3pt);color:var(--ink)}
+.install .code-name{display:block;font:500 9.5pt/1.3 "IBM Plex Sans";color:var(--muted);margin-bottom:6px}
+.install pre{font:inherit}
+.install pre code{display:block;line-height:1.43;white-space:pre;letter-spacing:-.012em;font-size:min(10.55pt,var(--maxcode));}
+.install .demonstration .code-name{font-size:11.5pt;font-weight:600;color:var(--warning);margin-bottom:12px}
+.install .demonstration ol{padding-left:1.1em}
+.install .demonstration li{font-size:10.2pt;line-height:1.43}
+.install .demonstration li+li{margin-top:9px;padding-top:8px;border-top:1px solid var(--line)}
+.install .demonstration code{font-size:9.75pt;white-space:pre-wrap;overflow-wrap:anywhere;background:transparent;padding:0}
+.install .links{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:10.5pt;line-height:1.35}
+.install .links a{font-weight:500}
+.install .links svg{width:11px;height:11px;vertical-align:0;margin-left:3px}
+.index .index-intro h1{font-size:36pt;letter-spacing:-.042em;color:var(--ink);line-height:1.08;margin-bottom:9px}
+.index .index-intro p{font-size:12.4pt;line-height:1.42;color:var(--body)}
+.index .column-list{gap:.39in;margin-top:23px}
+.index .table-group .index-chapter{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:5px;line-height:1.25}
+.index .table-group .index-chapter a{font-size:12.8pt;font-weight:600;color:var(--ink);padding:0;border:none;letter-spacing:-.018em}
+.index .table-group .index-chapter time{font:400 9.2pt "IBM Plex Mono";color:var(--muted);flex:none}
+.index .table-group+.table-group{margin-top:19px}
+.index .table-group .item{display:grid;grid-template-columns:18px 1fr 21px;align-items:baseline;gap:9px;font-size:10.45pt;line-height:1.29;padding:4px 0}
+.index .table-group .item i{font:400 8.7pt "IBM Plex Mono";color:var(--muted);text-align:right}
+.index .table-group .item b{text-align:right;font-weight:500}
+.index .intro-note{font-size:10.5pt;line-height:1.38;color:var(--muted);margin-top:24px}
+.index .intro-note b{color:var(--ink);font-weight:500}
+
+
+.install .demonstration .argument{white-space:nowrap}
+.index .help-jump{display:block;font-size:11pt;font-weight:500;margin-top:10px}
+.install .supplement:first-child{padding-top:0;border-top:0}
+#sheet-device-details .body,#sheet-device-details .supplement{display:grid;grid-template-columns:.86fr 1.14fr;gap:0 24px;align-items:center}
+#sheet-device-details .supplement{grid-column:1/-1;align-items:start;align-content:start;grid-template-rows:auto 1fr}
+#sheet-device-details .supplement .shot{grid-column:2;grid-row:1/3;margin-top:0}
+#sheet-device-details .supplement p{grid-column:1}
+#sheet-device-details .supplement{padding-top:23pt;margin-top:22pt}
+#sheet-device-details .body{margin-top:10px}
+#sheet-device-details .supplement .detail-name{margin-top:12px}
+.install .jump-list{margin-top:20pt}
+.install .jump-list .pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 26px;margin-top:9px}
+.install .jump-list .help-row{border-bottom:1px solid var(--line);display:flex;align-items:baseline;justify-content:space-between;gap:9px;color:var(--body);padding:6px 0;font-size:10.5pt;line-height:1.32}
+.install .jump-list .help-row b{font:500 9.6pt "IBM Plex Mono";color:var(--accent)}
+
+
+.index .intro-note{max-width:20em;text-wrap:balance}
+.install .code.long pre code{font:500 10.1pt/1.45 "IBM Plex Sans";letter-spacing:-.008em;font-variant-ligatures:none}

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual · The Other Dude</title>
+<meta name="description" content="Install, use and administer The Other Dude.">
+<link rel="canonical" href="https://theotherdude.net/docs.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script src="appearance.js"></script>
+<link rel="preload" href="fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-sans-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-sans-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-mono-v20-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="palette.css">
+<link rel="stylesheet" href="palette-system.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+<button type="button" class="menu" popovertarget="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<a class="brand" href="index.html"><span><svg viewBox="0 0 40 40" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" d="M20 2 38 20 20 38 2 20Z M20 9 31 20 20 31 9 20Z"/><path fill="currentColor" d="m20 13 2.7 4.3L27 20l-4.3 2.7L20 27l-2.7-4.3L13 20l4.3-2.7z"/></svg></span>The Other Dude</a>
+</header>
+<nav id="nav" class="sidebar" popover aria-label="Site">
+<p id="nav-0">Product</p>
+<ul aria-labelledby="nav-0">
+<li><a href="index.html">Overview</a></li>
+<li><a href="index.html#install">Install</a></li>
+<li><a href="index.html#pricing">License and price</a></li>
+<li><a href="index.html#help">Help</a></li>
+<li><a href="https://github.com/theotherdude-net/tod">Source code</a></li>
+</ul>
+<p id="nav-1">Manual</p>
+<ul aria-labelledby="nav-1">
+<li><a href="docs.html" aria-current="page">Contents</a></li>
+</ul>
+<p id="nav-2">Set up</p>
+<ul aria-labelledby="nav-2">
+<li><a href="docs/quickstart.html">Quick start</a></li>
+<li><a href="docs/https.html">HTTPS</a></li>
+<li><a href="docs/install-and-upgrade.html">Install and upgrade</a></li>
+<li><a href="docs/release-notes.html">Release notes</a></li>
+<li><a href="docs/deployment.html">Deployment guide</a></li>
+<li><a href="docs/configuration.html">Configuration</a></li>
+</ul>
+<p id="nav-3">Everyday work</p>
+<ul aria-labelledby="nav-3">
+<li><a href="docs/devices.html">Devices and sites</a></li>
+<li><a href="docs/alerts.html">Alerts</a></li>
+<li><a href="docs/incidents.html">Incidents</a></li>
+<li><a href="docs/link-health.html">Link health</a></li>
+<li><a href="docs/remote-access.html">Remote access</a></li>
+<li><a href="docs/terminal.html">Operator terminal</a></li>
+<li><a href="docs/logs-and-traps.html">Logs and traps</a></li>
+<li><a href="docs/traffic-flows.html">Traffic flows</a></li>
+<li><a href="docs/firmware.html">Firmware</a></li>
+<li><a href="docs/configuration-comparison.html">Compare backups</a></li>
+<li><a href="docs/scheduled-backups.html">Scheduled backups</a></li>
+<li><a href="docs/user-guide.html">User guide</a></li>
+</ul>
+<p id="nav-4">Connect</p>
+<ul aria-labelledby="nav-4">
+<li><a href="docs/unifi.html">UniFi</a></li>
+<li><a href="docs/proxmox.html">Proxmox VE</a></li>
+<li><a href="docs/local-agent.html">Local AI companion (experimental)</a></li>
+<li><a href="docs/remote-agent.html">Remote agent</a></li>
+<li><a href="docs/downstream-monitoring.html">Devices behind a gateway</a></li>
+<li><a href="docs/wireguard-services.html">WireGuard forwarding</a></li>
+<li><a href="docs/dude-import.html">Import from The Dude</a></li>
+</ul>
+<p id="nav-5">Administer</p>
+<ul aria-labelledby="nav-5">
+<li><a href="docs/collector.html">Collector</a></li>
+<li><a href="docs/telemetry-recovery.html">Telemetry recovery</a></li>
+<li><a href="docs/capacity-forecast.html">Capacity forecast</a></li>
+<li><a href="docs/security.html">Security model</a></li>
+<li><a href="docs/licensing.html">Licensing</a></li>
+</ul>
+<p id="nav-6">API</p>
+<ul aria-labelledby="nav-6">
+<li><a href="docs/api.html">API reference</a></li>
+<li><a href="docs/api-keys.html">API keys</a></li>
+<li><a href="docs/api-key-routes.html">API key permissions</a></li>
+</ul>
+</nav>
+<main id="main">
+<div class="prose" id="overview">
+<h1>Manual</h1>
+<p>For The Other Dude 10.0.0. Pages added or rewritten for version 10 start with the task and say what was tested. Older pages name the version they were written for.</p>
+<h2 id="tasks">Set up</h2>
+<dl class="rows">
+<div><span id="quickstart"></span><dt><a href="docs/quickstart.html">Quick start</a></dt><dd>Install a new server with the setup wizard and sign in for the first time.</dd></div>
+<div><span id="web-server"></span><dt><a href="docs/https.html">HTTPS</a></dt><dd>Put nginx, Apache, Caddy, HAProxy or Traefik in front of TOD.</dd></div>
+<div><dt><a href="docs/install-and-upgrade.html">Install and upgrade</a></dt><dd>Which procedure to use for each job, and what version 10 changes.</dd></div>
+<div><dt><a href="docs/release-notes.html">Release notes</a></dt><dd>What is new in version 10, and what to do before upgrading.</dd></div>
+<div><span id="deployment"></span><span id="docker-compose"></span><dt><a href="docs/deployment.html">Deployment guide</a></dt><dd>The full procedures for production, storage, updates and Kubernetes.</dd></div>
+<div><span id="env-vars"></span><dt><a href="docs/configuration.html">Configuration</a></dt><dd>Environment variables and their defaults.</dd></div>
+<div><span id="first-login"></span><dt><a href="docs/user-guide.html#first-login">First login</a></dt><dd>Enroll the Secret Key and save the Emergency Kit.</dd></div>
+<div><span id="updating-tod"></span><dt><a href="docs/deployment.html#updating">Upgrade an existing server</a></dt><dd>Take a backup first. Never run setup on an existing server.</dd></div>
+<div><dt><a href="docs/deployment.html#backup-and-restore">Back up and restore the server</a></dt><dd>Back up the database, keys and Git store together.</dd></div>
+</dl>
+<h2>Everyday work</h2>
+<dl class="rows">
+<div><span id="device-management"></span><dt><a href="docs/devices.html">Devices and sites</a></dt><dd>Add one device or many, use credential profiles, and group devices into sites.</dd></div>
+<div><span id="monitoring"></span><dt><a href="docs/alerts.html">Alerts</a></dt><dd>Notification channels, alert rules and maintenance windows.</dd></div>
+<div><dt><a href="docs/incidents.html">Incidents</a></dt><dd>Read what happened in an outage, and what changed just before it.</dd></div>
+<div><dt><a href="docs/link-health.html">Link health</a></dt><dd>See which interfaces are flapping, collecting errors or running slow.</dd></div>
+<div><span id="remote-access"></span><dt><a href="docs/remote-access.html">Remote access</a></dt><dd>SSH and WinBox in the browser, plus the operator terminal.</dd></div>
+<div><span id="terminal-tools"></span><dt><a href="docs/terminal.html">Operator terminal</a></dt><dd>Work with the fleet over SSH in a text interface.</dd></div>
+<div><dt><a href="docs/logs-and-traps.html">Logs and traps</a></dt><dd>Store syslog and SNMP traps and read them per device.</dd></div>
+<div><dt><a href="docs/traffic-flows.html">Traffic flows</a></dt><dd>See which addresses and services send the most traffic through a router.</dd></div>
+<div><span id="firmware-upgrades"></span><dt><a href="docs/firmware.html">Firmware</a></dt><dd>Upgrade RouterOS and its extra packages.</dd></div>
+<div><dt><a href="docs/configuration-comparison.html">Compare backups</a></dt><dd>Compare two configuration exports of a router.</dd></div>
+<div><dt><a href="docs/scheduled-backups.html">Scheduled backups</a></dt><dd>How scheduled router backups run, and how to check a missed one.</dd></div>
+<div><span id="navigation"></span><span id="operations-workspace"></span><dt><a href="docs/user-guide.html">User guide</a></dt><dd>A tour of the screens, from the first login to reports.</dd></div>
+<div><span id="config-editor"></span><span id="config-push-safety"></span><dt><a href="docs/user-guide.html#config-editor">Config editor</a></dt><dd>Edit RouterOS settings, push templates and restore a backup.</dd></div>
+<div><span id="wireless-monitoring-states"></span><dt><a href="docs/user-guide.html#wireless-links">Wireless links</a></dt><dd>Link states and signal history.</dd></div>
+<div><span id="reports"></span><dt><a href="docs/user-guide.html#reports">Reports</a></dt><dd>Inventory, metrics, alerts and changes as PDF or CSV.</dd></div>
+</dl>
+<h2>Connect</h2>
+<dl class="rows">
+<div><dt><a href="docs/unifi.html">UniFi</a></dt><dd>Monitor UniFi devices through a local controller or Site Manager.</dd></div>
+<div><dt><a href="docs/proxmox.html">Proxmox VE</a></dt><dd>Monitor nodes, VMs and containers with a read-only token.</dd></div>
+<div><dt><a href="docs/local-agent.html">Local AI companion (experimental)</a></dt><dd>Connect a desktop AI client to one organization with read-only MCP tools.</dd></div>
+<div><dt><a href="docs/remote-agent.html">Remote agent</a></dt><dd>Poll a site that TOD cannot reach directly.</dd></div>
+<div><span id="downstream-monitoring"></span><dt><a href="docs/downstream-monitoring.html">Devices behind a gateway</a></dt><dd>Poll SNMP devices through a RouterOS WireGuard peer.</dd></div>
+<div><dt><a href="docs/wireguard-services.html">WireGuard forwarding</a></dt><dd>Forward chosen services to devices behind a peer.</dd></div>
+<div><span id="dude-import"></span><span id="dude-maps"></span><dt><a href="docs/dude-import.html">Import from The Dude</a></dt><dd>Bring over a device list, maps and probe definitions.</dd></div>
+</dl>
+<h2>Administer</h2>
+<dl class="rows">
+<div><dt><a href="docs/collector.html">Collector</a></dt><dd>Run the optional receiver for logs, traps and flows.</dd></div>
+<div><dt><a href="docs/telemetry-recovery.html">Telemetry recovery</a></dt><dd>What a backup holds, retention and broker permissions.</dd></div>
+<div><span id="capacity-forecast"></span><dt><a href="docs/capacity-forecast.html">Capacity forecast</a></dt><dd>Estimate when a device or link reaches a threshold.</dd></div>
+<div><span id="security-model"></span><span id="authentication"></span><span id="encryption"></span><span id="rbac"></span><span id="multi-tenancy"></span><dt><a href="docs/security.html">Security model</a></dt><dd>Sign-in, encryption, tenant isolation, roles and outbound connections.</dd></div>
+<div><span id="licensing"></span><dt><a href="docs/licensing.html">Licensing</a></dt><dd>Plans, coverage, customer groups and client accounts.</dd></div>
+<div><span id="optional-monitoring"></span><dt><a href="docs/deployment.html#monitoring-optional">Monitor TOD itself</a></dt><dd>Turn on the optional Prometheus overlay.</dd></div>
+<div><span id="upgrade-readiness"></span><dt><a href="docs/user-guide.html#system-health-915">System Health</a></dt><dd>Check the API, poller and WireGuard tunnels.</dd></div>
+<div><span id="fleet-health"></span><dt><a href="docs/user-guide.html#fleet-health">Fleet Health</a></dt><dd>Backup health, monitoring coverage and configuration drift.</dd></div>
+<div><span id="adaptive-polling"></span><dt><a href="docs/configuration.html#adaptive-polling-in-916">Adaptive polling</a></dt><dd>Choose a polling profile per device.</dd></div>
+</dl>
+<h2>API</h2>
+<dl class="rows">
+<div><span id="api-endpoints"></span><span id="api-auth"></span><span id="api-errors"></span><dt><a href="docs/api.html">API reference</a></dt><dd>Authentication, endpoint groups and errors.</dd></div>
+<div><dt><a href="docs/api-keys.html">API keys</a></dt><dd>Create a key, choose its scopes and revoke it.</dd></div>
+<div><dt><a href="docs/api-key-routes.html">API key permissions</a></dt><dd>Each route that accepts a key, and the scope it needs.</dd></div>
+<div><span id="ai-agent-access"></span><dt><a href="docs/api.html#ai-agent-access">Give an AI agent access</a></dt><dd>Issue a limited key and check what it can do.</dd></div>
+<div><span id="agent-help"></span><span id="guides"></span><dt><a href="agents/">Agent tasks</a></dt><dd>Instructions to review and hand to an assistant.</dd></div>
+</dl>
+<h2>Reference</h2>
+<dl class="rows">
+<div><span id="system-overview"></span><span id="data-flow"></span><dt><a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/ARCHITECTURE.md">Architecture</a></dt><dd>Services, data flows and tenancy, in the repository.</dd></div>
+<div><span id="release-916"></span><dt><a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/9.16/release-notes.md">9.16 release notes</a></dt><dd>What the last 9.x release changed, in the repository.</dd></div>
+</dl>
+<h2>Plain text</h2>
+<p>The whole manual is also <a href="llms-full.txt">one text file</a>, with a <a href="llms.txt">short index</a>.</p>
+</div>
+</main>
+</body>
+</html>

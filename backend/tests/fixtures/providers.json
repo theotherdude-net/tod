@@ -1,0 +1,7 @@
+[
+  {"provider": "routeros", "device_type": "routeros", "unifi_linked": false, "platform": "MikroTik", "capabilities": ["inventory", "health", "traffic", "alerts", "reports", "configuration", "backups", "terminal", "firmware"]},
+  {"provider": "snmp", "device_type": "snmp", "unifi_linked": false, "platform": "SNMP", "capabilities": ["inventory", "health", "traffic", "alerts", "reports", "snmp"]},
+  {"provider": "unifi", "device_type": "snmp", "unifi_linked": true, "platform": "UniFi", "capabilities": ["inventory", "health", "traffic", "alerts", "reports", "latest_metrics", "clients", "topology", "site_configuration"]},
+  {"provider": "proxmox", "device_type": "proxmox", "unifi_linked": false, "platform": "Proxmox VE", "capabilities": ["inventory", "latest_metrics", "topology", "storage", "history"]},
+  {"provider": "unknown", "device_type": "unknown", "unifi_linked": false, "platform": "Other", "capabilities": ["inventory", "health", "traffic", "alerts", "reports"]}
+]

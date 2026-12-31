@@ -1,0 +1,1488 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`devices > moves through the list by keyboard in a fixed order 1`] = `
+[
+  "a Table",
+  "input Find a device",
+  "select Platform",
+  "select Status",
+  "select Site",
+  "input Needs review",
+  "select 2 min5 min10 min15 min30 min60 min360 min1440 min",
+  "button Next page",
+  "input Select switch-1",
+  "button switch-1Offline",
+  "input Select gateway-1",
+  "button gateway-1Online",
+  "input Select ap-1",
+  "button ap-1Stale",
+  "input Select core-2",
+  "button core-2MaintenanceOnline",
+  "input Select hv-1",
+  "button hv-1Online",
+  "a Device details",
+  "select Interface",
+  "select Show all1 kbps10 kbps100 kbps1 Mbps",
+  "a Topology ›",
+  "a gateway-1NorthOnline",
+  "a ap-1Stale",
+  "a core-2Wireless linkMaintenanceOnline",
+  "button Next page",
+]
+`;
+
+exports[`devices > renders the list, the selected record and its relationships 1`] = `
+"div.ws aria-busy="false"
+  div.ws-directory
+    section.ws-rail
+      div.ws-line
+        div.page-heading
+          h1
+            "Devices"
+        nav.device-views aria-label="Device view"
+          span aria-current="page"
+            "List"
+          a data-params="{\\"tenantId\\":\\"tenant\\"}" data-search="{\\"search\\":\\"sw\\",\\"platform\\":\\"SNMP\\",\\"site\\":\\"North\\",\\"issues\\":true,\\"status\\":\\"offline\\"}" href="/tenants/$tenantId/devices"
+            "Table"
+      div.ws-controls
+        input aria-label="Find a device" placeholder="Find a device, IP or site" type="search" value="sw"
+        select.tod-select.min-w-0.rounded.border.border-border-default.bg-panel.px-2.text-text-primary aria-label="Platform" value="SNMP"
+          option
+            "All platforms"
+          option
+            "Gateways"
+          option
+            "Guests"
+          option
+            "MikroTik"
+          option
+            "Other"
+          option
+            "Proxmox VE"
+          option
+            "SNMP"
+          option
+            "Switching"
+          option
+            "UniFi"
+        select.tod-select.min-w-0.rounded.border.border-border-default.bg-panel.px-2.text-text-primary aria-label="Status" value="offline"
+          option
+            "All statuses"
+          option
+            "Online"
+          option
+            "Degraded"
+          option
+            "Offline"
+          option
+            "Not yet polled"
+        select.tod-select.min-w-0.rounded.border.border-border-default.bg-panel.px-2.text-text-primary aria-label="Site" value="North"
+          option
+            "All sites"
+          option
+            "North"
+          option
+            "South"
+        label
+          input checked="" type="checkbox" value="on" checked
+          "Needs review"
+        label.text-sm.text-text-secondary
+          "Contact stale after"
+          select.tod-select.min-w-0.rounded.border.border-border-default.text-text-primary.p-1.bg-panel value="10"
+            option
+              "2"
+              " min"
+            option
+              "5"
+              " min"
+            option
+              "10"
+              " min"
+            option
+              "15"
+              " min"
+            option
+              "30"
+              " min"
+            option
+              "60"
+              " min"
+            option
+              "360"
+              " min"
+            option
+              "1440"
+              " min"
+      div.ws-line
+        small aria-live="polite"
+          "12"
+          " of "
+          "12"
+          " devices"
+        div.ws-pager
+          button aria-label="Previous page" disabled=""
+            svg.lucide.lucide-chevron-left aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="17" xmlns="http://www.w3.org/2000/svg"
+          small
+            "1"
+            " / "
+            "3"
+          button aria-label="Next page"
+            svg.lucide.lucide-chevron-right aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="17" xmlns="http://www.w3.org/2000/svg"
+      div.ws-list
+        div
+          small
+            "SNMP"
+          div.flex.items-center.gap-2
+            input aria-label="Select switch-1" type="checkbox" value="on"
+            button aria-pressed="true" id="directory-sw"
+              span.ws-icon
+                svg.lucide.lucide-network aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+              span.min-w-0.flex-1
+                "switch-1"
+              span.inline-flex.flex-wrap.items-center.gap-x-2.text-xs
+                span.text-error.inline-flex.items-center.gap-1.5.whitespace-nowrap
+                  svg.size-2.5.shrink-0.fill-current aria-hidden="true" viewBox="0 0 12 12"
+                  "Offline"
+        div
+          small
+            "MikroTik"
+          div.flex.items-center.gap-2
+            input aria-label="Select gateway-1" type="checkbox" value="on"
+            button aria-pressed="false" id="directory-gw"
+              span.ws-icon
+                svg.lucide.lucide-router aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+              span.min-w-0.flex-1
+                "gateway-1"
+              span.inline-flex.flex-wrap.items-center.gap-x-2.text-xs
+                span.text-success.inline-flex.items-center.gap-1.5.whitespace-nowrap
+                  svg.size-2.5.shrink-0.fill-current aria-hidden="true" viewBox="0 0 12 12"
+                  "Online"
+        div
+          small
+            "UniFi"
+          div.flex.items-center.gap-2
+            input aria-label="Select ap-1" type="checkbox" value="on"
+            button.with-context aria-pressed="false" id="directory-ap"
+              span.ws-icon
+                svg.lucide.lucide-wifi aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+              span.min-w-0.flex-1
+                "ap-1"
+              span.inline-flex.flex-wrap.items-center.gap-x-2.text-xs
+                span.text-warning.inline-flex.items-center.gap-1.5.whitespace-nowrap
+                  svg.size-2.5.shrink-0.fill-current aria-hidden="true" viewBox="0 0 12 12"
+                  "Stale"
+        div
+          small
+            "MikroTik"
+          div.flex.items-center.gap-2
+            input aria-label="Select core-2" type="checkbox" value="on"
+            button.with-context aria-pressed="false" id="directory-mt"
+              span.ws-icon
+                svg.lucide.lucide-router aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+              span.min-w-0.flex-1
+                "core-2"
+              span.inline-flex.flex-wrap.items-center.gap-x-2.text-xs
+                span.font-medium.text-accent
+                  "Maintenance"
+                span.text-success.inline-flex.items-center.gap-1.5.whitespace-nowrap
+                  svg.size-2.5.shrink-0.fill-current aria-hidden="true" viewBox="0 0 12 12"
+                  "Online"
+        div
+          small
+            "Proxmox VE"
+          div.flex.items-center.gap-2
+            input aria-label="Select hv-1" type="checkbox" value="on"
+            button aria-pressed="false" id="directory-pve"
+              span.ws-icon
+                svg.lucide.lucide-server aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+              span.min-w-0.flex-1
+                "hv-1"
+              span.inline-flex.flex-wrap.items-center.gap-x-2.text-xs
+                span.text-success.inline-flex.items-center.gap-1.5.whitespace-nowrap
+                  svg.size-2.5.shrink-0.fill-current aria-hidden="true" viewBox="0 0 12 12"
+                  "Online"
+    div.min-w-0
+      section.min-w-0.space-y-5 aria-label="Device workspace"
+        div.ws-line
+          div
+            h1
+              "switch-1"
+            p
+              "Example Org · North · SNMP · 192.0.2.2"
+          div.ws-acts
+            a.hover:text-text-primary.hover:underline.ws-button data-params="{\\"tenantId\\":\\"tenant\\",\\"deviceId\\":\\"sw\\"}" href="/tenants/$tenantId/devices/$deviceId"
+              "Device details"
+        div.ws-facts
+          div
+            small
+              "Status"
+            strong
+              span.inline-flex.flex-wrap.items-center.gap-x-2.text-xs
+                span.text-error.inline-flex.items-center.gap-1.5.whitespace-nowrap
+                  svg.size-2.5.shrink-0.fill-current aria-hidden="true" viewBox="0 0 12 12"
+                  "Offline"
+          div
+            small
+              "CPU"
+            strong
+              "—"
+          div
+            small
+              "Memory"
+            strong
+              "—"
+          div
+            small
+              "Uptime"
+            strong
+              "1h 6m"
+        p
+          "Last contact "
+          "[2026-01-01T08:00:00Z]"
+          " · Last known readings"
+        section.ws-box
+          div.ws-line
+            h2
+              "Interface traffic"
+            select.tod-select.min-w-0.rounded.border.border-border-default.bg-panel.px-2.text-text-primary aria-label="Interface" value="ether1"
+              option
+                "ether1"
+          p role="status"
+            "Last known rates · no recent samples"
+          div.ws-rates
+            div
+              small
+                "Receive"
+              strong
+                "4.0 Kbps"
+            div
+              small
+                "Transmit"
+              strong
+                "8.0 Kbps"
+          div data-hour="number" data-interface="ether1" data-points="1" data-testid="chart"
+          small
+            "Last hour · Peak averages RX "
+            "4.0 Kbps"
+            " · TX "
+            "8.0 Kbps"
+            br
+            "Latest interval "
+            "[2026-01-01T09:59:00.000Z]"
+          label.flex.items-center.gap-2.text-sm.text-text-secondary
+            "Minimum peak"
+            select.tod-select.min-w-0.rounded.border.border-border-default.bg-panel.px-2.text-text-primary value="1000"
+              option
+                "Show all"
+              option
+                "1 kbps"
+              option
+                "10 kbps"
+              option
+                "100 kbps"
+              option
+                "1 Mbps"
+        section.ws-box
+          div.ws-line
+            h2
+              "Relationships"
+            a data-search="{\\"device\\":\\"sw\\"}" href="/topology"
+              "Topology ›"
+          p
+            "Uplink"
+          a.ws-node data-search="{\\"device\\":\\"gw\\"}" href="/devices"
+            span.ws-icon
+              svg.lucide.lucide-router aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+            div.min-w-0.flex-1
+              h3
+                "gateway-1"
+              small
+                "North"
+            span.inline-flex.flex-wrap.items-center.gap-x-2.text-xs
+              span.text-success.inline-flex.items-center.gap-1.5.whitespace-nowrap
+                svg.size-2.5.shrink-0.fill-current aria-hidden="true" viewBox="0 0 12 12"
+                "Online"
+          p
+            "7"
+            " downstream"
+          a.ws-node.child data-search="{\\"device\\":\\"ap\\"}" href="/devices"
+            span.ws-icon
+              svg.lucide.lucide-wifi aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+            div.min-w-0.flex-1
+              h3
+                "ap-1"
+              small
+            span.inline-flex.flex-wrap.items-center.gap-x-2.text-xs
+              span.text-warning.inline-flex.items-center.gap-1.5.whitespace-nowrap
+                svg.size-2.5.shrink-0.fill-current aria-hidden="true" viewBox="0 0 12 12"
+                "Stale"
+          a.ws-node.child data-search="{\\"device\\":\\"mt\\"}" href="/devices"
+            span.ws-icon
+              svg.lucide.lucide-router aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+            div.min-w-0.flex-1
+              h3
+                "core-2"
+              small
+                "Wireless link"
+            span.inline-flex.flex-wrap.items-center.gap-x-2.text-xs
+              span.font-medium.text-accent
+                "Maintenance"
+              span.text-success.inline-flex.items-center.gap-1.5.whitespace-nowrap
+                svg.size-2.5.shrink-0.fill-current aria-hidden="true" viewBox="0 0 12 12"
+                "Online"
+          div.ws-pager
+            button aria-label="Previous page" disabled=""
+              svg.lucide.lucide-chevron-left aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="17" xmlns="http://www.w3.org/2000/svg"
+            small
+              "1"
+              " / "
+              "2"
+            button aria-label="Next page"
+              svg.lucide.lucide-chevron-right aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="17" xmlns="http://www.w3.org/2000/svg"
+"
+`;
+
+exports[`network > inspects the selected device when one group is in view 1`] = `
+"div.ws aria-busy="false"
+  div.ws-line
+    div.page-heading
+      h1
+        "Topology"
+    div.ws-links
+      a href="/map"
+        "Map"
+      a data-search="{\\"map\\":true}" href="/topology"
+        "Discovery & Dude maps ›"
+  p
+    "Recorded dependencies. Select a device to inspect it. Filters keep its immediate connections in view."
+  div.ws-controls
+    input aria-label="Find a device" placeholder="Find a device, IP or site" type="search" value=""
+    select.tod-select.min-w-0.rounded.border.border-border-default.bg-panel.px-2.text-text-primary aria-label="Platform" value=""
+      option
+        "All platforms"
+      option
+        "Gateways"
+      option
+        "Guests"
+      option
+        "MikroTik"
+      option
+        "Other"
+      option
+        "Proxmox VE"
+      option
+        "SNMP"
+      option
+        "Switching"
+      option
+        "UniFi"
+    select.tod-select.min-w-0.rounded.border.border-border-default.bg-panel.px-2.text-text-primary aria-label="Site" value=""
+      option
+        "All sites"
+      option
+        "North"
+      option
+        "South"
+    label
+      input type="checkbox" value="on"
+      "Needs review"
+    label.text-sm.text-text-secondary
+      "Contact stale after"
+      select.tod-select.min-w-0.rounded.border.border-border-default.text-text-primary.p-1.bg-panel value="10"
+        option
+          "2"
+          " min"
+        option
+          "5"
+          " min"
+        option
+          "10"
+          " min"
+        option
+          "15"
+          " min"
+        option
+          "30"
+          " min"
+        option
+          "60"
+          " min"
+        option
+          "360"
+          " min"
+        option
+          "1440"
+          " min"
+  div.ws-line
+    small aria-live="polite"
+      "12"
+      " of "
+      "12"
+      " devices"
+      " · 1 group"
+  div.ws-investigation
+    section.ws-branch
+      div.ws-line
+        h3
+          "MikroTik"
+        small
+          "2 downstream"
+      a.ws-node data-search="{\\"device\\":\\"gw\\"}" href="/topology"
+        span.ws-icon
+          svg.lucide.lucide-router aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.min-w-0.flex-1
+          h3
+            "gateway-1"
+          small
+            "North"
+        span.inline-flex.flex-wrap.items-center.gap-x-2.text-xs
+          span.text-success.inline-flex.items-center.gap-1.5.whitespace-nowrap
+            svg.size-2.5.shrink-0.fill-current aria-hidden="true" viewBox="0 0 12 12"
+            "Online"
+      a.ws-node.focused.child aria-current="true" data-search="{\\"device\\":\\"sw\\"}" href="/topology"
+        span.ws-icon
+          svg.lucide.lucide-network aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.min-w-0.flex-1
+          h3
+            "switch-1"
+          small
+            "Uplink"
+        span.inline-flex.flex-wrap.items-center.gap-x-2.text-xs
+          span.text-error.inline-flex.items-center.gap-1.5.whitespace-nowrap
+            svg.size-2.5.shrink-0.fill-current aria-hidden="true" viewBox="0 0 12 12"
+            "Offline"
+      a.ws-node.child data-search="{\\"device\\":\\"pve\\"}" href="/topology"
+        span.ws-icon
+          svg.lucide.lucide-server aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.min-w-0.flex-1
+          h3
+            "hv-1"
+          small
+        span.inline-flex.flex-wrap.items-center.gap-x-2.text-xs
+          span.text-success.inline-flex.items-center.gap-1.5.whitespace-nowrap
+            svg.size-2.5.shrink-0.fill-current aria-hidden="true" viewBox="0 0 12 12"
+            "Online"
+    section.ws-inspector
+      div.ws-line
+        h2
+          "switch-1"
+        a data-search="{\\"device\\":\\"sw\\"}" href="/devices"
+          "Open device"
+      p
+        "Last contact "
+        "[2026-01-01T08:00:00Z]"
+      section.ws-box
+        div.ws-line
+          h2
+            "Interface traffic"
+          select.tod-select.min-w-0.rounded.border.border-border-default.bg-panel.px-2.text-text-primary aria-label="Interface" value="ether1"
+            option
+              "ether1"
+        p role="status"
+          "Last known rates · no recent samples"
+        div.ws-rates
+          div
+            small
+              "Receive"
+            strong
+              "4.0 Kbps"
+          div
+            small
+              "Transmit"
+            strong
+              "8.0 Kbps"
+        div data-hour="number" data-interface="ether1" data-points="1" data-testid="chart"
+        small
+          "Last hour · Peak averages RX "
+          "4.0 Kbps"
+          " · TX "
+          "8.0 Kbps"
+          br
+          "Latest interval "
+          "[2026-01-01T09:59:00.000Z]"
+        label.flex.items-center.gap-2.text-sm.text-text-secondary
+          "Minimum peak"
+          select.tod-select.min-w-0.rounded.border.border-border-default.bg-panel.px-2.text-text-primary value="1000"
+            option
+              "Show all"
+            option
+              "1 kbps"
+            option
+              "10 kbps"
+            option
+              "100 kbps"
+            option
+              "1 Mbps"
+"
+`;
+
+exports[`network > renders the forest of recorded dependencies 1`] = `
+"div.ws aria-busy="false"
+  div.ws-line
+    div.page-heading
+      h1
+        "Topology"
+    div.ws-links
+      a href="/map"
+        "Map"
+      a data-search="{\\"map\\":true}" href="/topology"
+        "Discovery & Dude maps ›"
+  p
+    "Recorded dependencies. Select a device to inspect it. Filters keep its immediate connections in view."
+  div.ws-controls
+    input aria-label="Find a device" placeholder="Find a device, IP or site" type="search" value=""
+    select.tod-select.min-w-0.rounded.border.border-border-default.bg-panel.px-2.text-text-primary aria-label="Platform" value=""
+      option
+        "All platforms"
+      option
+        "Gateways"
+      option
+        "Guests"
+      option
+        "MikroTik"
+      option
+        "Other"
+      option
+        "Proxmox VE"
+      option
+        "SNMP"
+      option
+        "Switching"
+      option
+        "UniFi"
+    select.tod-select.min-w-0.rounded.border.border-border-default.bg-panel.px-2.text-text-primary aria-label="Site" value=""
+      option
+        "All sites"
+      option
+        "North"
+      option
+        "South"
+    label
+      input type="checkbox" value="on"
+      "Needs review"
+    label.text-sm.text-text-secondary
+      "Contact stale after"
+      select.tod-select.min-w-0.rounded.border.border-border-default.text-text-primary.p-1.bg-panel value="10"
+        option
+          "2"
+          " min"
+        option
+          "5"
+          " min"
+        option
+          "10"
+          " min"
+        option
+          "15"
+          " min"
+        option
+          "30"
+          " min"
+        option
+          "60"
+          " min"
+        option
+          "360"
+          " min"
+        option
+          "1440"
+          " min"
+  div.ws-line
+    small aria-live="polite"
+      "12"
+      " of "
+      "12"
+      " devices"
+      " · 2 groups"
+  div.ws-forest.map-paper
+    section
+      div.ws-line
+        h3
+          "MikroTik"
+        small
+          "7 downstream"
+      a.ws-node data-search="{\\"device\\":\\"gw\\"}" href="/devices"
+        span.ws-icon
+          svg.lucide.lucide-router aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.min-w-0.flex-1
+          h3
+            "gateway-1"
+          small
+            "North"
+        span.inline-flex.flex-wrap.items-center.gap-x-2.text-xs
+          span.text-success.inline-flex.items-center.gap-1.5.whitespace-nowrap
+            svg.size-2.5.shrink-0.fill-current aria-hidden="true" viewBox="0 0 12 12"
+            "Online"
+      a.ws-node.focused.child aria-current="true" data-search="{\\"device\\":\\"sw\\"}" href="/devices"
+        span.ws-icon
+          svg.lucide.lucide-network aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.min-w-0.flex-1
+          h3
+            "switch-1"
+          small
+            "Uplink"
+        span.inline-flex.flex-wrap.items-center.gap-x-2.text-xs
+          span.text-error.inline-flex.items-center.gap-1.5.whitespace-nowrap
+            svg.size-2.5.shrink-0.fill-current aria-hidden="true" viewBox="0 0 12 12"
+            "Offline"
+      a.ws-node.child data-search="{\\"device\\":\\"ap\\"}" href="/devices"
+        span.ws-icon
+          svg.lucide.lucide-wifi aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.min-w-0.flex-1
+          h3
+            "ap-1"
+          small
+        span.inline-flex.flex-wrap.items-center.gap-x-2.text-xs
+          span.text-warning.inline-flex.items-center.gap-1.5.whitespace-nowrap
+            svg.size-2.5.shrink-0.fill-current aria-hidden="true" viewBox="0 0 12 12"
+            "Stale"
+      div.ws-pager
+        button aria-label="Previous page" disabled=""
+          svg.lucide.lucide-chevron-left aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="17" xmlns="http://www.w3.org/2000/svg"
+        small
+          "1"
+          " / "
+          "2"
+        button aria-label="Next page"
+          svg.lucide.lucide-chevron-right aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="17" xmlns="http://www.w3.org/2000/svg"
+    section
+      div.ws-line
+        h3
+          "Proxmox VE"
+        small
+          "No recorded links"
+      a.ws-node data-search="{\\"device\\":\\"pve\\"}" href="/devices"
+        span.ws-icon
+          svg.lucide.lucide-server aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.min-w-0.flex-1
+          h3
+            "hv-1"
+          small
+            "Proxmox Node"
+        span.inline-flex.flex-wrap.items-center.gap-x-2.text-xs
+          span.text-success.inline-flex.items-center.gap-1.5.whitespace-nowrap
+            svg.size-2.5.shrink-0.fill-current aria-hidden="true" viewBox="0 0 12 12"
+            "Online"
+"
+`;
+
+exports[`overview > moves through the overview by keyboard in a fixed order 1`] = `
+[
+  "a 3 active alerts",
+  "a 2 devices need review (1 stale)",
+  "a 5 wireless clients",
+  "button Acknowledge",
+  "button Silence 1 hour",
+  "a Open device",
+  "a View dependencies",
+  "a Manage alerts",
+  "button Acknowledge",
+  "button Silence 1 hour",
+  "a Open device",
+  "a View dependencies",
+  "a Manage alerts",
+  "a All active alerts (3)",
+  "a Topology",
+  "a gateway-1NorthOnline",
+  "a ap-1Stale",
+  "a core-2Wireless linkMaintenanceOnline",
+  "button Next page",
+  "a Open device",
+  "a Upstream traffic",
+  "select Interface",
+  "input Find chart device",
+  "select Chart device",
+  "a All devices",
+  "a MikroTik5 devices● 4 online",
+  "a SNMP1 device● 1 to review",
+  "a UniFi3 devices● 2 in maintenance",
+  "a Proxmox VE2 devices● 2 online",
+  "a Switching1 device● 1 online",
+  "a Gateways1 device● 1 online",
+  "a Guests1 device● 1 online",
+  "a Other1 device● 1 online",
+  "a Network relationships",
+  "a Traffic",
+  "a Alert history",
+  "a Open device",
+  "a View dependencies",
+  "a Manage alerts",
+  "select 2 min5 min10 min15 min30 min60 min360 min1440 min",
+]
+`;
+
+exports[`overview > renders an incident on the selected device, with every request it makes 1`] = `
+"div.ws aria-busy="false"
+  header.ws-lead
+    h1
+      "9 of 12 devices are online"
+    div.ws-links.ws-summary
+      a href="/alerts"
+        "3"
+        " active alert"
+        "s"
+      span
+        "1"
+        " in maintenance"
+      a data-search="{\\"issues\\":true}" href="/devices"
+        "2"
+        " device"
+        "s need"
+        " review"
+        " (1 stale)"
+      a href="/wireless"
+        "5"
+        " wireless clients"
+  section.ws-attention aria-label="Needs attention"
+    div.ws-incident
+      span.ws-dot.critical aria-hidden="true"
+      div
+        h2
+          "switch-1 · Link down"
+        p
+          "No response for 5 minutes"
+        div.ws-links
+          button
+            "Acknowledge"
+          button
+            "Silence 1 hour"
+      span.ws-when
+        span.capitalize
+          "critical"
+        time datetime="2026-01-01T08:05:00Z" title="[2026-01-01T08:05:00Z]"
+          "(2026-01-01T08:05:00Z ago)"
+    details.ws-event
+      summary
+        span.ws-dot.warning aria-hidden="true"
+        b
+          "Device"
+          " ·"
+          "Remote poller"
+        span.capitalize
+          "warning"
+        time datetime="2026-01-01T08:05:00Z" title="[2026-01-01T08:05:00Z]"
+          "(2026-01-01T08:05:00Z ago)"
+        svg.lucide.lucide-chevron-right aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"
+      p
+        "Agent silent"
+      div.ws-links
+        span
+          "Acknowledged "
+          "Sam"
+          " · "
+          "[2026-01-01T08:10:00Z]"
+        span
+          "Silenced until "
+          "[2099-01-01T00:00:00Z]"
+      p
+        "Began "
+        "[2026-01-01T08:05:00Z]"
+      div.ws-links
+        a data-search="{\\"device\\":\\"gw\\"}" href="/devices"
+          "Open device"
+        a data-search="{\\"device\\":\\"gw\\"}" href="/topology"
+          "View dependencies"
+        a data-search="{\\"device_id\\":\\"gw\\"}" href="/alerts"
+          "Manage alerts"
+    details.ws-event
+      summary
+        span.ws-dot.info aria-hidden="true"
+        b
+          "Device"
+          " ·"
+          "cpu load"
+        span.capitalize
+          "info"
+        time datetime="2026-01-01T08:05:00Z" title="[2026-01-01T08:05:00Z]"
+          "(2026-01-01T08:05:00Z ago)"
+        svg.lucide.lucide-chevron-right aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"
+      p
+        "CPU high"
+      div.ws-links
+        button
+          "Acknowledge"
+        button
+          "Silence 1 hour"
+      p
+        "Began "
+        "[2026-01-01T08:05:00Z]"
+      div.ws-links
+        a data-search="{\\"device\\":\\"ap\\"}" href="/devices"
+          "Open device"
+        a data-search="{\\"device\\":\\"ap\\"}" href="/topology"
+          "View dependencies"
+        a data-search="{\\"device_id\\":\\"ap\\"}" href="/alerts"
+          "Manage alerts"
+    a.ws-all href="/alerts"
+      "All active alerts ("
+      "3"
+      ")"
+  div.ws-investigation
+    section.ws-branch
+      div.ws-line
+        h2
+          "North"
+        a data-search="{\\"device\\":\\"sw\\"}" href="/topology"
+          "Topology"
+      a.ws-node data-search="{\\"device\\":\\"gw\\"}" href="/"
+        span.ws-icon
+          svg.lucide.lucide-router aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.min-w-0.flex-1
+          h3
+            "gateway-1"
+          small
+            "North"
+        span.inline-flex.flex-wrap.items-center.gap-x-2.text-xs
+          span.text-success.inline-flex.items-center.gap-1.5.whitespace-nowrap
+            svg.size-2.5.shrink-0.fill-current aria-hidden="true" viewBox="0 0 12 12"
+            "Online"
+      a.ws-node.child data-search="{\\"device\\":\\"ap\\"}" href="/"
+        span.ws-icon
+          svg.lucide.lucide-wifi aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.min-w-0.flex-1
+          h3
+            "ap-1"
+          small
+        span.inline-flex.flex-wrap.items-center.gap-x-2.text-xs
+          span.text-warning.inline-flex.items-center.gap-1.5.whitespace-nowrap
+            svg.size-2.5.shrink-0.fill-current aria-hidden="true" viewBox="0 0 12 12"
+            "Stale"
+      a.ws-node.child data-search="{\\"device\\":\\"mt\\"}" href="/"
+        span.ws-icon
+          svg.lucide.lucide-router aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.min-w-0.flex-1
+          h3
+            "core-2"
+          small
+            "Wireless link"
+        span.inline-flex.flex-wrap.items-center.gap-x-2.text-xs
+          span.font-medium.text-accent
+            "Maintenance"
+          span.text-success.inline-flex.items-center.gap-1.5.whitespace-nowrap
+            svg.size-2.5.shrink-0.fill-current aria-hidden="true" viewBox="0 0 12 12"
+            "Online"
+      div.ws-pager
+        button aria-label="Previous page" disabled=""
+          svg.lucide.lucide-chevron-left aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="17" xmlns="http://www.w3.org/2000/svg"
+        small
+          "1"
+          " / "
+          "2"
+        button aria-label="Next page"
+          svg.lucide.lucide-chevron-right aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="17" xmlns="http://www.w3.org/2000/svg"
+      p
+        "5 of 7 downstream devices reporting online"
+    section.ws-inspector id="branch-inspector"
+      div.ws-line.ws-device
+        div
+          h2
+            "switch-1"
+          p
+            span.inline-flex.flex-wrap.items-center.gap-x-2.text-xs
+              span.text-error.inline-flex.items-center.gap-1.5.whitespace-nowrap
+                svg.size-2.5.shrink-0.fill-current aria-hidden="true" viewBox="0 0 12 12"
+                "Offline"
+        div.ws-acts
+          a.ws-button data-params="{\\"tenantId\\":\\"tenant\\",\\"deviceId\\":\\"sw\\"}" href="/tenants/$tenantId/devices/$deviceId"
+            "Open device"
+      section.ws-box
+        div.ws-line
+          h2
+            a data-search="{\\"device\\":\\"gw\\"}" href="/devices"
+              "Upstream traffic"
+              svg.lucide.lucide-arrow-up-right.inline aria-hidden="true" fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="15" xmlns="http://www.w3.org/2000/svg"
+          select.tod-select.min-w-0.rounded.border.border-border-default.bg-panel.px-2.text-text-primary aria-label="Interface" value="ether1"
+            option
+              "ether1"
+            option
+              "wan"
+        p role="status"
+          "Last known rates · no recent samples"
+        div.ws-rates
+          div
+            small
+              "Receive"
+            strong
+              "4.0 Kbps"
+          div
+            small
+              "Transmit"
+            strong
+              "8.0 Kbps"
+        div data-hour="number" data-interface="ether1" data-points="3" data-testid="chart"
+        small
+          "Last hour · Peak averages RX "
+          "9.0 Kbps"
+          " · TX "
+          "8.0 Kbps"
+          br
+          "Latest interval "
+          "[2026-01-01T09:59:00.000Z]"
+      details.ws-pick
+        summary
+          "Chart another device"
+        div.ws-controls
+          input aria-label="Find chart device" placeholder="Find chart device" type="search" value=""
+          select.tod-select.min-w-0.rounded.border.border-border-default.bg-panel.px-2.text-text-primary.max-w-full aria-label="Chart device" value="gw"
+            option
+              "gateway-1"
+            option
+              "switch-1"
+            option
+              "ap-1"
+      dl.ws-details
+        div
+          dt
+            "Address"
+          dd
+            "192.0.2.2"
+        div
+          dt
+            "Kind"
+          dd
+            "SNMP"
+        div
+          dt
+            "Processor"
+          dd
+            "—"
+        div
+          dt
+            "Memory"
+          dd
+            "—"
+        div
+          dt
+            "Running for"
+          dd
+            "1h 6m"
+        div
+          dt
+            "Last contact"
+          dd
+            "[2026-01-01T08:00:00Z]"
+        div
+          dt
+            "Uplink"
+          dd
+            "gateway-1"
+  div.ws-columns
+    section.ws-box
+      div.ws-line
+        h2
+          "Fleet"
+        a href="/devices"
+          "All devices"
+      a.ws-family data-search="{\\"group\\":\\"MikroTik\\"}" href="/devices"
+        span.ws-icon
+          svg.lucide.lucide-router aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.flex-1
+          h3
+            "MikroTik"
+          small
+            "5"
+            " device"
+            "s"
+        span.text-success
+          "● "
+          "4 online"
+        svg.lucide.lucide-chevron-right aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"
+      a.ws-family data-search="{\\"group\\":\\"SNMP\\"}" href="/devices"
+        span.ws-icon
+          svg.lucide.lucide-network aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.flex-1
+          h3
+            "SNMP"
+          small
+            "1"
+            " device"
+        span.text-warning
+          "● "
+          "1 to review"
+        svg.lucide.lucide-chevron-right aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"
+      a.ws-family data-search="{\\"group\\":\\"UniFi\\"}" href="/devices"
+        span.ws-icon
+          svg.lucide.lucide-wifi aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.flex-1
+          h3
+            "UniFi"
+          small
+            "3"
+            " device"
+            "s"
+        span.text-accent
+          "● "
+          "2 in maintenance"
+        svg.lucide.lucide-chevron-right aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"
+      a.ws-family data-search="{\\"group\\":\\"Proxmox VE\\"}" href="/devices"
+        span.ws-icon
+          svg.lucide.lucide-server aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.flex-1
+          h3
+            "Proxmox VE"
+          small
+            "2"
+            " device"
+            "s"
+        span.text-success
+          "● "
+          "2 online"
+        svg.lucide.lucide-chevron-right aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"
+      a.ws-family data-search="{\\"group\\":\\"Switching\\"}" href="/devices"
+        span.ws-icon
+          svg.lucide.lucide-network aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.flex-1
+          h3
+            "Switching"
+          small
+            "1"
+            " device"
+        span.text-success
+          "● "
+          "1 online"
+        svg.lucide.lucide-chevron-right aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"
+      a.ws-family data-search="{\\"group\\":\\"Gateways\\"}" href="/devices"
+        span.ws-icon
+          svg.lucide.lucide-router aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.flex-1
+          h3
+            "Gateways"
+          small
+            "1"
+            " device"
+        span.text-success
+          "● "
+          "1 online"
+        svg.lucide.lucide-chevron-right aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"
+      a.ws-family data-search="{\\"group\\":\\"Guests\\"}" href="/devices"
+        span.ws-icon
+          svg.lucide.lucide-monitor aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.flex-1
+          h3
+            "Guests"
+          small
+            "1"
+            " device"
+        span.text-success
+          "● "
+          "1 online"
+        svg.lucide.lucide-chevron-right aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"
+      a.ws-family data-search="{\\"group\\":\\"Other\\"}" href="/devices"
+        span.ws-icon
+          svg.lucide.lucide-network aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.flex-1
+          h3
+            "Other"
+          small
+            "1"
+            " device"
+        span.text-success
+          "● "
+          "1 online"
+        svg.lucide.lucide-chevron-right aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"
+      div.ws-links
+        a href="/topology"
+          "Network relationships"
+        a href="/traffic"
+          "Traffic"
+    section.ws-box
+      div.ws-line
+        h2
+          "Recently resolved"
+        a data-search="{\\"history\\":true}" href="/alerts"
+          "Alert history"
+      details.ws-event
+        summary
+          span.ws-dot.done aria-hidden="true"
+          b
+            "gateway-1"
+            " ·"
+            "SNMP"
+          span.capitalize
+            "Resolved"
+          time datetime="2026-01-01T07:00:00Z" title="[2026-01-01T07:00:00Z]"
+            "(2026-01-01T07:00:00Z ago)"
+          svg.lucide.lucide-chevron-right aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"
+        p
+          "Errors cleared"
+        p
+          "Began "
+          "[2026-01-01T08:05:00Z]"
+          ", resolved [2026-01-01T07:00:00Z]"
+        div.ws-links
+          a data-search="{\\"device\\":\\"gw\\"}" href="/devices"
+            "Open device"
+          a data-search="{\\"device\\":\\"gw\\"}" href="/topology"
+            "View dependencies"
+          a data-search="{\\"device_id\\":\\"gw\\"}" href="/alerts"
+            "Manage alerts"
+  div data-super="false" data-tenant="tenant" data-testid="events"
+  div.ws-foot
+    label.text-sm.text-text-secondary
+      "Contact stale after"
+      select.tod-select.min-w-0.rounded.border.border-border-default.text-text-primary.p-1.bg-panel value="10"
+        option
+          "2"
+          " min"
+        option
+          "5"
+          " min"
+        option
+          "10"
+          " min"
+        option
+          "15"
+          " min"
+        option
+          "30"
+          " min"
+        option
+          "60"
+          " min"
+        option
+          "360"
+          " min"
+        option
+          "1440"
+          " min"
+    small
+      "Snapshot "
+      "[now]"
+"
+`;
+
+exports[`who sees what > gives a super admin with no organization selected the fleet without alert requests 1`] = `
+"div.ws aria-busy="false"
+  header.ws-lead
+    h1
+      "9 of 12 devices are online"
+    div.ws-links.ws-summary
+      span
+        "Choose an organization to see its alerts"
+      span
+        "1"
+        " in maintenance"
+      a data-search="{\\"issues\\":true}" href="/devices"
+        "2"
+        " device"
+        "s need"
+        " review"
+        " (1 stale)"
+  section.ws-attention aria-label="Needs attention"
+    div.ws-incident
+      span.ws-dot.critical aria-hidden="true"
+      div
+        h2
+          "switch-1 · offline"
+      span.ws-when
+        span
+          "Last contact "
+          time datetime="2026-01-01T08:00:00Z" title="[2026-01-01T08:00:00Z]"
+            "(2026-01-01T08:00:00Z ago)"
+  div.ws-investigation
+    section.ws-branch
+      div.ws-line
+        h2
+          "North"
+        a data-search="{\\"device\\":\\"sw\\"}" href="/topology"
+          "Topology"
+      a.ws-node data-search="{\\"device\\":\\"gw\\"}" href="/"
+        span.ws-icon
+          svg.lucide.lucide-router aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.min-w-0.flex-1
+          h3
+            "gateway-1"
+          small
+            "Example Org · "
+            "North"
+        span.inline-flex.flex-wrap.items-center.gap-x-2.text-xs
+          span.text-success.inline-flex.items-center.gap-1.5.whitespace-nowrap
+            svg.size-2.5.shrink-0.fill-current aria-hidden="true" viewBox="0 0 12 12"
+            "Online"
+      a.ws-node.child data-search="{\\"device\\":\\"ap\\"}" href="/"
+        span.ws-icon
+          svg.lucide.lucide-wifi aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.min-w-0.flex-1
+          h3
+            "ap-1"
+          small
+            "Example Org · "
+        span.inline-flex.flex-wrap.items-center.gap-x-2.text-xs
+          span.text-warning.inline-flex.items-center.gap-1.5.whitespace-nowrap
+            svg.size-2.5.shrink-0.fill-current aria-hidden="true" viewBox="0 0 12 12"
+            "Stale"
+      a.ws-node.child data-search="{\\"device\\":\\"mt\\"}" href="/"
+        span.ws-icon
+          svg.lucide.lucide-router aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.min-w-0.flex-1
+          h3
+            "core-2"
+          small
+            "Example Org · "
+            "Wireless link"
+        span.inline-flex.flex-wrap.items-center.gap-x-2.text-xs
+          span.font-medium.text-accent
+            "Maintenance"
+          span.text-success.inline-flex.items-center.gap-1.5.whitespace-nowrap
+            svg.size-2.5.shrink-0.fill-current aria-hidden="true" viewBox="0 0 12 12"
+            "Online"
+      div.ws-pager
+        button aria-label="Previous page" disabled=""
+          svg.lucide.lucide-chevron-left aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="17" xmlns="http://www.w3.org/2000/svg"
+        small
+          "1"
+          " / "
+          "2"
+        button aria-label="Next page"
+          svg.lucide.lucide-chevron-right aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="17" xmlns="http://www.w3.org/2000/svg"
+      p
+        "5 of 7 downstream devices reporting online"
+    section.ws-inspector id="branch-inspector"
+      div.ws-line.ws-device
+        div
+          h2
+            "switch-1"
+          p
+            span.inline-flex.flex-wrap.items-center.gap-x-2.text-xs
+              span.text-error.inline-flex.items-center.gap-1.5.whitespace-nowrap
+                svg.size-2.5.shrink-0.fill-current aria-hidden="true" viewBox="0 0 12 12"
+                "Offline"
+            span.ml-3
+              "Example Org"
+        div.ws-acts
+          a.ws-button data-params="{\\"tenantId\\":\\"tenant\\",\\"deviceId\\":\\"sw\\"}" href="/tenants/$tenantId/devices/$deviceId"
+            "Open device"
+      section.ws-box
+        div.ws-line
+          h2
+            a data-search="{\\"device\\":\\"gw\\"}" href="/devices"
+              "Upstream traffic"
+              svg.lucide.lucide-arrow-up-right.inline aria-hidden="true" fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="15" xmlns="http://www.w3.org/2000/svg"
+          select.tod-select.min-w-0.rounded.border.border-border-default.bg-panel.px-2.text-text-primary aria-label="Interface" value="ether1"
+            option
+              "ether1"
+        p role="status"
+          "Last known rates · no recent samples"
+        div.ws-rates
+          div
+            small
+              "Receive"
+            strong
+              "5.0 Kbps"
+          div
+            small
+              "Transmit"
+            strong
+              "7.0 Kbps"
+        div data-hour="number" data-interface="ether1" data-points="1" data-testid="chart"
+        small
+          "Last hour · Peak averages RX "
+          "5.0 Kbps"
+          " · TX "
+          "7.0 Kbps"
+          br
+          "Latest interval "
+          "[2026-01-01T09:59:00.000Z]"
+      details.ws-pick
+        summary
+          "Chart another device"
+        div.ws-controls
+          input aria-label="Find chart device" placeholder="Find chart device" type="search" value=""
+          select.tod-select.min-w-0.rounded.border.border-border-default.bg-panel.px-2.text-text-primary.max-w-full aria-label="Chart device" value="gw"
+            option
+              "Example Org / "
+              "gateway-1"
+            option
+              "Example Org / "
+              "switch-1"
+            option
+              "Example Org / "
+              "ap-1"
+      dl.ws-details
+        div
+          dt
+            "Address"
+          dd
+            "192.0.2.2"
+        div
+          dt
+            "Kind"
+          dd
+            "SNMP"
+        div
+          dt
+            "Processor"
+          dd
+            "—"
+        div
+          dt
+            "Memory"
+          dd
+            "—"
+        div
+          dt
+            "Running for"
+          dd
+            "1h 6m"
+        div
+          dt
+            "Last contact"
+          dd
+            "[2026-01-01T08:00:00Z]"
+        div
+          dt
+            "Uplink"
+          dd
+            "gateway-1"
+  div.ws-columns
+    section.ws-box
+      div.ws-line
+        h2
+          "Fleet"
+        a href="/devices"
+          "All devices"
+      a.ws-family data-search="{\\"group\\":\\"MikroTik\\"}" href="/devices"
+        span.ws-icon
+          svg.lucide.lucide-router aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.flex-1
+          h3
+            "MikroTik"
+          small
+            "5"
+            " device"
+            "s"
+        span.text-success
+          "● "
+          "4 online"
+        svg.lucide.lucide-chevron-right aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"
+      a.ws-family data-search="{\\"group\\":\\"SNMP\\"}" href="/devices"
+        span.ws-icon
+          svg.lucide.lucide-network aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.flex-1
+          h3
+            "SNMP"
+          small
+            "1"
+            " device"
+        span.text-warning
+          "● "
+          "1 to review"
+        svg.lucide.lucide-chevron-right aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"
+      a.ws-family data-search="{\\"group\\":\\"UniFi\\"}" href="/devices"
+        span.ws-icon
+          svg.lucide.lucide-wifi aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.flex-1
+          h3
+            "UniFi"
+          small
+            "3"
+            " device"
+            "s"
+        span.text-accent
+          "● "
+          "2 in maintenance"
+        svg.lucide.lucide-chevron-right aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"
+      a.ws-family data-search="{\\"group\\":\\"Proxmox VE\\"}" href="/devices"
+        span.ws-icon
+          svg.lucide.lucide-server aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.flex-1
+          h3
+            "Proxmox VE"
+          small
+            "2"
+            " device"
+            "s"
+        span.text-success
+          "● "
+          "2 online"
+        svg.lucide.lucide-chevron-right aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"
+      a.ws-family data-search="{\\"group\\":\\"Switching\\"}" href="/devices"
+        span.ws-icon
+          svg.lucide.lucide-network aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.flex-1
+          h3
+            "Switching"
+          small
+            "1"
+            " device"
+        span.text-success
+          "● "
+          "1 online"
+        svg.lucide.lucide-chevron-right aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"
+      a.ws-family data-search="{\\"group\\":\\"Gateways\\"}" href="/devices"
+        span.ws-icon
+          svg.lucide.lucide-router aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.flex-1
+          h3
+            "Gateways"
+          small
+            "1"
+            " device"
+        span.text-success
+          "● "
+          "1 online"
+        svg.lucide.lucide-chevron-right aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"
+      a.ws-family data-search="{\\"group\\":\\"Guests\\"}" href="/devices"
+        span.ws-icon
+          svg.lucide.lucide-monitor aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.flex-1
+          h3
+            "Guests"
+          small
+            "1"
+            " device"
+        span.text-success
+          "● "
+          "1 online"
+        svg.lucide.lucide-chevron-right aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"
+      a.ws-family data-search="{\\"group\\":\\"Other\\"}" href="/devices"
+        span.ws-icon
+          svg.lucide.lucide-network aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="21" xmlns="http://www.w3.org/2000/svg"
+        div.flex-1
+          h3
+            "Other"
+          small
+            "1"
+            " device"
+        span.text-success
+          "● "
+          "1 online"
+        svg.lucide.lucide-chevron-right aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"
+      div.ws-links
+        a href="/topology"
+          "Network relationships"
+        a href="/traffic"
+          "Traffic"
+  div.ws-foot
+    label.text-sm.text-text-secondary
+      "Contact stale after"
+      select.tod-select.min-w-0.rounded.border.border-border-default.text-text-primary.p-1.bg-panel value="10"
+        option
+          "2"
+          " min"
+        option
+          "5"
+          " min"
+        option
+          "10"
+          " min"
+        option
+          "15"
+          " min"
+        option
+          "30"
+          " min"
+        option
+          "60"
+          " min"
+        option
+          "360"
+          " min"
+        option
+          "1440"
+          " min"
+    small
+      "Snapshot "
+      "[now]"
+"
+`;

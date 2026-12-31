@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Link health · The Other Dude</title>
+<meta name="description" content="See which interfaces are flapping, collecting errors or running slow.">
+<link rel="canonical" href="https://theotherdude.net/docs/link-health.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script src="../appearance.js"></script>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-mono-v20-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../palette.css">
+<link rel="stylesheet" href="../palette-system.css">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+<button type="button" class="menu" popovertarget="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<a class="brand" href="../index.html"><span><svg viewBox="0 0 40 40" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" d="M20 2 38 20 20 38 2 20Z M20 9 31 20 20 31 9 20Z"/><path fill="currentColor" d="m20 13 2.7 4.3L27 20l-4.3 2.7L20 27l-2.7-4.3L13 20l4.3-2.7z"/></svg></span>The Other Dude</a>
+</header>
+<nav id="nav" class="sidebar" popover aria-label="Site">
+<p id="nav-0">Product</p>
+<ul aria-labelledby="nav-0">
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../index.html#install">Install</a></li>
+<li><a href="../index.html#pricing">License and price</a></li>
+<li><a href="../index.html#help">Help</a></li>
+<li><a href="https://github.com/theotherdude-net/tod">Source code</a></li>
+</ul>
+<p id="nav-1">Manual</p>
+<ul aria-labelledby="nav-1">
+<li><a href="../docs.html">Contents</a></li>
+</ul>
+<p id="nav-2">Set up</p>
+<ul aria-labelledby="nav-2">
+<li><a href="quickstart.html">Quick start</a></li>
+<li><a href="https.html">HTTPS</a></li>
+<li><a href="install-and-upgrade.html">Install and upgrade</a></li>
+<li><a href="release-notes.html">Release notes</a></li>
+<li><a href="deployment.html">Deployment guide</a></li>
+<li><a href="configuration.html">Configuration</a></li>
+</ul>
+<p id="nav-3">Everyday work</p>
+<ul aria-labelledby="nav-3">
+<li><a href="devices.html">Devices and sites</a></li>
+<li><a href="alerts.html">Alerts</a></li>
+<li><a href="incidents.html">Incidents</a></li>
+<li><a href="link-health.html" aria-current="page">Link health</a></li>
+<li><a href="remote-access.html">Remote access</a></li>
+<li><a href="terminal.html">Operator terminal</a></li>
+<li><a href="logs-and-traps.html">Logs and traps</a></li>
+<li><a href="traffic-flows.html">Traffic flows</a></li>
+<li><a href="firmware.html">Firmware</a></li>
+<li><a href="configuration-comparison.html">Compare backups</a></li>
+<li><a href="scheduled-backups.html">Scheduled backups</a></li>
+<li><a href="user-guide.html">User guide</a></li>
+</ul>
+<p id="nav-4">Connect</p>
+<ul aria-labelledby="nav-4">
+<li><a href="unifi.html">UniFi</a></li>
+<li><a href="proxmox.html">Proxmox VE</a></li>
+<li><a href="local-agent.html">Local AI companion (experimental)</a></li>
+<li><a href="remote-agent.html">Remote agent</a></li>
+<li><a href="downstream-monitoring.html">Devices behind a gateway</a></li>
+<li><a href="wireguard-services.html">WireGuard forwarding</a></li>
+<li><a href="dude-import.html">Import from The Dude</a></li>
+</ul>
+<p id="nav-5">Administer</p>
+<ul aria-labelledby="nav-5">
+<li><a href="collector.html">Collector</a></li>
+<li><a href="telemetry-recovery.html">Telemetry recovery</a></li>
+<li><a href="capacity-forecast.html">Capacity forecast</a></li>
+<li><a href="security.html">Security model</a></li>
+<li><a href="licensing.html">Licensing</a></li>
+</ul>
+<p id="nav-6">API</p>
+<ul aria-labelledby="nav-6">
+<li><a href="api.html">API reference</a></li>
+<li><a href="api-keys.html">API keys</a></li>
+<li><a href="api-key-routes.html">API key permissions</a></li>
+</ul>
+</nav>
+<main id="main">
+<article class="prose">
+<h1 id="link-health">Link health</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#read-the-panel">Read the panel</a></li><li><a href="#what-each-kind-of-device-provides">What each kind of device provides</a></li><li><a href="#get-alerted">Get alerted</a></li><li><a href="#limits">Limits</a></li><li><a href="#what-was-checked">What was checked</a></li><li><a href="#api">API</a></li></ul></details>
+<p>Link health tells you which interfaces of a device are misbehaving right now, without reading counters yourself. It looks at the last 15 minutes of what the device reported and names what it found.</p>
+<p>It is in the device's <strong>Traffic</strong> section, in the <strong>Link health</strong> panel, and reads again every minute while you look at it. With an API key it needs the <code>devices:read</code> scope.</p>
+<h2 id="read-the-panel">Read the panel</h2>
+<p>The line at the top sums it up. The table below has a row for each interface.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Summary line</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>"1 of 3 interfaces have findings: ether3 flapping."</td><td>The interfaces with a finding, and which finding.</td></tr><tr><td>"No findings on 2 interfaces."</td><td>TOD measured something on these and none of it is a finding.</td></tr><tr><td>"Nothing is known for 2 interfaces." or "Nothing is known for 1 other."</td><td>TOD could work out no measure for these. This is not the same as no findings.</td></tr><tr><td>"1 interface had no readings."</td><td>The device has this interface and sent nothing about it in the window.</td></tr></tbody></table></div>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Column</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>Link</td><td>"Up", "Down" or "Unknown"</td></tr><tr><td>Speed</td><td>The link speed in Mb/s. With a speed drop it also shows the median.</td></tr><tr><td>Errors, FCS errors, Drops, Link-downs</td><td>Growth in the last 15 minutes</td></tr><tr><td>Findings</td><td>What TOD found, "None", or which measure is not known</td></tr></tbody></table></div>
+<h3 id="the-three-findings">The three findings</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Finding</th><th scope="col">On the screen</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>Flapping</td><td>"Flapping: 3 link-downs"</td><td>The link went down 3 or more times in 15 minutes.</td></tr><tr><td>Errors rising</td><td>"Errors rising: 3 intervals in a row"</td><td>Errors grew between polls 3 or more times in a row. Where the device gives packet counts, the growth must also be more than one error in ten thousand packets.</td></tr><tr><td>Speed drop</td><td>"Speed drop: 90% below the 24-hour median"</td><td>The speed is 10% or more below its usual speed, which is the median of the previous 24 hours. A gigabit port that came back at 100 Mb/s is the usual case. A smaller difference is not a finding.</td></tr></tbody></table></div>
+<p>TOD names the finding and gives no cause.</p>
+<p>For flapping TOD uses the device's own link-down counter where it has one, so a link that drops and returns between two polls is still counted. Link-down traps and log lines the device sent to TOD count too. A trap and a log line about the same interface within 5 seconds are one link-down. TOD takes the larger of the two counts, not their sum. "2 link-downs could not be tied to an interface." means an event did not name an interface TOD knows.</p>
+<p>After a long quiet stretch, errors rising can be reported one poll later than the poll that would first have shown it.</p>
+<h3 id="not-known-is-not-zero">"Not known" is not zero</h3>
+<p>A device does not always report every counter. Where TOD could not work a measure out, the cell says "not known" and the Findings cell says, for example, "Errors rising not known". TOD never shows a zero it did not measure. An interface that reads "not known" for errors may have errors.</p>
+<p>A counter that restarts, wraps around or falls after a reboot makes that interval unknown. TOD does not report the jump as a burst of errors.</p>
+<h3 id="what-the-messages-mean">What the messages mean</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">What you see</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>"No link health readings from this device in the last 15 minutes."</td><td>The device sent nothing in the window.</td></tr><tr><td>"No link readings in the last 15 minutes" on a row</td><td>The same, for one interface.</td></tr><tr><td>"Link health could not be read."</td><td>The request failed. This is not the same as no findings. Choose <strong>Retry</strong>.</td></tr><tr><td>"Could not refresh. Showing what TOD reported at …"</td><td>The last refresh failed and you are looking at older data.</td></tr></tbody></table></div>
+<h2 id="what-each-kind-of-device-provides">What each kind of device provides</h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Reading</th><th scope="col">RouterOS</th><th scope="col">SNMP</th></tr></thead><tbody><tr><td>Errors, discards, packets</td><td>Yes in the code. Not checked on a router.</td><td>Not with the built-in SNMP collection templates. Only with a custom one that includes those columns.</td></tr><tr><td>Link-down count</td><td>Yes in the code. Not checked on a router.</td><td>No</td></tr><tr><td>Frame check errors</td><td>Ethernet ports, in the code. Not checked on a router.</td><td>No</td></tr><tr><td>Speed</td><td>No</td><td>Yes</td></tr></tbody></table></div>
+<p>Over SNMP, TOD reads link state and speed. Errors and drops are shown as "not known", and the errors rule never opens or clears an alert for such a device. Flapping is counted only from the traps and log lines the device sends to TOD. A device that sends neither shows "Flapping not known": nothing is watching its links for flapping. To watch them, have the device send traps or logs to TOD. See <a href="logs-and-traps.html">receive logs and traps</a>.</p>
+<p>Speed drop works only where TOD reads the link speed, which in this version is over SNMP.</p>
+<p>Speed drop is meant for wired links. A wired port reports the speed it negotiated, which changes only in large steps. A reading 10% or more below the usual speed then means the link came up slower or a bundle lost a member. An interface that reports its current radio or line rate changes speed in normal use, and will show speed drops that are not faults. That last point follows from the code; it was not seen on a device.</p>
+<p>A device that is linked to a controller, where TOD uses SNMP only to read extra port counters, gives TOD interface names and traffic only. It has no link health readings at all, not even link state or speed.</p>
+<h2 id="get-alerted">Get alerted</h2>
+<p>Each finding is an alert rule. Every organization has three default rules, marked "(default)" under <strong>Alert rules</strong>. They are warnings with no notification channel, so they show in the alert list and send nothing until you tick a channel on the rule.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Default rule</th><th scope="col">Fires when</th></tr></thead><tbody><tr><td>Link-downs in 15 minutes &gt;= 3 for 1 check</td><td>An interface went down 3 or more times</td></tr><tr><td>Intervals in a row with link errors rising &gt;= 3 for 1 check</td><td>Errors rose 3 or more times in a row</td></tr><tr><td>Link speed below its 24-hour median (%) &gt;= 10 for 1 check</td><td>An interface is 10% or more below its usual speed</td></tr></tbody></table></div>
+<p>A rule looks at the worst interface of each device. Change the threshold to tune a rule, or disable it to turn it off. A default rule cannot be deleted. To make your own, see <a href="alerts.html#alert-on-link-health">alert on link health</a>. Maintenance windows hold these alerts like any other.</p>
+<h2 id="limits">Limits</h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Limit</th><th scope="col">Value</th></tr></thead><tbody><tr><td>Window</td><td>The last 15 minutes</td></tr><tr><td>Usual speed</td><td>The median of the previous 24 hours</td></tr><tr><td>Speed drop</td><td>Only for devices polled over SNMP in this version</td></tr><tr><td>Slow polling</td><td>"Errors rising" needs errors to grow across three intervals in a row. That takes four polls inside the 15 minutes the page looks back over, or five after a long quiet stretch. At a 5-minute polling interval four polls span the whole 15 minutes, so do not rely on errors rising there. Flapping is still reported, and the error and drop counts are still shown. This is worked out from the rule; no test runs at a 5-minute interval.</td></tr><tr><td>History</td><td>Kept for 14 days</td></tr><tr><td>Not shown</td><td>Duplex and the time of the last change</td></tr></tbody></table></div>
+<h2 id="what-was-checked">What was checked</h2>
+<p>This page was written from the code. The RouterOS readings were not checked on a RouterOS 6 or 7 router. The panel was not seen against a real device.</p>
+<h2 id="api">API</h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Action</th><th scope="col">Route</th><th scope="col">Scope</th></tr></thead><tbody><tr><td>Link health of one device</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>devices/<wbr>{device_<wbr>id}/<wbr>link-health</code></td><td><code>devices:read</code></td></tr></tbody></table></div>
+<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/10/link-health.md">Source of this page</a></p>
+</article>
+</main>
+</body>
+</html>

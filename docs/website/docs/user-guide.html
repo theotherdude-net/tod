@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User guide · The Other Dude</title>
+<meta name="description" content="A tour of the screens, from the first login to reports.">
+<link rel="canonical" href="https://theotherdude.net/docs/user-guide.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script src="../appearance.js"></script>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-mono-v20-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../palette.css">
+<link rel="stylesheet" href="../palette-system.css">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+<button type="button" class="menu" popovertarget="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<a class="brand" href="../index.html"><span><svg viewBox="0 0 40 40" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" d="M20 2 38 20 20 38 2 20Z M20 9 31 20 20 31 9 20Z"/><path fill="currentColor" d="m20 13 2.7 4.3L27 20l-4.3 2.7L20 27l-2.7-4.3L13 20l4.3-2.7z"/></svg></span>The Other Dude</a>
+</header>
+<nav id="nav" class="sidebar" popover aria-label="Site">
+<p id="nav-0">Product</p>
+<ul aria-labelledby="nav-0">
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../index.html#install">Install</a></li>
+<li><a href="../index.html#pricing">License and price</a></li>
+<li><a href="../index.html#help">Help</a></li>
+<li><a href="https://github.com/theotherdude-net/tod">Source code</a></li>
+</ul>
+<p id="nav-1">Manual</p>
+<ul aria-labelledby="nav-1">
+<li><a href="../docs.html">Contents</a></li>
+</ul>
+<p id="nav-2">Set up</p>
+<ul aria-labelledby="nav-2">
+<li><a href="quickstart.html">Quick start</a></li>
+<li><a href="https.html">HTTPS</a></li>
+<li><a href="install-and-upgrade.html">Install and upgrade</a></li>
+<li><a href="release-notes.html">Release notes</a></li>
+<li><a href="deployment.html">Deployment guide</a></li>
+<li><a href="configuration.html">Configuration</a></li>
+</ul>
+<p id="nav-3">Everyday work</p>
+<ul aria-labelledby="nav-3">
+<li><a href="devices.html">Devices and sites</a></li>
+<li><a href="alerts.html">Alerts</a></li>
+<li><a href="incidents.html">Incidents</a></li>
+<li><a href="link-health.html">Link health</a></li>
+<li><a href="remote-access.html">Remote access</a></li>
+<li><a href="terminal.html">Operator terminal</a></li>
+<li><a href="logs-and-traps.html">Logs and traps</a></li>
+<li><a href="traffic-flows.html">Traffic flows</a></li>
+<li><a href="firmware.html">Firmware</a></li>
+<li><a href="configuration-comparison.html">Compare backups</a></li>
+<li><a href="scheduled-backups.html">Scheduled backups</a></li>
+<li><a href="user-guide.html" aria-current="page">User guide</a></li>
+</ul>
+<p id="nav-4">Connect</p>
+<ul aria-labelledby="nav-4">
+<li><a href="unifi.html">UniFi</a></li>
+<li><a href="proxmox.html">Proxmox VE</a></li>
+<li><a href="local-agent.html">Local AI companion (experimental)</a></li>
+<li><a href="remote-agent.html">Remote agent</a></li>
+<li><a href="downstream-monitoring.html">Devices behind a gateway</a></li>
+<li><a href="wireguard-services.html">WireGuard forwarding</a></li>
+<li><a href="dude-import.html">Import from The Dude</a></li>
+</ul>
+<p id="nav-5">Administer</p>
+<ul aria-labelledby="nav-5">
+<li><a href="collector.html">Collector</a></li>
+<li><a href="telemetry-recovery.html">Telemetry recovery</a></li>
+<li><a href="capacity-forecast.html">Capacity forecast</a></li>
+<li><a href="security.html">Security model</a></li>
+<li><a href="licensing.html">Licensing</a></li>
+</ul>
+<p id="nav-6">API</p>
+<ul aria-labelledby="nav-6">
+<li><a href="api.html">API reference</a></li>
+<li><a href="api-keys.html">API keys</a></li>
+<li><a href="api-key-routes.html">API key permissions</a></li>
+</ul>
+</nav>
+<main id="main">
+<article class="prose">
+<h1 id="tod---the-other-dude-user-guide">TOD - The Other Dude: User Guide</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#1000">10.0.0</a></li><li><a href="#getting-started">Getting Started</a></li><li><a href="#navigation">Navigation</a></li><li><a href="#keyboard-shortcuts">Keyboard Shortcuts</a></li><li><a href="#device-management">Device Management</a></li><li><a href="#monitoring--alerts">Monitoring &amp; Alerts</a></li><li><a href="#reports">Reports</a></li><li><a href="#security">Security</a></li><li><a href="#theme--ui-scale">Theme &amp; UI Scale</a></li><li><a href="#tower--site-management">Tower &amp; Site Management</a></li><li><a href="#wireless-links">Wireless Links</a></li><li><a href="#site-alerts">Site Alerts</a></li><li><a href="#fleet-map">Fleet Map</a></li><li><a href="#tips">Tips</a></li><li><a href="#fleet-health">Fleet health</a></li></ul></details>
+<blockquote><p>Much of this guide was written for 9.16 and earlier. The sidebar is described as version 10 shows it. The rest has not been checked again against version 10.</p></blockquote>
+<p>Fleet management platform for MikroTik RouterOS devices.</p>
+<hr>
+<h2 id="1000">10.0.0</h2>
+<p><a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/9.15/screenshots.md">Follow the illustrated walkthrough</a> to review a device list, import maps from The Dude, monitor downstream devices over WireGuard and forecast capacity. The <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/9.15/README.md">setup guide</a> covers local conversion, optional RKS search and SSH key access to the terminal.</p>
+<h2 id="getting-started">Getting Started</h2>
+<h3 id="first-login">First Login</h3>
+<ol>
+<li>Navigate to the portal URL provided by your administrator.</li>
+<li>Log in with the admin credentials created during initial deployment.</li>
+<li>Enroll in <strong>Secret Key</strong> sign-in. Use the password-only option for an eligible account awaiting enrollment or after recovery. Always use HTTPS.</li>
+<li><strong>Save your Emergency Kit PDF immediately.</strong> This PDF contains your Secret Key, which you will need to log in from any new browser or device. Without it, you cannot recover access.</li>
+<li>Complete the <strong>Setup Wizard</strong> to create your first organization and add your first device.</li>
+</ol>
+<h3 id="setup-wizard">Setup Wizard</h3>
+<p>The Setup Wizard launches automatically for first-time super_admin users. It walks through three steps:</p>
+<ul>
+<li><strong>Step 1 — Create Organization</strong>: Enter a name for your tenant (organization). This is the top-level container for all your devices, users, and configuration.</li>
+<li><strong>Step 2 — Add Device</strong>: Enter the IP address, API port (default 8729 for TLS — this is the RouterOS API-SSL service, which must be enabled on the device under IP &gt; Services), and RouterOS credentials for your first device. The portal will attempt to connect and verify the device.</li>
+<li><strong>Step 3 — Verify &amp; Complete</strong>: The portal polls the device to confirm connectivity. Once verified, you are taken to the dashboard.</li>
+</ul>
+<p>You can always add more organizations and devices later from the sidebar.</p>
+<hr>
+<h2 id="navigation">Navigation</h2>
+<p>TOD uses a collapsible sidebar organized into task-based sections. Press <code>[</code> to toggle the sidebar between expanded and collapsed views. On mobile, the sidebar opens as an overlay.</p>
+<p>The sidebar footer contains the connection status indicator, logout button, and UI scale selector. For super_admin users, the tenant selector is in the sidebar header.</p>
+<h3 id="system-health-915">System Health (9.15)</h3>
+<p>Sign in as a system administrator and choose <strong>System Health</strong> in the sidebar. Both Beacon and Sonar show the whole installation regardless of the selected organization. If monitoring is off, <a href="deployment.html#monitoring-optional">enable Prometheus</a>.</p>
+<ul>
+<li><strong>WireGuard tunnels</strong> under Infrastructure shows handshake age, peer state and recovery attempts for enabled peers, even when Prometheus is off. See <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/9.15/README.md#wireguard-recovery-in-9153">reconnection and offline alerts</a>.</li>
+<li><strong>Infrastructure</strong> shows whether Prometheus can scrape the API and poller. A successful scrape alone does not confirm database or router connectivity.</li>
+<li><strong>API overview</strong> covers request rates, response times and errors. The status and endpoint tables always show the last hour.</li>
+<li><strong>Poller status</strong> covers device count, poll outcomes, duration, connection errors, NATS publications and Redis locks. Success counts successful attempts divided by successes plus errors. Skipped polls are excluded. An idle window has no percentage.</li>
+</ul>
+<p>Choose one hour, six hours, one day or seven days. The page refreshes every 30 seconds while visible. Choose <strong>Refresh</strong> to update immediately. A dash means the current sample is missing. A failed query is reported separately from a down target.</p>
+<h3 id="operations-workspace">Operations workspace</h3>
+<p>Use the header to move between three views of a device. Choose an organization in the sidebar first if you administer multiple organizations. Use the device selector to change devices. The logo returns to Overview. On a phone, use the top-left menu button to open the sidebar.</p>
+<ul>
+<li><strong>Line map</strong> shows discovered links. Select a node or device name to inspect its address, most recent contact and last recorded CPU and memory. Double-click a node to open device details. The subnet control reveals inferred links between devices sharing a subnet. The topology can be cached for five minutes. The fleet list refreshes every 30 seconds. <strong>Needs review</strong> lists devices whose status is anything other than online.</li>
+<li><strong>Shift log</strong> shows up to 50 recent alerts for the selected device. Select an alert, edit the draft and choose <strong>Copy handoff</strong>. Editing the draft leaves the alert unchanged. Copy before switching alerts, devices or views. The draft exists only in the current view and is never sent to another operator automatically.</li>
+<li><strong>Scope</strong> shows CPU and memory alongside receive and transmit rates for one interface. Choose 1, 6 or 24 hours. Hover over either chart to align readings. Gaps mean no measurement was recorded. Use <strong>Refresh</strong> to advance the end time.</li>
+</ul>
+<p>The sidebar has three groups. Some entries are shown only to some people or some fleets.</p>
+<h3 id="monitor">Monitor</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Item</th><th scope="col">Description</th><th scope="col">Who sees it</th></tr></thead><tbody><tr><td><strong>Overview</strong></td><td>Overview of your fleet with device status cards, active alerts, metrics sparklines, and "APs Needing Attention" wireless health card. The landing page after login.</td><td>Everyone</td></tr><tr><td><strong>Devices</strong></td><td>Fleet table with search, sort, and filter. Click any device row to open its detail page.</td><td>Everyone</td></tr><tr><td><strong>Sites</strong></td><td>Tower and site management — organize devices by physical location with sectors, health monitoring, wireless links, and site-scoped alerts.</td><td>Everyone. A super admin chooses an organization in the header first.</td></tr><tr><td><strong>Alerts</strong></td><td>Live alert feed with filtering by severity (info, warning, critical) and acknowledgment actions.</td><td>Everyone</td></tr><tr><td><strong>Incidents</strong></td><td>Alerts that belong to one event, with what changed and what helped before. See <a href="incidents.html">Work through an incident</a>.</td><td>Everyone</td></tr><tr><td><strong>Alert rules</strong></td><td>Define threshold-based alert rules on device metrics with configurable severity and notification channels.</td><td>Everyone</td></tr><tr><td><strong>Maintenance</strong></td><td>Schedule maintenance windows to suppress alerts during planned work.</td><td>Everyone</td></tr><tr><td><strong>Checks</strong></td><td>Service checks and their latest results.</td><td>Everyone</td></tr><tr><td><strong>Traffic</strong></td><td>Traffic charts for devices across the fleet.</td><td>Everyone</td></tr><tr><td><strong>Wireless</strong></td><td>Connected clients, weak radios, and every AP-to-CPE link with its signal, CCQ, rates and state.</td><td>Everyone</td></tr><tr><td><strong>Topology</strong></td><td>Links between devices. Called Network before version 10.</td><td>Everyone</td></tr><tr><td><strong>Map</strong></td><td>Geographic fleet map with status-colored markers and automatic clustering. Devices with coordinates appear on the map; clusters reflect aggregate health (green = all online, red = all offline, amber = mixed).</td><td>Everyone</td></tr><tr><td><strong>Fleet health</strong></td><td>Backup health, monitoring coverage and configuration drift.</td><td>Organization administrators and super admins</td></tr></tbody></table></div>
+<h3 id="manage">Manage</h3>
+<p>Entries that work for RouterOS devices only carry a small <strong>RouterOS</strong> label.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Item</th><th scope="col">Description</th><th scope="col">Who sees it</th></tr></thead><tbody><tr><td><strong>Configuration</strong></td><td>Browse and edit RouterOS configuration paths in real-time. Select a device from the header dropdown. Called Config Editor before version 10.</td><td>A fleet that is empty or has MikroTik or UniFi devices</td></tr><tr><td><strong>Templates</strong></td><td>Create and manage reusable configuration templates.</td><td>A fleet that is empty or has MikroTik devices</td></tr><tr><td><strong>Bulk commands</strong></td><td>Execute RouterOS CLI commands across selected devices in bulk.</td><td>A fleet that is empty or has MikroTik devices</td></tr><tr><td><strong>Certificates</strong></td><td>Internal Certificate Authority management — generate, deploy, and rotate TLS certificates for your devices.</td><td>Everyone</td></tr><tr><td><strong>VPN</strong></td><td>WireGuard tunnels that bring routers to TOD: turn the VPN on, add routers, get their setup commands and see which are connected.</td><td>Everyone</td></tr><tr><td><strong>Firmware</strong></td><td>Check for RouterOS updates and schedule firmware upgrades across your fleet.</td><td>A fleet that is empty or has MikroTik devices</td></tr></tbody></table></div>
+<h3 id="administer">Administer</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Item</th><th scope="col">Description</th><th scope="col">Who sees it</th></tr></thead><tbody><tr><td><strong>Connected services</strong></td><td>Connect Proxmox VE or UniFi, enroll remote pollers, and see whether logs, traps and flows arrive. Called Integrations before version 10.</td><td>Organization administrators and super admins</td></tr><tr><td><strong>Organizations</strong></td><td>Create, rename and delete organizations, and open one to reach its devices, sites and users. Users in one organization cannot see another's devices or data.</td><td>Organization administrators and super admins</td></tr><tr><td><strong>Users &amp; access</strong></td><td>The users of your own organization. Called Users before version 10.</td><td>Administrators whose account belongs to an organization</td></tr><tr><td><strong>Settings</strong></td><td>Your account, password and data. Administrators also find device credentials, SNMP collection templates and TOD API keys here.</td><td>Everyone</td></tr><tr><td><strong>System health</strong></td><td>The state of the API, the poller and WireGuard tunnels. <strong>Checks &amp; diagnostics</strong> lists what to look at before an upgrade, trouble first.</td><td>Super admins</td></tr><tr><td><strong>Audit log</strong></td><td>Immutable, append-only log of all operations — configuration changes, logins, user management, and admin actions.</td><td>Operators and administrators</td></tr><tr><td><strong>Transparency</strong></td><td>Each time a device credential was used.</td><td>Organization administrators and super admins</td></tr><tr><td><strong>Reports</strong></td><td>Download inventory, metrics, alert history and change logs as PDF or CSV.</td><td>Operators and administrators</td></tr></tbody></table></div>
+<hr>
+<h2 id="keyboard-shortcuts">Keyboard Shortcuts</h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Shortcut</th><th scope="col">Action</th></tr></thead><tbody><tr><td><code>Cmd+K</code> / <code>Ctrl+K</code></td><td>Open command palette for quick navigation and actions</td></tr><tr><td><code>[</code></td><td>Toggle sidebar collapsed/expanded</td></tr><tr><td><code>?</code></td><td>Show keyboard shortcut help dialog</td></tr><tr><td><code>g d</code></td><td>Go to Dashboard</td></tr><tr><td><code>g f</code></td><td>Go to Firmware</td></tr><tr><td><code>g t</code></td><td>Go to Topology</td></tr><tr><td><code>g a</code></td><td>Go to Alerts</td></tr></tbody></table></div>
+<p>The command palette (<code>Cmd+K</code>) provides fuzzy search across all pages, devices, and common actions. It is accessible in both dark and light themes.</p>
+<hr>
+<h2 id="device-management">Device Management</h2>
+<h3 id="adding-devices">Adding Devices</h3>
+<p>There are several ways to add devices to your fleet:</p>
+<ol>
+<li><strong>Setup Wizard</strong> — automatically offered on first login.</li>
+<li><strong>Fleet Table</strong> — click the "Add Device" button from the Devices page.</li>
+<li><strong>Subnet Scanner</strong> — enter a network range (e.g., <code>192.0.2.0/24</code> covers all addresses from .0 to .255) to auto-discover MikroTik devices on the network.</li>
+</ol>
+<p>When adding a device, provide:</p>
+<ul>
+<li><strong>IP Address</strong> — the management IP of the RouterOS device.</li>
+<li><strong>API Port</strong> — default is 8729 (TLS). Ensure the API-SSL service is enabled on your router (RouterOS: IP &gt; Services &gt; api-ssl).</li>
+<li><strong>Credentials</strong> — username and password for the device. Credentials are encrypted at rest with AES-256-GCM.</li>
+</ul>
+<p>Quick Add defaults to automatic TLS. It can accept an unverified certificate. Plain API sends credentials without encryption and requires explicit selection. See <a href="configuration.html#quick-add-connection-mode">connection modes and CA verification</a>.</p>
+<h3 id="device-detail-page">Device Detail Page</h3>
+<p>Select a device to open its page. The tabs are:</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Tab</th><th scope="col">Description</th></tr></thead><tbody><tr><td><strong>Overview</strong></td><td>Processor, memory, storage and temperature over time, interfaces now and what changed in the configuration.</td></tr><tr><td><strong>Health</strong></td><td>The same readings in detail.</td></tr><tr><td><strong>Traffic</strong></td><td>Graphs for each network interface.</td></tr><tr><td><strong>Alerts</strong></td><td>Alerts of this device.</td></tr><tr><td><strong>Details</strong></td><td>Hardware, versions, site and sector, groups, tags, polling and connection security.</td></tr><tr><td><strong>Wireless</strong> and <strong>Stations</strong></td><td>Radios and who is connected to them. Routers only.</td></tr><tr><td><strong>Logs</strong></td><td>Events the device sent to TOD and, for a router, its own log.</td></tr><tr><td><strong>Configure</strong></td><td>Change the router's settings. See <a href="#configure-a-router">Configure a router</a>. Routers only.</td></tr></tbody></table></div>
+<h3 id="configure-a-router">Configure a router</h3>
+<p><strong>Configure</strong> opens on a page of settings. There are three ways in:</p>
+<ul>
+<li><strong>Find a setting.</strong> Type a word such as <code>vlan</code>, <code>pppoe</code> or <code>speed limit</code>. Enter opens the first match.</li>
+<li><strong>Common jobs.</strong> Seven guided pages that ask only for what the job needs: the internet connection, the local network, WiFi, forwarding a port, basic protection, name servers, and the router's name, time and restart.</li>
+<li><strong>Everything on this router.</strong> Each subject on a page of its own. <strong>All settings</strong> leads back.</li>
+</ul>
+<p>A change is kept on the page until you send it. A bar at the bottom counts the changes not sent yet. <strong>Review and send</strong> lists them in words and as RouterOS commands, in the order they will run. <strong>Discard</strong> drops them. Leaving the page with unsent changes asks first.</p>
+<p><strong>TOD does not undo these changes by itself.</strong> They go to the router one after another over its API. The review warns when a change can cut the path TOD uses to reach the router. Have another way in before you send one. For anything a page does not offer, use <strong>WinBox</strong> at the top of the page.</p>
+<h3 id="config-editor">Config Editor</h3>
+<p><strong>Configuration</strong> under <strong>Changes</strong>, called Config Editor before version 10, provides direct access to RouterOS configuration paths (e.g., <code>/ip/address</code>, <code>/ip/<wbr>firewall/<wbr>filter</code>, <code>/interface/<wbr>bridge</code>).</p>
+<ul>
+<li>Select a device from the header dropdown.</li>
+<li>Navigate the configuration tree to browse, add, edit, or delete entries.</li>
+<li>TOD shows each change and asks before it sends it.</li>
+</ul>
+<p><strong>Nothing here is rolled back by itself.</strong> The editor applies changes directly over the RouterOS API.</p>
+<p>TOD asks for every value a template uses, written as <code>{{ dns }}</code>. It refuses to push a template with a value missing, and names the value. If a value may be left out, write <code>{{ note | default('') }}</code>.</p>
+<p>Template push uses RouterOS Safe Mode. TOD refuses imports estimated above 100 actions. It requires RouterOS to confirm the import and checks a new management connection before committing. If the router cannot be reached after the push, it undoes the push by itself, without a reboot, within two and a half minutes. TOD then waits for it. The push shows as reverted once the router answers again, and as failed if it does not. Check routing and other services separately.</p>
+<p><strong>Restore reboots the router and replaces its whole configuration.</strong> RouterOS cannot import an export on top of a running configuration, so TOD resets the router and runs the selected export on the empty configuration. The router is offline for about a minute. Before it starts, TOD checks that the export configures the address it connects to, a route back, the SSH and API services and certificates the router still has; if not, it refuses and changes nothing. Users, passwords and certificates stay as they are now. Passwords and keys that RouterOS leaves out of an export (Wi-Fi, PPP, IPsec, SNMP and similar) are not restored and must be entered again. If the export fails to load, the router returns to the configuration it had and reboots a second time. Preview and Restore support older plaintext revisions too.</p>
+<p>The web interface runs the restore in the background. Keep the dialog open to see progress. If the connection drops, inspect the router and operation history before retrying. TOD refuses a restore if IPv4 or IPv6 firewall sections, bridge filters, bridge NAT or interface lists differ from the live export. This comparison cannot guarantee connectivity. Keep independent console access and a verified recovery backup.</p>
+<p><strong>Firmware</strong> offers each router the latest release of its own channel and major version. A router ahead of its channel is marked so and offered nothing. Choose the routers, then start now, at a set time or with a maintenance window. TOD backs up each router before it upgrades it, takes several routers one at a time and pauses the rest if one fails. Open a line under <strong>Recent upgrades</strong> to cancel, pause, resume, stop or try again. The audit log records each of these.</p>
+<p><strong>Certificates</strong> let TOD verify that it is talking to your router. An administrator creates the certificate authority once, then installs a certificate on each router. The list shows which certificates are close to expiring or have expired. Renewing installs a new one and retires the old one only when the new one is in place.</p>
+<p><strong>Bulk commands</strong> run one command on up to 200 routers, after a review where you type the number of routers to confirm. "Done" means the router accepted the command; TOD does not check what it changed. If a router refuses, <strong>See why</strong> shows its reason and the run pauses. Put a value that contains spaces in double quotes. Bulk commands have no automatic rollback.</p>
+<p><strong>Rollback</strong> (the banner after a recent push, and the automatic rollback when a device goes offline after a template push) loads the binary backup TOD saved on the router before that push. It also reboots the router. If that file is no longer on the router, the rollback is refused, a critical alert is raised and nothing is changed; restore a backup from history instead. A checkpoint is not a rollback point. Rehearse recovery on an isolated router first.</p>
+<hr>
+<h2 id="monitoring--alerts">Monitoring &amp; Alerts</h2>
+<h3 id="alert-rules">Alert Rules</h3>
+<p>Create threshold-based rules that fire when device metrics cross defined boundaries:</p>
+<ul>
+<li>Select the metric to monitor (CPU, memory, disk, interface traffic, wireless signal, wireless link quality, uptime, etc.).</li>
+<li>Set the threshold value and comparison operator.</li>
+<li>Choose severity: <strong>info</strong>, <strong>warning</strong>, or <strong>critical</strong>.</li>
+<li>Choose the channels to tell. The list shows whom each rule tells. A rule with no channel shows its alerts in TOD only.</li>
+</ul>
+<p>The default <strong>Device Offline</strong> rule has nothing to set but its name and its channels. With no channel chosen it tells every channel. The default rules can be turned off, not deleted.</p>
+<h3 id="notification-channels">Notification Channels</h3>
+<p>Ask the operator to <a href="deployment.html#trust-settings-for-the-9124-security-patch">approve each destination</a> for your organization. Test each channel after an upgrade, including existing webhook and SMTP channels. <strong>Test</strong> gives the server's answer beside the channel. When you edit an email channel, leave the password empty to keep the saved one. The audit log records who added, changed or deleted a channel, without its address or password.</p>
+<p>Alerts can be delivered through multiple channels:</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Channel</th><th scope="col">Description</th></tr></thead><tbody><tr><td><strong>Email</strong></td><td>SMTP-based email notifications. Configure server, port, and recipients.</td></tr><tr><td><strong>Webhook</strong></td><td>HTTP POST to any URL with a JSON payload containing alert details.</td></tr><tr><td><strong>Slack</strong></td><td>Slack incoming webhook with Block Kit formatting for rich alert messages.</td></tr></tbody></table></div>
+<p>Default wireless alert rules (Signal Degraded at -75 dBm (a level where connection quality noticeably degrades), CCQ Low at 50% (indicating a poor or congested wireless link)) are automatically created when a new tenant is added.</p>
+<h3 id="maintenance-windows">Maintenance Windows</h3>
+<p>Schedule maintenance periods to suppress alerts during planned work:</p>
+<ul>
+<li>Define start and end times.</li>
+<li>Apply to specific devices or fleet-wide.</li>
+<li>Alerts generated during the window are recorded but do not trigger notifications.</li>
+<li>Each window happens once. Choose <strong>End now</strong> to finish one early.</li>
+<li>The audit log records who created, changed or deleted a window.</li>
+</ul>
+<hr>
+<h2 id="reports">Reports</h2>
+<p>Open Reports and select a report for the current organization. Device Inventory always shows the current fleet. For other reports, choose a start and end date.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Report</th><th scope="col">Content</th></tr></thead><tbody><tr><td><strong>Device Inventory</strong></td><td>A snapshot of the selected organization’s devices and their current status.</td></tr><tr><td><strong>Metrics Summary</strong></td><td>Resource usage by device over the selected dates.</td></tr><tr><td><strong>Alert History</strong></td><td>Alerts and their severity, start time and resolution.</td></tr><tr><td><strong>Change Log</strong></td><td>Recorded management actions from the organization’s audit log.</td></tr></tbody></table></div>
+<p>Select PDF for a printable report or CSV for a spreadsheet, then use the download button. Both dates are inclusive and use UTC. To review one day, use the same date in both fields.</p>
+<p>The <strong>Audit log</strong> can be narrowed by action, by part of a person's email and by day. Open an entry for its details. <strong>Transparency</strong> lists each time TOD used the sign-in of a device. It keeps each use for 90 days, and after that how often each device's sign-in was used on each day. A use that names a person is kept in full. An export of either holds what the filters show, up to the newest 50,000 entries. Choose dates to reach older ones. Days on these two pages follow your browser's time zone.</p>
+<hr>
+<h2 id="security">Security</h2>
+<p><strong>Remember this device</strong> saves a password-encrypted copy of the Secret Key in this browser. It defaults off on new devices. Sign in once on each previously enrolled browser to update older saved keys. Use <strong>Settings → Password → Forget this device</strong> to remove a saved key. Keep your Emergency Kit offline.</p>
+<p>Every 30 seconds the scheduler checks for outstanding SSH host key changes reported by the API or poller. A mismatch raises a critical ssh_host_key_changed alert through the tenant’s notification channels. It resolves after the pinned key returns or an operator accepts the verified replacement. Always compare the fingerprint through a trusted independent channel.</p>
+<p>TOD pins each router's SSH host key the first time it connects, and backups, restores, pushes, upgrades and the terminal all check it. A changed key stops the job before any login is sent, and the device page shows <strong>SSH host key changed</strong> with the fingerprint the router presented next to the pinned one. If the key was regenerated on purpose, compare that fingerprint with the router and choose <strong>Accept new host key</strong> (operator role); TOD then pins exactly that key. If nobody changed it, do not accept: something else may be answering on the router's address.</p>
+<h3 id="zero-knowledge-architecture">Zero-Knowledge Architecture</h3>
+<p>TOD uses a 1Password-style hybrid zero-knowledge model:</p>
+<ul>
+<li><strong>SRP-6a authentication</strong> — your password never leaves the browser. The server verifies a cryptographic proof without knowing the password.</li>
+<li><strong>Secret Key</strong> — a 128-bit key in <code>A3-XXXXXX</code> format, generated during enrollment. Combined with your password for two-secret key derivation (2SKD).</li>
+<li><strong>Emergency Kit</strong> — a downloadable PDF containing your Secret Key. Store it securely offline; you need it to log in from new browsers.</li>
+<li><strong>Envelope encryption</strong> — configuration backups and audit logs are encrypted at rest, with each organization getting its own encryption key managed by the built-in key management service.</li>
+</ul>
+<h3 id="roles-and-permissions">Roles and Permissions</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Role</th><th scope="col">Capabilities</th></tr></thead><tbody><tr><td><strong>Super admin</strong></td><td>Everything, in every organization. Creates organizations and manages system settings.</td></tr><tr><td><strong>Administrator</strong></td><td>Everything in one organization, its users included. Cannot change a super admin.</td></tr><tr><td><strong>Operator</strong></td><td>Views devices, changes configuration and handles alerts. Cannot manage users.</td></tr><tr><td><strong>Viewer</strong></td><td>Sees devices, alerts and reports. Changes nothing.</td></tr></tbody></table></div>
+<p><strong>Users &amp; access</strong> lists who can sign in. <strong>Edit</strong> changes a name or role. A changed role signs the person out, and they sign in again with the new access. <strong>Deactivate</strong> signs someone out at once and keeps the account, and <strong>Reactivate</strong> brings it back. Nobody can change their own role or deactivate themselves: ask another administrator. TOD sends no email when you add someone, so give them the first password yourself.</p>
+<p>Added users, changed roles, deactivated and reactivated accounts, and new, changed and deleted organizations are in the audit log. Deleting an organization deletes its own audit log. The entry that says it was deleted is kept with the installation.</p>
+<h3 id="snmp-collection-templates">SNMP collection templates</h3>
+<p><strong>Settings → SNMP collection templates</strong> lists what TOD collects from each kind of SNMP device. A built-in one cannot be changed: <strong>Copy</strong> it and change the copy. <strong>Edit</strong> changes one of yours for every device that uses it. Add a value by its OID, or choose from a vendor's MIB file. Tables, such as interfaces, are kept and cannot be changed on this page. One that devices use cannot be deleted. Changes are in the audit log.</p>
+<p>Before version 10 the editor opened without what the template collected, and saving it removed all of it. If a template you once edited collects nothing, add its values again or copy a built-in one.</p>
+<h3 id="credential-storage">Credential Storage</h3>
+<p>Device credentials (RouterOS username/password) are encrypted at rest and only decrypted in memory when the poller connects to the device.</p>
+<hr>
+<h2 id="theme--ui-scale">Theme &amp; UI Scale</h2>
+<p>Choose <strong>Beacon</strong> (sun) for light mode or <strong>Sonar</strong> (moon) for dark mode on the sign-in page or in the header. The initial mode follows your system preference. Your choice is saved in this browser. The public website and the installed portal remember their settings separately.</p>
+<p>A <strong>UI scale selector</strong> is available in the sidebar footer with three options: 100%, 110%, and 125%. This adjusts the base font size and layout density across the entire interface. Your preference is saved per browser.</p>
+<hr>
+<h2 id="tower--site-management">Tower &amp; Site Management</h2>
+<p>Sites represent physical locations in your network — towers, rooftops, equipment rooms, or any place where you deploy devices. Sectors let you subdivide a site by antenna direction. Together they give you a structured view of your wireless infrastructure.</p>
+<h3 id="creating-a-site">Creating a Site</h3>
+<ol>
+<li>Open <strong>Network</strong>, then <strong>Sites</strong>. A super admin chooses the organization in the header first.</li>
+<li>Click <strong>New site</strong>.</li>
+<li>Fill in the site details:
+<ul>
+<li><strong>Name</strong> (required) — a descriptive label for the location (e.g., "North Ridge Tower").</li>
+<li><strong>Address</strong> — street address or landmark description.</li>
+<li><strong>Latitude / Longitude</strong> — GPS coordinates. Devices at this site inherit these coordinates on the fleet map.</li>
+<li><strong>Elevation</strong> — tower or rooftop height in meters.</li>
+<li><strong>Notes</strong> — free-text field for internal reference.</li>
+</ul></li>
+<li>Click <strong>Save</strong>.</li>
+</ol>
+<p>The list shows how many devices are online at each site and any alerts. Search by name or address, or put trouble first. Open a site to see its devices or to edit it. An administrator can delete it from the edit form.</p>
+<h3 id="site-detail-page">Site Detail Page</h3>
+<p>The top of the page says how many devices are online, how many alerts are active and where the site is. Four tabs provide deeper views:</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Tab</th><th scope="col">Description</th></tr></thead><tbody><tr><td><strong>Devices</strong></td><td>Every device at the site, offline ones first, with CPU, memory and uptime. Choose a name to open the device.</td></tr><tr><td><strong>Sectors</strong></td><td>Sector-based view of devices and their connected CPE clients. Shows per-sector aggregate stats (client count, average signal, link count).</td></tr><tr><td><strong>Links</strong></td><td>Table of all wireless links at the site, grouped by AP, with signal strength, CCQ, TX/RX rates, link state, and expandable signal history charts.</td></tr><tr><td><strong>Alerts</strong></td><td>Site-scoped alert rules and alert event history. Create and manage rules that apply to this specific site or sector.</td></tr></tbody></table></div>
+<h3 id="creating-sectors">Creating Sectors</h3>
+<p>Sectors organize access points within a site by antenna direction (e.g., "North 0-120" or "South Sector"). To create a sector:</p>
+<ol>
+<li>Open a site detail page and switch to the <strong>Sectors</strong> tab.</li>
+<li>Click <strong>New sector</strong>.</li>
+<li>Enter:
+<ul>
+<li><strong>Name</strong> (required) — a label for the sector direction (e.g., "North Sector").</li>
+<li><strong>Azimuth</strong> — compass bearing in degrees (0-360) representing the antenna direction. 0 is north, 90 is east, 180 is south, 270 is west.</li>
+<li><strong>Description</strong> — optional notes about the sector.</li>
+</ul></li>
+<li>Click <strong>Save</strong>.</li>
+</ol>
+<p>Each sector shows its direction, how many clients are connected and their average signal. Its devices follow, each with its clients.</p>
+<h3 id="assigning-devices-to-sites-and-sectors">Assigning Devices to Sites and Sectors</h3>
+<p>Assign devices to a site from <strong>Devices</strong>, where you can select several, or from the device page. If the site has sectors, the device page offers <strong>Sector</strong> below <strong>Site</strong>. Moving a device to another site takes it out of its sector. You can also assign sectors for the whole site at once:</p>
+<ol>
+<li>Open the site detail page and switch to the <strong>Sectors</strong> tab.</li>
+<li>Each device row has a sector assignment dropdown on the right.</li>
+<li>Select a sector from the dropdown to assign the device, or select <strong>No sector</strong> to take it out.</li>
+</ol>
+<p>Devices that belong to a site but have no sector assignment appear under <strong>Not in a sector</strong> at the bottom of the Sectors tab.</p>
+<hr>
+<h2 id="wireless-links">Wireless Links</h2>
+<p>TOD automatically discovers wireless connections between access points (APs) and client premise equipment (CPEs) in your fleet. When the poller detects a registration table entry on an AP that matches a CPE device in your fleet, it creates a wireless link record.</p>
+<h3 id="link-states">Link States</h3>
+<p>Each wireless link has a state that reflects its current health:</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">State</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><strong>Discovered</strong></td><td>A new AP-CPE connection has been detected for the first time.</td></tr><tr><td><strong>Active</strong></td><td>The link is up with recent poll data confirming connectivity.</td></tr><tr><td><strong>Degraded</strong></td><td>The link is connected but signal or quality metrics have dropped below healthy thresholds.</td></tr><tr><td><strong>Down</strong></td><td>The link has not been seen in recent polls — the CPE is likely disconnected.</td></tr><tr><td><strong>Stale</strong></td><td>The link has not been seen for an extended period. The connection may no longer exist.</td></tr></tbody></table></div>
+<p>Link states transition automatically based on poll results and missed-poll counters.</p>
+<h3 id="viewing-wireless-links">Viewing Wireless Links</h3>
+<p><strong>Wireless</strong> starts with how many clients are connected and the weakest average signal. <strong>Needs attention</strong> lists up to 10 radios with a weak signal, a low CCQ or no clients when they had some in the past day. The links come next, then the UniFi access points.</p>
+<p>There are two ways to view wireless links:</p>
+<ul>
+<li><strong>Fleet-wide</strong>: Open <strong>Network</strong>, then <strong>Wireless</strong>. This shows every link in your organization. Search by client or access point, or choose a state.</li>
+<li><strong>Per-site</strong>: Open a site detail page and switch to the <strong>Links</strong> tab. This shows only the links associated with devices assigned to that site.</li>
+</ul>
+<p>Both views group links by AP device. Each CPE row shows signal strength (dBm), CCQ percentage, TX/RX data rates, link state, and time since last seen.</p>
+<h3 id="wireless-monitoring-states">Wireless monitoring states</h3>
+<p><strong>Wireless</strong> keeps radio cards and client-count charts for zero-client readings. It says "No wireless clients connected" only when every latest radio reading reports zero. Empty telemetry says "No wireless monitoring data available yet". A failed request shows a loading error. Missing telemetry does not establish that a device has no radios or clients. If no readings arrive, check that the running poller is updated and inspect its wireless collection errors.</p>
+<h3 id="signal-history">Signal History</h3>
+<p>Open the arrow beside a client to see its signal history. The chart shows signal strength over time with three lines:</p>
+<ul>
+<li><strong>Average signal</strong> (solid blue) — the primary trend line.</li>
+<li><strong>Min / Max signal</strong> (dashed) — the range boundaries.</li>
+</ul>
+<p>The background is color-banded: green for strong signal (above -65 dBm), yellow for moderate (-65 to -75 dBm), and red for weak (below -75 dBm).</p>
+<p>Use the time range selector in the chart header to switch between <strong>24h</strong>, <strong>7d</strong>, and <strong>30d</strong> views. This helps you spot intermittent degradation, seasonal patterns, or gradual signal drift that might not be obvious from a single snapshot.</p>
+<hr>
+<h2 id="site-alerts">Site Alerts</h2>
+<p>Site alert rules let you define thresholds for a whole site, rather than individual devices. Use them for trouble that spans a tower. Their alerts show on the site and are not sent to notification channels.</p>
+<h3 id="creating-a-site-alert-rule">Creating a Site Alert Rule</h3>
+<ol>
+<li>Open the site detail page and switch to the <strong>Alerts</strong> tab.</li>
+<li>Under <strong>Rules for this site</strong>, choose <strong>New rule</strong> and name it.</li>
+<li>Choose what to watch for: the share of devices offline, or the number of devices offline.</li>
+<li>Enter the threshold. The rule fires above that number, not at it.</li>
+<li>Choose <strong>Save</strong>.</li>
+</ol>
+<p>TOD checks site rules every 5 minutes by default. An alert seen once says so, and the next check confirms it. It resolves by itself when the condition ends. An operator can also resolve it by hand. Rules for a sector's signal or lost clients can be made through the API and are listed here.</p>
+<hr>
+<h2 id="fleet-map">Fleet Map</h2>
+<p>The fleet map provides a geographic view of all devices that have coordinates assigned. A device with no position of its own stands where its site does.</p>
+<ul>
+<li>Open <strong>Network</strong>, then <strong>Map</strong>.</li>
+<li>Devices appear as color-coded markers: <strong>green</strong> for online, <strong>red</strong> for offline.</li>
+<li>When devices are geographically close, they automatically cluster into numbered circles. Cluster color reflects aggregate health: green if all devices in the cluster are online, red if all are offline, and amber if mixed.</li>
+<li>Click a cluster to zoom in and see individual markers. Click a device marker to see its status summary and link to its detail page.</li>
+<li>Super admins choose an organization in the header, or see every one.</li>
+<li>The map opens fitted to your devices. The page says how many have no position yet.</li>
+</ul>
+<hr>
+<h2 id="tips">Tips</h2>
+<ul>
+<li>Use the <strong>command palette</strong> (<code>Cmd+K</code>) for the fastest way to navigate. It searches pages, devices, and actions.</li>
+<li>The <strong>Audit Trail</strong> is immutable — every configuration change, login, and admin action is recorded and cannot be deleted.</li>
+<li><strong>Safe Mode</strong> covers template pushes. History restore resets and reboots the router. Direct config-editor changes bypass it. Arrange independent management access before making a risky change.</li>
+<li><strong>TOD API keys</strong> (prefixed <code>mktp_</code>) provide scoped programmatic access within one organization. See <a href="api.html#ai-agent-access">AI Agent Access</a>.</li>
+<li>The <strong>Topology</strong> view automatically arranges devices for readability. Devices with no known link stand apart, under the IPv4 /24 range they share. Sharing a range does not prove a link.</li>
+</ul>
+<hr>
+<p><em>TOD — The Other Dude is not affiliated with or endorsed by MikroTik (SIA Mikrotikls).</em></p>
+<h2 id="fleet-health">Fleet health</h2>
+<p>Choose an organization, then open <strong>Fleet health</strong> from the gear as an administrator. Each tab shows how many devices need a look. The page refreshes every minute. If a refresh fails it says why and keeps the last answer. Lists draw 50 devices: type part of a name to find another.</p>
+<h3 id="backup-health">Backup health</h3>
+<p>RouterOS devices use the device schedule, then the organization default, then 02:00 UTC daily. A missing first backup, disabled schedule, failure after the latest success, and a missed due time have separate indicators. Allow 15 minutes after the scheduled time. A successful manual backup counts toward coverage. Failure timestamps begin after migration 045. SNMP-only devices are excluded.</p>
+<p><strong>Check files</strong> asks OpenBao to decrypt the latest Git export and binary. Both must be nonempty. The browser receives only the result. The check applies to that revision and does not establish that the files can restore a router. Rehearse restores on isolated hardware.</p>
+<h3 id="monitoring-coverage">Monitoring coverage</h3>
+<p>Set the age limit above the normal poll interval. Check last contact, the latest health, interface or custom SNMP sample in the last 24 hours and open per-device delivery gaps. A reachable device with stale metrics may need a profile or collection fix. A status-only profile might have no samples by design.</p>
+<h3 id="configuration-drift">Configuration drift</h3>
+<p>Review a device's latest normalized configuration in its history before approving a baseline. Approval records the snapshot hash and time. Later snapshots are compared with that approved hash. A difference warrants review and does not prove unauthorized access. An unchanged configuration may retain an older snapshot timestamp. Approval never writes to a router.</p>
+<h3 id="incidents-and-dependencies">Incidents and dependencies</h3>
+<p>Assign an upstream device only when its failure can interrupt the downstream device. Remove an assignment when the path changes. The system rejects loops and cross-organization links. Active offline alerts on confirmed paths within five minutes of each other form a probable incident. Inferred neighbors and shared subnets do not establish dependency. The original alerts remain available. Open the timeline for individual devices or grouped incidents to compare alerts, recoveries, backups, configuration changes, monitoring gaps and firmware activity. It includes the newest 200 records from the past 30 days.</p>
+<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/USER-GUIDE.md">Source of this page</a></p>
+</article>
+</main>
+</body>
+</html>

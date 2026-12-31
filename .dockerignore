@@ -1,0 +1,26 @@
+frontend/public/tiles/
+frontend/node_modules/
+docker-data/
+.worktrees/
+.git/
+.planning/
+.superpowers/
+docs/superpowers/
+docs/guide/
+tools/dev/
+*.pmtiles
+# Local credentials, generated SQL and development artifacts
+**/.env
+**/.env.*
+**/.venv/
+scripts/init-postgres-prod.sql
+infrastructure/helm/values-local.yaml
+review/
+
+backups/
+scripts/init-postgres-staging.sql
+
+terminal/target/
+proxy-drafts/
+
+backend/git-store/

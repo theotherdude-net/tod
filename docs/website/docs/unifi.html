@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UniFi · The Other Dude</title>
+<meta name="description" content="Monitor UniFi devices through a local controller or Site Manager.">
+<link rel="canonical" href="https://theotherdude.net/docs/unifi.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script src="../appearance.js"></script>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-mono-v20-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../palette.css">
+<link rel="stylesheet" href="../palette-system.css">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+<button type="button" class="menu" popovertarget="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<a class="brand" href="../index.html"><span><svg viewBox="0 0 40 40" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" d="M20 2 38 20 20 38 2 20Z M20 9 31 20 20 31 9 20Z"/><path fill="currentColor" d="m20 13 2.7 4.3L27 20l-4.3 2.7L20 27l-2.7-4.3L13 20l4.3-2.7z"/></svg></span>The Other Dude</a>
+</header>
+<nav id="nav" class="sidebar" popover aria-label="Site">
+<p id="nav-0">Product</p>
+<ul aria-labelledby="nav-0">
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../index.html#install">Install</a></li>
+<li><a href="../index.html#pricing">License and price</a></li>
+<li><a href="../index.html#help">Help</a></li>
+<li><a href="https://github.com/theotherdude-net/tod">Source code</a></li>
+</ul>
+<p id="nav-1">Manual</p>
+<ul aria-labelledby="nav-1">
+<li><a href="../docs.html">Contents</a></li>
+</ul>
+<p id="nav-2">Set up</p>
+<ul aria-labelledby="nav-2">
+<li><a href="quickstart.html">Quick start</a></li>
+<li><a href="https.html">HTTPS</a></li>
+<li><a href="install-and-upgrade.html">Install and upgrade</a></li>
+<li><a href="release-notes.html">Release notes</a></li>
+<li><a href="deployment.html">Deployment guide</a></li>
+<li><a href="configuration.html">Configuration</a></li>
+</ul>
+<p id="nav-3">Everyday work</p>
+<ul aria-labelledby="nav-3">
+<li><a href="devices.html">Devices and sites</a></li>
+<li><a href="alerts.html">Alerts</a></li>
+<li><a href="incidents.html">Incidents</a></li>
+<li><a href="link-health.html">Link health</a></li>
+<li><a href="remote-access.html">Remote access</a></li>
+<li><a href="terminal.html">Operator terminal</a></li>
+<li><a href="logs-and-traps.html">Logs and traps</a></li>
+<li><a href="traffic-flows.html">Traffic flows</a></li>
+<li><a href="firmware.html">Firmware</a></li>
+<li><a href="configuration-comparison.html">Compare backups</a></li>
+<li><a href="scheduled-backups.html">Scheduled backups</a></li>
+<li><a href="user-guide.html">User guide</a></li>
+</ul>
+<p id="nav-4">Connect</p>
+<ul aria-labelledby="nav-4">
+<li><a href="unifi.html" aria-current="page">UniFi</a></li>
+<li><a href="proxmox.html">Proxmox VE</a></li>
+<li><a href="local-agent.html">Local AI companion (experimental)</a></li>
+<li><a href="remote-agent.html">Remote agent</a></li>
+<li><a href="downstream-monitoring.html">Devices behind a gateway</a></li>
+<li><a href="wireguard-services.html">WireGuard forwarding</a></li>
+<li><a href="dude-import.html">Import from The Dude</a></li>
+</ul>
+<p id="nav-5">Administer</p>
+<ul aria-labelledby="nav-5">
+<li><a href="collector.html">Collector</a></li>
+<li><a href="telemetry-recovery.html">Telemetry recovery</a></li>
+<li><a href="capacity-forecast.html">Capacity forecast</a></li>
+<li><a href="security.html">Security model</a></li>
+<li><a href="licensing.html">Licensing</a></li>
+</ul>
+<p id="nav-6">API</p>
+<ul aria-labelledby="nav-6">
+<li><a href="api.html">API reference</a></li>
+<li><a href="api-keys.html">API keys</a></li>
+<li><a href="api-key-routes.html">API key permissions</a></li>
+</ul>
+</nav>
+<main id="main">
+<article class="prose">
+<h1 id="connect-unifi">Connect UniFi</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#change-connection-without-losing-history">Change connection without losing history</a></li><li><a href="#discover-snmp-interfaces">Discover SNMP interfaces</a></li><li><a href="#traffic-visibility">Traffic visibility</a></li><li><a href="#config-editor">Config editor</a></li><li><a href="#create-assign-and-remove-site-items">Create, assign and remove site items</a></li><li><a href="#shared-device-navigation">Shared device navigation</a></li></ul></details>
+<p>Connect a site to see its controller inventory. Then choose which devices to add to TOD. You can enable SNMP later for interface graphs.</p>
+<ol>
+<li>Sign in as a super admin over HTTPS or a secure localhost tunnel. Select the destination organization and open <strong>Connected services → Connect UniFi</strong>. For a site already in TOD, use <strong>Change connection</strong> below.</li>
+<li>Choose how TOD should reach your controller. Select <strong>Test and list sites</strong> to check access without saving.
+<ul>
+<li><strong>Local Network</strong> connects directly over HTTPS on port 443. Enter the controller’s private LAN IPv4 address and a dedicated local key from <strong>UniFi Network → Integrations</strong>. If the certificate names a hostname instead of the IP, enter that name as well. TOD connects to the IP and verifies the certificate against the name. No Docker DNS change is needed. For a private CA or self-signed console, upload the trusted public PEM after independently confirming its fingerprint. Never upload a private key. Use <strong>Change connection</strong> to replace a renewed self-signed certificate.</li>
+<li><strong>Site Manager</strong> uses the console ID and a dedicated Site Manager key. TOD sends requests to Ubiquiti at <code>api.ui.com</code>. Choose the least access needed for monitoring.</li>
+</ul></li>
+<li>Check the site name and choose <strong>Connect site</strong>. TOD rechecks access and stores the key using the tenant’s OpenBao Transit key. Open <strong>Inventory</strong> immediately or allow five minutes for <strong>Monitoring</strong> to populate.</li>
+<li>In <strong>Choose devices to monitor</strong>, select devices individually or select the current page (up to 25). Choose <strong>Add to Devices</strong>. TOD verifies the selection with UniFi and adds the batch in one transaction. It skips unavailable checkboxes and refuses conflicts without overwriting existing devices. <strong>Open device</strong> takes you to the linked record. A UniFi device needs no SNMP credentials for controller monitoring.</li>
+<li>For an SNMP-capable device, select <strong>Optional SNMP setup</strong> for per-port graphs. You can also return to <strong>SNMP interfaces</strong> later.</li>
+</ol>
+<p><strong>Manage site → Connection settings → Disconnect site</strong> removes the saved connection and key. Existing observations age out after seven days. Revoke the key where you created it if it is no longer needed. File-managed sites remain under server control. A site can only be connected once per console.</p>
+<p>If you stop after connecting the site, its devices remain in <strong>Connected services</strong>. Return there to finish enrollment.</p>
+<h2 id="change-connection-without-losing-history">Change connection without losing history</h2>
+<p>On the managed site’s row, choose <strong>Manage site → Connection settings → Change connection</strong>. Select the destination mode and enter its credentials. Test the connection and review the matched devices. TOD requires the original Network site ID and every linked device ID. If the controller reports a different site or is missing a device, cancel and check its inventory and key permissions.</p>
+<p><strong>Save connection</strong> rechecks the links and replaces the encrypted key in place. Site and device IDs, SNMP collection templates and existing history stay in place under their normal retention rules. There is no automatic fallback. Check <strong>Connected services</strong> after the next five-minute poll and open <strong>SNMP interfaces → Open traffic graphs</strong>. To switch back, repeat with the previous connection type and a valid key. Use this same flow to rotate a key before revoking the old one.</p>
+<h2 id="discover-snmp-interfaces">Discover SNMP interfaces</h2>
+<p>For standalone devices, use <strong>Devices → Add Device → SNMP</strong>. Enter the device IP and an optional display name, choose a saved SNMP v2c or v3 credential profile and select <strong>Discover interfaces</strong>. You can also skip discovery and select <strong>Add Device</strong> to use the generic SNMP profile. Saving a device queues it for polling. Check its status and Last Seen for confirmation. Selecting interfaces keeps generic system and health polling and replaces the default interface group with your selection.</p>
+<p>For UniFi, open <strong>Devices → Connected services → UniFi</strong>, select the site and choose <strong>SNMP interfaces</strong>. Select a device and supply its private LAN IPv4 address and read-only v2c community. The poller must reach UDP 161. Use HTTPS or localhost for credential entry and a trusted management network for v2c, which sends the community in clear text. Choose <strong>Discover interfaces</strong>. Existing file-managed supplemental profiles support read-only inspection.</p>
+<ol>
+<li>Filter the preview by name, alias or type. Ethernet and SFP candidates are preselected, including down links. Verify the suggestions. Type and name are hints, especially on virtual switches and mesh APs. A physical Ethernet graph on a mesh AP may legitimately show little traffic.</li>
+<li>Include wireless, VLAN, bridge, tunnel or other interfaces as needed. An ambiguous name or missing RX/TX pair cannot be selected. The poller prefers 64-bit counters and accepts paired 32-bit counters, which can wrap between polls on busy links.</li>
+<li>Optionally enter a display label. Graphs retain the original interface name for history. Save the device or choose <strong>Enable SNMP</strong>. TOD checks the selection again before saving. For UniFi it reuses the linked device or creates one when needed, and keeps the controller as the source of health and uplink data.</li>
+<li>Allow up to five minutes for profile refresh and at least two successful polls. Open <strong>Devices → device → Device details → Traffic</strong>. The poller resolves names every cycle using IF-MIB ifName with ifDescr as fallback. Index changes alone do not break history. New names require explicit selection. Renames start a new series. Avoid summing an uplink with its underlying ports, bridges or VLANs.</li>
+<li>For a wizard-managed UniFi device, <strong>Disable SNMP</strong> clears its community while preserving UniFi polling and history. To change the selection or labels, choose <strong>Discover interfaces</strong>, adjust the saved choices and select <strong>Save interfaces</strong>. The stored address and credential stay in place. Disable SNMP before disconnecting the site.</li>
+</ol>
+<p>Port numbers are separate from interface indexes. TOD maps the verified Dream Router 7 layout only when both the five expected interface names and controller port numbers are present. Other devices use their reported interface names. Keep MikroTik devices on native RouterOS polling for configuration and backup features.</p>
+<h2 id="traffic-visibility">Traffic visibility</h2>
+<p><strong>Minimum peak</strong> filters the fleet and device Traffic views. By default an interface appears if either direction reaches 1 kbps during the selected range. Choose 10 kbps, 100 kbps, 1 Mbps or <strong>Show all</strong>. The browser remembers your choice. Selecting an individual interface bypasses the filter. Filtering leaves polling and stored history intact. On mesh access points compare wireless station or backhaul counters with the radio counters. Ethernet may be quiet. Label the link you confirm and avoid adding overlapping counters.</p>
+<h2 id="config-editor">Config editor</h2>
+<p>Choose an online device under <strong>Configuration</strong>. RouterOS uses its native menus. For linked UniFi devices, organization administrators can inspect reported ports and radios, site networks and Wi-Fi broadcasts. Site settings affect the whole site, even when opened from one access point. Devices without a configuration provider show monitoring only.</p>
+<p>On wizard-managed sites, a super admin can edit supported user-defined items with a write-capable UniFi key. Keep monitoring keys read-only unless you intend to make changes. TOD can show the form before knowing whether UniFi will accept a write. Choose a section, choose <strong>Review settings</strong>, change fields and choose <strong>Review changes</strong>. Check the site and before/after values before choosing <strong>Apply to site</strong>. Applying changes can disconnect users or interrupt management access. There is no automatic rollback.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Section</th><th scope="col">Editable settings when present</th></tr></thead><tbody><tr><td>Networks</td><td>Name, enabled state, VLAN ID, isolation, internet access, mDNS forwarding, cellular backup, DHCP lease duration, domain and ping conflict detection, firewall zone where supported</td></tr><tr><td>Wi-Fi</td><td>SSID, enabled state, visibility, client isolation, band steering, multicast conversion, U-APSD, ARP proxy, BSS transition, multi-link operation, device name advertising and 2.4 GHz channel and DTIM locks, network assignment and blackout schedule</td></tr><tr><td>DNS</td><td>Supported A, AAAA, MX and targetDomain CNAME records. Domain, enabled state, address or target, priority and TTL where present</td></tr><tr><td>Firewall policies</td><td>Name, existing description, enabled state, logging, flow reporting and supported match conditions</td></tr><tr><td>Firewall zones</td><td>Name</td></tr><tr><td>ACL rules</td><td>Name, existing description and enabled state</td></tr><tr><td>Traffic lists</td><td>Name</td></tr></tbody></table></div>
+<p>Only existing, recognized fields are offered. Default networks, system items, unsupported schemas and incomplete or masked Wi-Fi security settings stay read-only. The Wi-Fi editor supports selected personal and open configurations. Passphrases stay between TOD and the controller. Use UniFi Network for credential changes, port profiles, individual radio settings and reordering.</p>
+<h2 id="create-assign-and-remove-site-items">Create, assign and remove site items</h2>
+<p>Choose <strong>Create new</strong> and review the site and values before submitting. TOD can create unmanaged VLANs, A and AAAA records, empty firewall zones, port lists, IPv4 block ACLs from one network and block policies between two zones. Policies can target TCP or UDP destination ports. Leaving ports blank matches every port. New networks, broadcasts, records, ACLs and policies start disabled. Verify the scope before enabling them.</p>
+<p>For Wi-Fi, open a supported protected broadcast and choose <strong>Create Wi-Fi from this broadcast</strong>. The new SSID copies security including the passphrase, AP selection and schedule. Choose the native or a specific network. To use a new passphrase or create the first SSID, use UniFi Network.</p>
+<ul>
+<li><strong>Assignments</strong> let you move a broadcast to another site network or change the zone of a supported network. Check reachability first.</li>
+<li><strong>Wi-Fi off schedule</strong> uses site time. Choose an entire day or one same-day interval per weekday. Set all days to on to remove the schedule. The editor leaves complex schedules intact. An enabled schedule does not turn on a disabled SSID.</li>
+<li><strong>Firewall conditions</strong> include zones, IP version, connection states, simple TCP/UDP matches, one network on unrestricted endpoints, and existing simple domain or numbered port filters. Other filters stay intact. Check the rule action and any remaining constraints in UniFi before changing scope.</li>
+<li><strong>Delete</strong> requires a supported user-defined item. Disable active items and empty zones first. Type the exact name to confirm. TOD checks the revision again, checks network references and looks for zone and list references in policy, ACL and network inventories. These checks cannot detect every dependency. TOD never forces deletion. After submission, it verifies the item is absent. There is no undo.</li>
+</ul>
+<p>If you see an unverified result, check UniFi Network before retrying. Controller versions and permissions can limit supported operations.</p>
+<p>TOD re-reads the resource before issuing a full update and compares the result afterward. Avoid concurrent edits in UniFi Network. If verification fails, check the actual settings there before retrying. The audit log tracks requests and verification without recording setting values.</p>
+<h2 id="shared-device-navigation">Shared device navigation</h2>
+<p>In the standard view, <strong>Overview</strong>, <strong>Health</strong>, <strong>Traffic</strong> and <strong>Alerts</strong> are in the same place across vendors. Health only shows measured series. RouterOS configuration and remote access tools are specific to MikroTik. The Devices table shows a common Version column with separate board firmware where available. Use the UniFi filter for linked controller devices.</p>
+<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/10/unifi.md">Source of this page</a></p>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Other Dude V10 · Network monitoring and manual</title>
+<meta name="description" content="Manage MikroTik networks from one multi-tenant console. Open WinBox in your browser and monitor UniFi, Proxmox and SNMP devices on your own server.">
+<meta name="theme-color" content="#f5f5f7">
+<meta name="color-scheme" content="light">
+<script>@@APPEARANCE@@</script>
+<link rel="icon" type="image/svg+xml" href="@@FAVICON@@">
+<link rel="apple-touch-icon" href="@@TOUCH@@">
+<style>@@CSS@@</style>
+@@NOTICES@@
+</head>
+<body>
+<svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="ic-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="ic-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="ic-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="ic-external" viewBox="0 0 24 24"><path d="M10 4H4v16h16v-6M14 4h6v6m0-6L9 15"/></symbol>
+  <symbol id="ic-list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.7M3 12h.7M3 19h.7"/></symbol>
+  <symbol id="ic-print" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H2v-7q0-2 2-2h16q2 0 2 2v7h-4M6 14h12v7H6zM17.5 11H18"/></symbol>
+  <symbol id="ic-zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="M10 7v6m-3-3h6m3 6 5 5"/></symbol>
+  <symbol id="ic-collapse" viewBox="0 0 24 24"><path d="M9 3v6H3m12-6v6h6M9 21v-6H3m12 6v-6h6"/></symbol>
+  <symbol id="ic-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+  <symbol id="ic-play" viewBox="0 0 24 24"><path d="M6 4v16l13-8z" fill="currentColor"/></symbol>
+  <symbol id="ic-movie" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9v6l5-3z"/></symbol>
+  <symbol id="ic-replay" viewBox="0 0 24 24"><path d="M4 3v6h6M4 9a8.3 8.3 0 1 1 0 6"/></symbol>
+  <symbol id="ic-download" viewBox="0 0 24 24"><path d="M12 2v12m-5-5 5 5 5-5M3 15v5h18v-5"/></symbol>
+  <symbol id="ic-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="ic-note" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-8v-.3"/></symbol>
+  <symbol id="ic-warning" viewBox="0 0 24 24"><path d="M10.2 4q1.8-3.2 3.6 0l8 14q1.6 3-2 3H4.2q-3.6 0-2-3zM12 10v4m0 3v.2"/></symbol>
+  <symbol id="ic-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+
+  <symbol id="ic-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17Z" fill="currentColor"/></symbol>
+  <symbol id="ic-enlarge" viewBox="0 0 24 24"><path d="M15 4h5v5M14 10l6-6M9 20H4v-5M4 20l6-6"/></symbol>
+  <symbol id="ic-book" viewBox="0 0 24 24"><path d="M3 3.8c2-1.3 7-1.3 9 1 2-2.3 7-2.3 9-1v15c-2-1.3-7-1.3-9 1-2-2.3-7-2.3-9-1zM12 5v14"/></symbol>
+  <symbol id="ic-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="ic-cc" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 10a3 3 0 1 0 0 4m8-4a3 3 0 1 0 0 4"/></symbol>
+</svg>
+<a class="skip js" href="#reading">Skip to content</a>
+<header class="topbar" id="top">
+  <a class="brand" href="#home" aria-label="The Other Dude V10">
+    <svg aria-hidden="true" viewBox="0 0 40 40" width="27" height="27">@@MARK@@</svg>
+    <span>The Other Dude</span><small><span>V10</span></small>
+  </a>
+  <nav class="places" aria-label="Main">
+    <a href="#home" data-place="home">Overview</a>
+    <a href="#@@START@@" data-place="guide">Install</a>
+    <a href="#manual" data-place="manual">Manual</a>
+  </nav>
+  <div class="tools js">
+    <button id="movies" title="Videos, captions and PDF guides" aria-label="Videos and PDF"><svg class="icon"><use href="#ic-movie"/></svg><span>Videos &amp; PDF</span></button>
+    <button id="search" title="Search the manual (⌘K or Ctrl K)" aria-label="Search the manual" aria-keyshortcuts="Meta+k Control+k"><svg class="icon"><use href="#ic-search"/></svg></button>
+    <button id="theme" title="Use dark theme" aria-label="Use dark theme"><svg class="icon"><use href="#ic-theme"/></svg></button>
+    <button id="menu" aria-label="Menu" aria-haspopup="dialog"><svg class="icon"><use href="#ic-menu"/></svg></button>
+  </div>
+</header>
+<main id="reading">
+  <div id="welcome">
+    <section id="home" class="intro">
+      <div class="pitch">
+        <span class="edition">The Other Dude V10</span>
+        <h1 tabindex="-1">One console for MikroTik</h1>
+        <p>Open <a href="#manual/remote-access">WinBox in your browser</a> and monitor every site from your own server. Keep each customer’s devices, users and credentials separate.</p>
+        <div class="actions">
+          <a class="primary action" href="#@@START@@">Setup guide</a>
+          <a class="action secondary js play" href="#full/@@START@@"><svg class="icon"><use href="#ic-play"/></svg>Watch setup</a>
+        </div>
+        <div class="evaluate">
+          <a href="#manual/evaluate">Evaluate TOD</a>
+          <a href="#manual/organizations">Multi-tenant setup</a>
+          <a href="#manual/licensing">Pricing</a>
+        </div>
+      </div>
+      <div class="example">
+        <div class="sample-top">
+          <span>Sample network</span>
+          <div class="modes js" role="group" aria-label="Example view">
+            <button data-view="overview" aria-pressed="true">Alerts</button>
+            <button data-view="incident" aria-pressed="false">Incident</button>
+          </div>
+        </div>
+        <div class="sample-stage">
+          <button class="shot" data-screen="overview" aria-label="Enlarge the sample dashboard">@@FLEET@@</button>
+          <button class="shot" data-screen="incident" aria-label="Enlarge the sample incident" hidden>@@INCIDENT@@</button>
+          <svg class="icon expand-icon"><use href="#ic-enlarge"/></svg>
+        </div>
+        <div class="sample-answer">
+          <p aria-live="polite">Six devices are offline at Harbor Point.</p>
+          <button class="flat js" id="switch-example">View incident <svg class="icon"><use href="#ic-right"/></svg></button>
+        </div>
+      </div>
+    </section>
+    <section id="manual" class="directory">
+      <div class="directory-header">
+        <h2 id="index-title" tabindex="-1">V10 manual</h2>
+        <button class="search-field js" id="topic-search"><svg class="icon"><use href="#ic-search"/></svg>Find a task or command <kbd>/</kbd></button>
+      </div>
+      <div class="quick-start">
+        <div><h3>Install and connect a router</h3><p>Follow the steps on Linux, in TOD and in WinBox.</p></div>
+        <div class="actions">
+          <a class="action secondary" href="#@@START@@">Setup guide</a>
+          <a class="flat js play" href="#router/@@ROUTER@@"><svg class="icon"><use href="#ic-play"/></svg>RouterOS video</a>
+        </div>
+      </div>
+      <nav class="featured" aria-label="Common tasks">
+        <a href="#manual/dude-import">Import maps from The Dude <svg class="icon"><use href="#ic-right"/></svg></a>
+        <a href="#manual/unifi">Connect a UniFi site <svg class="icon"><use href="#ic-right"/></svg></a>
+        <a href="#manual/phone">Sign in on your phone <svg class="icon"><use href="#ic-right"/></svg></a>
+        <a href="#manual/syslog">Set up syslog <svg class="icon"><use href="#ic-right"/></svg></a>
+        <a href="#manual/flow-setup">Set up traffic flows <svg class="icon"><use href="#ic-right"/></svg></a>
+        <a href="#manual/alerts">Set up alerts <svg class="icon"><use href="#ic-right"/></svg></a>
+      </nav>
+      @@CONTENTS@@
+      <div class="manual-actions"><button class="flat js" id="product-pdf"><svg class="icon"><use href="#ic-download"/></svg>Product manual (PDF)</button>
+      <button class="flat js" id="print-all"><svg class="icon"><use href="#ic-print"/></svg>Print all manual topics</button></div>
+    </section>
+    <footer>
+      <span>The Other Dude V10</span>
+      <nav aria-label="About The Other Dude">
+        @@AGENTS@@
+        <a href="#manual/licensing">Pricing</a>
+        <a href="#manual/support">Support</a>
+        <a href="#manual/release-notes">What’s new in V10</a>
+      </nav>
+    </footer>
+  </div>
+  <section id="reference" aria-label="Product manual">
+    <nav class="catalog" aria-label="Manual topics">
+      <a class="all-topics" href="#manual"><svg class="icon"><use href="#ic-book"/></svg>V10 manual</a>
+      @@OUTLINE@@
+    </nav>
+    <div class="article-column">
+      <div class="article-bar">
+        <a href="#manual"><svg class="icon"><use href="#ic-left"/></svg>All topics</a>
+        <button id="topic-details" class="flat js" hidden>Show all</button>
+        <button id="print-topic" class="flat js" aria-label="Print topic"><svg class="icon"><use href="#ic-print"/></svg><span>Print topic</span></button>
+      </div>
+      @@TOPICS@@
+    </div>
+  </section>
+  <section id="learn" aria-label="Installation guide">
+    <span hidden id="install"></span><span hidden id="full/@@START@@"></span><span hidden id="router/@@ROUTER@@"></span>
+    <div class="lesson-title">
+      <a href="#manual"><svg class="icon"><use href="#ic-book"/></svg>V10 manual</a>
+      <svg class="icon"><use href="#ic-right"/></svg>
+      <span>Installation</span><svg class="icon"><use href="#ic-right"/></svg><strong id="chapter-name"></strong>
+      <button class="flat js" id="book-top"><svg class="icon"><use href="#ic-print"/></svg>Installation PDF</button>
+    </div>
+    <div class="lesson-row">
+      <section class="deck js" aria-label="Follow along">
+        <div class="media-bar">
+          <div class="modes" role="group" aria-label="Step illustration">
+            <button id="show-shot" aria-pressed="true">Screenshot</button>
+            <button id="watch" aria-pressed="false"><svg class="icon"><use href="#ic-play"/></svg><span>Watch</span></button>
+          </div>
+          <button id="zoom" class="flat"><svg class="icon"><use href="#ic-enlarge"/></svg><span>Enlarge</span></button>
+          <button id="replay" class="flat" hidden><svg class="icon"><use href="#ic-replay"/></svg><span>Replay</span></button>
+        </div>
+        <div id="stage">
+          <button id="picture" aria-label="Enlarge screenshot"><img alt=""></button>
+          <div id="theater" hidden>
+            <video id="player" controls playsinline preload="metadata" aria-label="Installation video"></video>
+            <p id="fault" role="alert" hidden>Video unavailable. Try saving a copy or switch to Screenshot.</p>
+            <div id="held" role="status" hidden></div>
+          </div>
+        </div>
+        <div class="picture-tools">
+          <p id="shot-caption"></p>
+          <div id="slides" hidden>
+            <button id="shot-prev" aria-label="Previous screenshot"><svg class="icon"><use href="#ic-left"/></svg></button>
+            <span id="shot-count"></span>
+            <button id="shot-next" aria-label="Next screenshot"><svg class="icon"><use href="#ic-right"/></svg></button>
+          </div>
+        </div>
+        <div class="video-tools" hidden>
+          <label><input type="checkbox" id="pause">Pause after <span>each </span>step</label>
+          <button id="cc" title="Show captions" aria-label="Captions" class="flat" aria-pressed="false"><svg class="icon"><use href="#ic-cc"/></svg><span>Captions</span></button>
+          <select id="speed" aria-label="Playback speed">
+            <option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option>
+            <option value="1.5">1.5×</option><option value="2">2×</option>
+          </select>
+        </div>
+      </section>
+      <div id="instructions" tabindex="0" aria-label="Step instructions" role="region">
+        @@STEPS@@
+      </div>
+    </div>
+    <div class="rail js">
+      <div id="meter" aria-hidden="true"></div>
+      <nav aria-label="Chapters" class="chapters">@@CHAPTERS@@</nav>
+      <nav class="pager" aria-label="Step navigation">
+        <a id="prev" class="action secondary" aria-keyshortcuts="ArrowLeft"><svg class="icon"><use href="#ic-left"/></svg>Back</a>
+        <button id="jump" aria-haspopup="dialog"><svg class="icon"><use href="#ic-list"/></svg><span></span><svg class="icon"><use href="#ic-down"/></svg></button>
+        <a id="next" class="action primary" aria-keyshortcuts="ArrowRight"><span>Next</span><svg class="icon"><use href="#ic-right"/></svg></a>
+      </nav>
+    </div>
+  </section>
+</main>
+<dialog id="navigation" aria-label="Main menu">
+  <header><h2>The Other Dude V10</h2><button class="close" aria-label="Close main menu"><svg class="icon"><use href="#ic-close"/></svg></button></header>
+  <nav aria-label="Main">
+    <a href="#home">Overview</a>
+    <a href="#@@START@@">Setup guide</a>
+    <a href="#manual">Manual</a>
+    <a href="#manual/licensing">Pricing</a>
+    <a href="#manual/support">Support</a>
+    <button id="theme-menu">Use dark theme</button>
+  </nav>
+</dialog>
+<dialog id="find" aria-labelledby="find-title">
+  <header><h2 id="find-title">All steps</h2><button class="close" aria-label="Close search"><svg class="icon"><use href="#ic-close"/></svg></button></header>
+  <label class="field"><svg class="icon"><use href="#ic-search"/></svg><input type="search" id="query" maxlength="256" autocomplete="off" aria-label="Find a task or command"></label>
+  <div class="results"></div>
+  <div class="sr" id="matches" role="status"></div>
+  <footer><span><kbd>↑</kbd> <kbd>↓</kbd> Select</span><span><kbd>Enter</kbd> Open</span><span><kbd>Esc</kbd> Close</span></footer>
+</dialog>
+<dialog id="library" aria-labelledby="lib-title">
+  <header><h2 id="lib-title">Videos &amp; PDF</h2><button class="close" aria-label="Close videos and PDF"><svg class="icon"><use href="#ic-close"/></svg></button></header>
+  <div id="film-list"></div>
+</dialog>
+<dialog id="viewer" aria-labelledby="zoom-title">
+  <header>
+    <h2 id="zoom-title"></h2>
+    <div class="gallery" hidden>
+      <button id="img-prev" aria-label="Previous screenshot"><svg class="icon"><use href="#ic-left"/></svg></button>
+      <span id="img-count" role="status"></span>
+      <button id="img-next" aria-label="Next screenshot"><svg class="icon"><use href="#ic-right"/></svg></button>
+    </div>
+    <button class="control" id="size">Actual size</button>
+    <button class="close" aria-label="Close screenshot"><svg class="icon"><use href="#ic-close"/></svg></button>
+  </header>
+  <div id="pan" tabindex="0" role="region" aria-label="Expanded screenshot"><img alt=""></div>
+</dialog>
+<div id="announce" role="status" class="sr"></div>
+
+<script type="application/json" id="guide">@@DATA@@</script>
+<script>@@SITE@@</script>

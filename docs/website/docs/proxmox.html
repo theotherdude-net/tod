@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proxmox VE · The Other Dude</title>
+<meta name="description" content="Monitor nodes, VMs and containers with a read-only token.">
+<link rel="canonical" href="https://theotherdude.net/docs/proxmox.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script src="../appearance.js"></script>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-mono-v20-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../palette.css">
+<link rel="stylesheet" href="../palette-system.css">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+<button type="button" class="menu" popovertarget="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<a class="brand" href="../index.html"><span><svg viewBox="0 0 40 40" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" d="M20 2 38 20 20 38 2 20Z M20 9 31 20 20 31 9 20Z"/><path fill="currentColor" d="m20 13 2.7 4.3L27 20l-4.3 2.7L20 27l-2.7-4.3L13 20l4.3-2.7z"/></svg></span>The Other Dude</a>
+</header>
+<nav id="nav" class="sidebar" popover aria-label="Site">
+<p id="nav-0">Product</p>
+<ul aria-labelledby="nav-0">
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../index.html#install">Install</a></li>
+<li><a href="../index.html#pricing">License and price</a></li>
+<li><a href="../index.html#help">Help</a></li>
+<li><a href="https://github.com/theotherdude-net/tod">Source code</a></li>
+</ul>
+<p id="nav-1">Manual</p>
+<ul aria-labelledby="nav-1">
+<li><a href="../docs.html">Contents</a></li>
+</ul>
+<p id="nav-2">Set up</p>
+<ul aria-labelledby="nav-2">
+<li><a href="quickstart.html">Quick start</a></li>
+<li><a href="https.html">HTTPS</a></li>
+<li><a href="install-and-upgrade.html">Install and upgrade</a></li>
+<li><a href="release-notes.html">Release notes</a></li>
+<li><a href="deployment.html">Deployment guide</a></li>
+<li><a href="configuration.html">Configuration</a></li>
+</ul>
+<p id="nav-3">Everyday work</p>
+<ul aria-labelledby="nav-3">
+<li><a href="devices.html">Devices and sites</a></li>
+<li><a href="alerts.html">Alerts</a></li>
+<li><a href="incidents.html">Incidents</a></li>
+<li><a href="link-health.html">Link health</a></li>
+<li><a href="remote-access.html">Remote access</a></li>
+<li><a href="terminal.html">Operator terminal</a></li>
+<li><a href="logs-and-traps.html">Logs and traps</a></li>
+<li><a href="traffic-flows.html">Traffic flows</a></li>
+<li><a href="firmware.html">Firmware</a></li>
+<li><a href="configuration-comparison.html">Compare backups</a></li>
+<li><a href="scheduled-backups.html">Scheduled backups</a></li>
+<li><a href="user-guide.html">User guide</a></li>
+</ul>
+<p id="nav-4">Connect</p>
+<ul aria-labelledby="nav-4">
+<li><a href="unifi.html">UniFi</a></li>
+<li><a href="proxmox.html" aria-current="page">Proxmox VE</a></li>
+<li><a href="local-agent.html">Local AI companion (experimental)</a></li>
+<li><a href="remote-agent.html">Remote agent</a></li>
+<li><a href="downstream-monitoring.html">Devices behind a gateway</a></li>
+<li><a href="wireguard-services.html">WireGuard forwarding</a></li>
+<li><a href="dude-import.html">Import from The Dude</a></li>
+</ul>
+<p id="nav-5">Administer</p>
+<ul aria-labelledby="nav-5">
+<li><a href="collector.html">Collector</a></li>
+<li><a href="telemetry-recovery.html">Telemetry recovery</a></li>
+<li><a href="capacity-forecast.html">Capacity forecast</a></li>
+<li><a href="security.html">Security model</a></li>
+<li><a href="licensing.html">Licensing</a></li>
+</ul>
+<p id="nav-6">API</p>
+<ul aria-labelledby="nav-6">
+<li><a href="api.html">API reference</a></li>
+<li><a href="api-keys.html">API keys</a></li>
+<li><a href="api-key-routes.html">API key permissions</a></li>
+</ul>
+</nav>
+<main id="main">
+<article class="prose">
+<h1 id="monitor-proxmox-ve">Monitor Proxmox VE</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#give-tod-read-access">Give TOD read access</a></li><li><a href="#connect-with-the-wizard">Connect with the wizard</a></li><li><a href="#fleet-and-guest-alerts">Fleet and guest alerts</a></li><li><a href="#alternative-file-setup">Alternative file setup</a></li><li><a href="#check-the-result">Check the result</a></li><li><a href="#for-your-agent">For your agent</a></li></ul></details>
+<p>Choose a cluster and the nodes or guests you want to monitor. TOD reads a snapshot from the Proxmox VE HTTPS API every five minutes.</p>
+<p>Each poll makes one read-only request to <code>GET /api2/<wbr>json/<wbr>cluster/<wbr>resources</code>. No SSH login, guest agent, SNMP configuration or software installation on the hypervisor is required for polling.</p>
+<h2 id="give-tod-read-access">Give TOD read access</h2>
+<ol>
+<li>In Proxmox VE, create a dedicated account in the PVE realm under <strong>Datacenter → Permissions → Users</strong>. It does not need an interactive login for token polling.</li>
+<li>Create a role with <code>Sys.Audit</code>, <code>VM.Audit</code> and <code>Datastore.<wbr>Audit</code>. Grant it to the user on the intended objects. For full cluster monitoring, use the root path with propagation. A narrower grant limits what the integration sees.</li>
+<li>Create an API token for that user with privilege separation enabled. Grant the same read-only role to the token on the selected paths. Proxmox checks both sets of permissions. See <a href="https://pve.proxmox.com/pve-docs/chapter-pveum.html">Proxmox user management</a>.</li>
+<li>Copy the token ID and value to a password manager. Use the format <code>USER@<wbr>REALM!TOKENID=<wbr>VALUE</code> without the HTTP header prefix. Keep the token out of Compose environment variables, source control, chat, screenshots and shell history.</li>
+<li>For a cluster-issued certificate, obtain the public cluster CA from a trusted administrator. Use a DNS name or IP address in the server certificate. TOD verifies HTTPS and rejects redirects. Never copy a CA private key.</li>
+</ol>
+<h2 id="connect-with-the-wizard">Connect with the wizard</h2>
+<p>Complete the TOD 10 migration before connecting a cluster. Sign in as a super admin over HTTPS or localhost. Select the destination organization first. Everyone with device access in this organization can see the entries you enroll.</p>
+<ol>
+<li>Open <strong>Connected services → Connect Proxmox VE</strong>. Enter a cluster name and an HTTPS origin such as <code>https://pve.<wbr>example.<wbr>org:8006</code>. Leave off the API path.</li>
+<li>Paste the combined token and, if needed, the public CA certificate in PEM format. Select <strong>Test connection</strong>. Check the visible inventory and organization. This preview does not save the token.</li>
+<li>Select <strong>Connect and choose devices</strong>. TOD checks access again and encrypts the token with the organization's OpenBao Transit key. The cluster now polls every five minutes. Closing at this step leaves it connected without enrolling any fleet devices.</li>
+<li>Choose nodes, VMs and containers, then select <strong>Save fleet</strong>. You can return through <strong>Manage fleet</strong> on the cluster row. Storage remains under <strong>View resources</strong>.</li>
+</ol>
+<p><strong>Connection settings</strong> lets you replace a wizard-managed token. Re-enter the same origin and any required CA. Verify a successful sync before revoking the old token. To disconnect, remove enrolled entries from TOD first, select <strong>Disconnect</strong>, then revoke the token in Proxmox. File-managed connections use the server configuration below for rotation and disconnection. They also support <strong>Manage fleet</strong> when monitoring is enabled.</p>
+<h2 id="fleet-and-guest-alerts">Fleet and guest alerts</h2>
+<p>Open <strong>Devices</strong> and filter by <strong>Proxmox VE</strong>. Select a device for observed state, history, utilization and alerts. Guest traffic appears when counter samples permit. An empty IP is expected because the cluster inventory does not provide guest management addresses. If you enroll the host too, TOD uses it as the guest's upstream device and updates that relationship after migration. Names are assigned on enrollment. Removing an entry affects TOD only.</p>
+<p>On <strong>Traffic</strong>, <strong>Proxmox network</strong> shows aggregate receive and transmit rates for the resource. Each chart interval displays the average and the visibility threshold uses the peak observed rate. A host or guest without usable counters can still report CPU and memory. Missing traffic samples do not imply zero traffic.</p>
+<p>Enable <strong>Alert if stopped</strong> separately for each VM or container expected to run continuously. A reported stopped, paused or suspended state opens a critical in-app alert under <strong>Alerts → Active</strong>. The first such reading can occur during enrollment. Repeated readings keep one event open. A running reading or disabling the option resolves it. A failed poll, missing guest or unknown state cannot open or clear a stopped-guest incident. Maintenance suppression prevents new incidents. This check uses state reported by the cluster and does not test services inside the guest.</p>
+<h3 id="email-and-https-webhooks">Email and HTTPS webhooks</h3>
+<p>In the same organization, open <strong>Alert Rules → Notification Channels</strong>. Add an email channel, an HTTPS webhook or both. Have the server administrator approve each destination in <code>NOTIFICATION_<wbr>DESTINATIONS</code> using the organization UUID and exact origin. For private DNS receivers, include the approved IP addresses. See <a href="deployment.html#trust-settings-for-the-9124-security-patch">notification destination settings</a>. Use <strong>Test</strong> on each channel before enabling guest alerts.</p>
+<p>Each enrolled guest with <strong>Alert if stopped</strong> enabled uses all of that organization's email and webhook channels. There is no separate threshold rule or per-guest recipient list. TOD sends one firing notification per channel when it opens the incident, then one recovery notification when the guest reports running again. Disabling the switch closes an incident silently. An unknown state or repeated reading sends nothing.</p>
+<p>Webhook payloads include <code>metric=<wbr>proxmox_<wbr>guest_<wbr>stopped</code>, <code>status</code> (firing or resolved), device name and ID, the observed state in <code>value</code>, the expected state in <code>threshold</code> and the transition timestamp. Delivery is best effort after the database commit. Check the API logs if an alert appears in TOD without a notification. Failed deliveries do not roll back the incident or retry on unchanged readings.</p>
+<h2 id="alternative-file-setup">Alternative file setup</h2>
+<p>Place the combined token on one line in a private file owned by the API service user with mode 0600.</p>
+<p>Choose a new UUID for the integration and the existing UUID of the destination organization. Use one binding per cluster. Keep its ID stable across restarts. Configure separate tokens and IDs for different customers. A scoped account may see only part of a cluster. Make sure the intended organization is allowed to see every resource the token can read.</p>
+<p>Example <code>clusters.<wbr>json</code> in a private directory outside the checkout</p>
+<pre><code><span>[
+</span><span>  {
+</span><span>    "id": "00000000-0000-4000-8000-000000000005",
+</span><span>    "tenant_id": "00000000-0000-4000-8000-000000000001",
+</span><span>    "label": "Office virtualization",
+</span><span>    "origin": "https://pve.example.org:8006",
+</span><span>    "token_file": "/run/tod-pve/office.token",
+</span><span>    "ca_file": "/run/tod-pve/office-ca.pem",
+</span><span>    "monitor": true
+</span><span>  }
+</span><span>]
+</span></code></pre>
+<p>Omit <code>ca_file</code> for a certificate trusted by the API host. Use absolute paths inside the API container. The optional setting <code>monitor: false</code> allows live inventory preview through the API without scheduled polling. The origin must have no credentials, query string or API path.</p>
+<p>Example Compose override</p>
+<pre><code><span>services:
+</span><span>  api:
+</span><span>    environment:
+</span><span>      TOD_PROXMOX_FILE: /run/tod-pve/clusters.json
+</span><span>    volumes:
+</span><span>      - /etc/tod/proxmox:/run/tod-pve:ro
+</span></code></pre>
+<p>Recreate the API service with your existing Compose files and the override. Keep the private directory readable by the API user. Every API replica needs the same mounts. The scheduled monitor checks bindings every five minutes. To rotate a token, replace the private file atomically, verify a successful sync and revoke the old token. To disconnect, remove the binding and revoke its token in Proxmox. Observations expire after seven days.</p>
+<h2 id="check-the-result">Check the result</h2>
+<p>As an organization administrator, open <strong>Connected services → Proxmox VE → View resources</strong>. Choose a resource to see its history. Filter by name, host, resource type or ID. <strong>Settings → Device credentials</strong> identifies server-managed connections without displaying secrets.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Resource</th><th scope="col">What to expect</th></tr></thead><tbody><tr><td>Node</td><td>Status, CPU, memory, uptime and disk usage</td></tr><tr><td>QEMU VM or LXC container</td><td>Host, current state, provisioned disk, RAM capacity, CPU, memory, uptime and guest network rates when reported</td></tr><tr><td>Storage</td><td>Used space, capacity and utilization history by host and storage ID</td></tr></tbody></table></div>
+<p>Guest disk capacity does not measure free space inside the guest. Shared storage may appear on several hosts. Do not sum those entries as independent capacity. Templates and network objects are excluded. Stopped guests remain visible. Unknown measurements appear as gaps. Guest RX and TX come from cumulative byte counters. Wait for two successful polls. Counter resets, host changes and long gaps interrupt rate calculation.</p>
+<p>A failed sync keeps the last inventory and shows the error and last successful timestamp. When access is denied, check both ACLs. For a TLS error, check the CA mount and certificate name. For a missing guest, check its permissions and whether it is a template. A current sync confirms that the API responded, not that every guest is running.</p>
+<p>TOD does not expose power, console or configuration actions. Limits are 100 bindings per file, 5,000 resources per cluster and an 8 MiB API response. Do not reuse an integration ID for a different cluster. A reused guest VMID in the same cluster can share history with the old guest.</p>
+<h2 id="for-your-agent">For your agent</h2>
+<blockquote><p>Configure read-only Proxmox VE monitoring in TOD 10. Confirm the organization, allowed cluster objects and trusted HTTPS origin. Use a separate privilege-separated token. Use the wizard or the documented private file mount. Confirm which resources to enroll and which guests should always run. Compare node, guest and storage counts to Proxmox. Verify two successive samples and report missing metrics. Leave the hypervisor, guests, firewall and existing integrations unchanged except for explicitly authorized monitoring access.</p></blockquote>
+<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/10/proxmox.md">Source of this page</a></p>
+</article>
+</main>
+</body>
+</html>

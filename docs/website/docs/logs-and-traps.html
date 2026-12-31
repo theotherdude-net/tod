@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logs and traps · The Other Dude</title>
+<meta name="description" content="Store syslog and SNMP traps and read them per device.">
+<link rel="canonical" href="https://theotherdude.net/docs/logs-and-traps.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script src="../appearance.js"></script>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-mono-v20-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../palette.css">
+<link rel="stylesheet" href="../palette-system.css">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+<button type="button" class="menu" popovertarget="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<a class="brand" href="../index.html"><span><svg viewBox="0 0 40 40" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" d="M20 2 38 20 20 38 2 20Z M20 9 31 20 20 31 9 20Z"/><path fill="currentColor" d="m20 13 2.7 4.3L27 20l-4.3 2.7L20 27l-2.7-4.3L13 20l4.3-2.7z"/></svg></span>The Other Dude</a>
+</header>
+<nav id="nav" class="sidebar" popover aria-label="Site">
+<p id="nav-0">Product</p>
+<ul aria-labelledby="nav-0">
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../index.html#install">Install</a></li>
+<li><a href="../index.html#pricing">License and price</a></li>
+<li><a href="../index.html#help">Help</a></li>
+<li><a href="https://github.com/theotherdude-net/tod">Source code</a></li>
+</ul>
+<p id="nav-1">Manual</p>
+<ul aria-labelledby="nav-1">
+<li><a href="../docs.html">Contents</a></li>
+</ul>
+<p id="nav-2">Set up</p>
+<ul aria-labelledby="nav-2">
+<li><a href="quickstart.html">Quick start</a></li>
+<li><a href="https.html">HTTPS</a></li>
+<li><a href="install-and-upgrade.html">Install and upgrade</a></li>
+<li><a href="release-notes.html">Release notes</a></li>
+<li><a href="deployment.html">Deployment guide</a></li>
+<li><a href="configuration.html">Configuration</a></li>
+</ul>
+<p id="nav-3">Everyday work</p>
+<ul aria-labelledby="nav-3">
+<li><a href="devices.html">Devices and sites</a></li>
+<li><a href="alerts.html">Alerts</a></li>
+<li><a href="incidents.html">Incidents</a></li>
+<li><a href="link-health.html">Link health</a></li>
+<li><a href="remote-access.html">Remote access</a></li>
+<li><a href="terminal.html">Operator terminal</a></li>
+<li><a href="logs-and-traps.html" aria-current="page">Logs and traps</a></li>
+<li><a href="traffic-flows.html">Traffic flows</a></li>
+<li><a href="firmware.html">Firmware</a></li>
+<li><a href="configuration-comparison.html">Compare backups</a></li>
+<li><a href="scheduled-backups.html">Scheduled backups</a></li>
+<li><a href="user-guide.html">User guide</a></li>
+</ul>
+<p id="nav-4">Connect</p>
+<ul aria-labelledby="nav-4">
+<li><a href="unifi.html">UniFi</a></li>
+<li><a href="proxmox.html">Proxmox VE</a></li>
+<li><a href="local-agent.html">Local AI companion (experimental)</a></li>
+<li><a href="remote-agent.html">Remote agent</a></li>
+<li><a href="downstream-monitoring.html">Devices behind a gateway</a></li>
+<li><a href="wireguard-services.html">WireGuard forwarding</a></li>
+<li><a href="dude-import.html">Import from The Dude</a></li>
+</ul>
+<p id="nav-5">Administer</p>
+<ul aria-labelledby="nav-5">
+<li><a href="collector.html">Collector</a></li>
+<li><a href="telemetry-recovery.html">Telemetry recovery</a></li>
+<li><a href="capacity-forecast.html">Capacity forecast</a></li>
+<li><a href="security.html">Security model</a></li>
+<li><a href="licensing.html">Licensing</a></li>
+</ul>
+<p id="nav-6">API</p>
+<ul aria-labelledby="nav-6">
+<li><a href="api.html">API reference</a></li>
+<li><a href="api-keys.html">API keys</a></li>
+<li><a href="api-key-routes.html">API key permissions</a></li>
+</ul>
+</nav>
+<main id="main">
+<article class="prose">
+<h1 id="receive-logs-and-traps">Receive logs and traps</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#send-logs-and-traps-from-a-router">Send logs and traps from a router</a></li><li><a href="#read-stored-logs">Read stored logs</a></li><li><a href="#check-source-health">Check source health</a></li><li><a href="#change-how-long-events-are-kept">Change how long events are kept</a></li><li><a href="#limits">Limits</a></li><li><a href="#reference">Reference</a></li></ul></details>
+<p>Use this page to have a router send its syslog messages and SNMP traps to TOD, and to read them later on the device's <strong>Logs</strong> tab. TOD stores what arrives. Traps and log messages do not open alerts in this version.</p>
+<p>This needs the optional collector, which is off by default. Open <strong>Connected services</strong> from the gear. It is for organization administrators and super admins. If it has no <strong>Logs, traps and flows</strong> section, the collector is off: a system administrator turns it on as described in <a href="collector.html">run the collector</a>.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">You are</th><th scope="col">You can</th></tr></thead><tbody><tr><td>Any member of the organization</td><td>Read stored logs and traps for a device</td></tr><tr><td>Organization administrator</td><td>Open <strong>Connected services</strong>, see source health, change retention</td></tr><tr><td>Super admin</td><td>See senders that are not assigned, assign and remove them</td></tr></tbody></table></div>
+<h2 id="send-logs-and-traps-from-a-router">Send logs and traps from a router</h2>
+<p>A router is a <em>sender</em>. TOD stores nothing from a sender until it is assigned to one device. The steps below are for a router that sends straight to the collector's own address (the <em>local listener</em>). Check <a href="#other-ways-in">Other ways in</a> before planning remote access.</p>
+<ol>
+<li>Open <strong>Connected services → Logs, traps and flows → RouterOS setup commands</strong>. Enter the address the router will send to. This is the collector address your system administrator chose. Change the syslog port only if you were given a different one.</li>
+<li>Run the printed commands on the router yourself. TOD does not change the router. For the address <code>192.0.2.10</code> they are:
+<pre><code><span>/system logging action add name=tod target=remote remote=192.0.2.10 remote-port=514 remote-protocol=udp remote-log-format=syslog syslog-time-format=iso8601
+</span><span>/system logging add action=tod topics=info
+</span><span>/system logging add action=tod topics=warning
+</span><span>/system logging add action=tod topics=error
+</span><span>/system logging add action=tod topics=critical
+</span><span>/snmp set enabled=yes trap-target=192.0.2.10 trap-version=2 trap-generators=interfaces,start-trap
+</span></code></pre>
+The commands are written for RouterOS 7 and were not run against a router as printed. Confirm the options on yours.</li>
+<li>As a super admin, stay on <strong>Connected services</strong>. Once the router has sent something, its address appears under <strong>Senders on the local listener</strong> with the listener name and a packet count. The page shows five at first. Choose <strong>Show all senders</strong> for the rest, or type an address or device name. Assigned senders are listed too, up to five; past that, choose <strong>Show assigned senders</strong>. The list refreshes every 30 seconds. Syslog and traps arrive on different listeners, so the same address appears once for <code>syslog</code> and once for <code>trap</code>.</li>
+<li>Choose <strong>Assign</strong> beside the address, then type part of the device's name or address and pick it from the list. A device at the same address is listed first. The dialog names the organization that will own everything this address sends. Confirm with the button, which reads <strong>Assign to</strong> and the organization's name, or <strong>Assign sender</strong> while the name is not known yet. Do this for each listener you want to keep.</li>
+<li>Tell the system administrator that assignments changed. The collector cannot pass on what a newly assigned sender sends until the administrator has <a href="collector.html#turn-the-collector-on">updated the broker grants</a>. TOD does not do this by itself.</li>
+</ol>
+<p>An address does not prove who sent a UDP packet. Assigning it gives everything that address sends on that listener to this organization. Assign only senders on a network you control.</p>
+<h3 id="what-you-should-see">What you should see</h3>
+<ul>
+<li>The <strong>Syslog</strong> or <strong>SNMP traps</strong> row counts one more assigned sender and reads <strong>Listening</strong>.</li>
+<li>After the next message arrives, the row reads <strong>Receiving</strong> and shows <strong>Last event</strong> with a time.</li>
+<li>The device's <strong>Logs</strong> tab opens on <strong>Stored</strong> and lists the events.</li>
+</ul>
+<h3 id="when-it-does-not-work">When it does not work</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">What you see</th><th scope="col">What it means</th><th scope="col">What to do</th></tr></thead><tbody><tr><td>No <strong>Logs, traps and flows</strong> section</td><td>The collector is off.</td><td>Ask the system administrator.</td></tr><tr><td>"Log, trap and flow status could not be read. Reload to try again."</td><td>The status could not be loaded. This is not the same as the collector being off.</td><td>Reload the page.</td></tr><tr><td>"Could not refresh. Showing what TOD reported at …"</td><td>The last refresh failed and you are looking at older figures.</td><td>Wait for the next refresh or reload.</td></tr><tr><td>The router's address never appears under <strong>Senders on the local listener</strong></td><td>Nothing from that address reached the listener, or you are not a super admin. Only super admins see this list.</td><td>Check the address and port on the router, and any firewall between the router and TOD.</td></tr><tr><td>A private bridge address appears, not the router's</td><td>Docker replaced the real sender address. This happens when a packet is sent from the Docker host itself, and for every sender on Docker Desktop or OrbStack. TOD will not store these even if you assign the address.</td><td>Route the original sender to a collector that preserves its address. Leave any shared bridge address unassigned.</td></tr><tr><td>The row stays on <strong>Listening</strong></td><td>A sender is assigned, and no event was stored in the last 24 hours. Either nothing arrived, or the broker grants were not updated after you assigned the sender. In the second case drops are counted with the reason "Could not be passed on for storage".</td><td>Make the router log something. If the row does not change, ask the system administrator to update the broker grants.</td></tr><tr><td>"No collector report since …" above the rows</td><td>A sender is assigned and the collector has not reported for two minutes. <strong>Listening</strong> then describes the assignment, not a running collector.</td><td>Ask the system administrator to check the collector.</td></tr><tr><td>"This sender is already assigned on this listener."</td><td>One address can have one assignment per listener.</td><td>Remove the existing assignment first if it is wrong.</td></tr></tbody></table></div>
+<p>To stop storing a sender, choose <strong>Remove</strong> beside its assignment. New packets from that address are no longer stored. Events already stored remain.</p>
+<h3 id="other-ways-in">Other ways in</h3>
+<p>For remote sites, route the router to the central collector over a trusted network that preserves its source address. Keep SNMP v1 and v2c traps on trusted paths. They carry no proof of origin and TOD does not check the community string.</p>
+<p><a href="collector.html#remote-agent-receipt">Remote agent receipt</a> and <a href="wireguard-services.html#device-initiated-telemetry">collector forwarding through the managed VPN</a> are experimental. This version has no supported way to create the required sender assignments. Pairing an agent or enabling a tunnel alone cannot authorize a sender.</p>
+<h2 id="read-stored-logs">Read stored logs</h2>
+<ol>
+<li>Open the device and choose <strong>Logs</strong>. With the collector on, the tab opens on <strong>Stored</strong>. <strong>On router</strong> is the live read from the router, as in earlier versions.
+A device that TOD only monitors over SNMP has no <strong>On router</strong> choice, because TOD cannot read that device's own log. Its <strong>Logs</strong> section shows only the syslog and traps the device sent to TOD. With the collector off it says "This TOD server is not storing syslog or traps, so there is nothing to show for this device." If the status cannot be loaded it says "Stored logs could not be read. Reload to try again."</li>
+<li>Narrow the list with <strong>Search messages</strong>, the time range (last hour to last 90 days), the source (syslog or SNMP traps) and the minimum severity.</li>
+<li>Choose <strong>Load older</strong> for the next page. Choose <strong>Refresh</strong> to read again. The list never refreshes on its own.</li>
+</ol>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Column</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>Received</td><td>When TOD received the event. The list is ordered by this time, newest first.</td></tr><tr><td>Device time</td><td>The time the device wrote, if it sent one. A badge such as "device clock 5 min behind" appears when it differs from receipt by a minute or more.</td></tr><tr><td>Severity</td><td>From the syslog priority, or worked out from the RouterOS topic. A dash means the event has none.</td></tr><tr><td>Program</td><td>For RouterOS this is usually the topic list.</td></tr><tr><td>Message</td><td>The text as the device sent it. <strong>truncated</strong> marks an event that was cut to fit the limits.</td></tr></tbody></table></div>
+<p>For a trap, <strong>Trap variables</strong> opens the trap OID and each variable with its OID, name, type and value. Names come from the MIB files bundled with TOD. A dash means no bundled MIB names that OID. Operators cannot add MIB files for trap naming in this version.</p>
+<p>Things to know when searching:</p>
+<ul>
+<li>Search finds the text anywhere in the message, ignoring case. It needs 2 to 80 characters. <code>%</code> and <code>_</code> are ordinary characters.</li>
+<li>A search examines the newest 100,000 events that pass the other filters and then stops. When that happens you see "Searched back to …" and a <strong>Search older</strong> button. An empty list at that point does not mean there are no matches. Only "No stored events match in this range." means the whole range was read.</li>
+<li>Choosing a minimum severity hides events that have no severity.</li>
+<li>"The search took too long" means the request ran over five seconds. Choose a shorter time range.</li>
+</ul>
+<p>If TOD knows it lost events in the last 24 hours, a box headed "Events may be missing." lists the periods. Each line ends "· from this device" or "· for the whole organization". Loss counted for another device is not shown here. Loss is the organization's when TOD has no device recorded for it: events removed at the storage limit, events a remote agent dropped from its own queue, and events dropped after their assignment changed. See <a href="#what-dropped-means">What "dropped" means</a>.</p>
+<p>Stored text is shown exactly as the device sent it and can contain passwords or keys that a device logged. Reading is recorded in the audit log as <code>telemetry_<wbr>events_<wbr>read</code>, at most once per reader per organization per 15 minutes. The record holds who and when, never the search text.</p>
+<p>In the terminal, select a device and press <strong>o</strong> for its stored events of the last 24 hours. <strong>/</strong> searches, <strong>↓</strong> at the end of the list reads older events and <strong>r</strong> reloads. Known loss is shown under the title as in the web app: "Events may be missing.", then up to three periods, then how many more there are. "Loss could not be read." means the server did not say, for example because it is an older version.</p>
+<h2 id="check-source-health">Check source health</h2>
+<p><strong>Connected services → Logs, traps and flows</strong> has one row each for syslog, SNMP traps and traffic flows.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">State</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>Not configured</td><td>No sender is assigned to this organization for that source.</td></tr><tr><td>Listening</td><td>At least one sender is assigned, and no event arrived in the last 24 hours.</td></tr><tr><td>Receiving</td><td>An event arrived in the last 24 hours.</td></tr></tbody></table></div>
+<p>Each row also shows the number of assigned senders, the last event, events stored today and yesterday (by UTC day), events dropped in the last 24 hours when there are any, storage used against its limit in MiB or GiB, and how many days events are kept. The <strong>Retention</strong> button is shown to organization administrators and super admins.</p>
+<h3 id="what-dropped-means">What "dropped" means</h3>
+<p>A dropped event is one that reached TOD and that TOD then discarded, or stored and later removed to stay within the storage limit. TOD counted it, so it can tell you.</p>
+<p>It does not include UDP packets lost on the network before they reached TOD. Nothing can count those. A row with no drops is not proof that every message arrived.</p>
+<p>The banner on the <strong>Logs</strong> tab gives a reason in words for each period. The API gives the code.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Reason shown</th><th scope="col">Code in the API</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>This sender went over its rate limit</td><td><code>rate_limit</code></td><td>The device or the organization sent faster than the collector accepts. The limits are 1,000 datagrams a second for an organization and 200 a second for one device, after a burst of 2,000. A flow exporter is also limited by flow records a second. See <a href="traffic-flows.html#limits">Traffic flows</a>.</td></tr><tr><td>Too much data a second from this organization</td><td><code>byte_limit</code></td><td>The organization passed 1 MiB of event data in one second.</td></tr><tr><td>The collector was busy</td><td><code>overload</code></td><td>The collector's queue was full.</td></tr><tr><td>Could not be passed on for storage</td><td><code>publish_<wbr>failed</code></td><td>The collector could not hand events to the broker after three attempts. The usual cause is a sender assigned without updated broker grants.</td></tr><tr><td>Could not be read</td><td><code>invalid</code></td><td>The datagram could not be read, or it was of a kind TOD does not accept, such as an SNMPv3 trap. Also a batch of events that storage refused five times.</td></tr><tr><td>SNMP informs are not supported</td><td><code>unsupported_<wbr>inform</code></td><td>The device sent an SNMP inform. TOD does not answer informs, so the device retries and then gives up. Send traps.</td></tr><tr><td>Arrived after the assignment changed</td><td><code>stale</code></td><td>A batch of events no longer matched its assignment when it was stored, for example because the assignment was changed while the batch waited.</td></tr><tr><td>Removed at the storage limit</td><td><code>storage_<wbr>limit</code></td><td>Stored events were removed, oldest day first, to stay within the storage limit.</td></tr></tbody></table></div>
+<p>Other reasons can appear, and a reason without words is shown as its code. Events a remote agent dropped from its own queue are counted in the same figure.</p>
+<p>Loss that TOD cannot tie to one organization is not in the organization's figure. One example is a batch whose assignment was removed while it waited: ownership can no longer be shown. A system administrator can read totals by source and reason from the <code>tod_<wbr>collector_<wbr>dropped_<wbr>total</code> metric.</p>
+<h2 id="change-how-long-events-are-kept">Change how long events are kept</h2>
+<p>Each source keeps its events for 30 days unless you change it.</p>
+<ol>
+<li>As an organization administrator, open <strong>Connected services → Logs, traps and flows</strong> and choose <strong>Retention</strong> on the row.</li>
+<li>Enter 1 to 90 days and choose <strong>Save</strong>.</li>
+<li>If the shorter period would delete stored events, TOD first shows how many and the date before which they go. Choose <strong>Delete and save</strong> to continue. This cannot be undone.</li>
+</ol>
+<p>Deletion happens at the next hourly cleanup, not at once. Every change is in the audit log.</p>
+<p>Each source also has a storage limit of 2 GiB per organization. When a source is over its limit after old events have expired, TOD removes its oldest day first and counts the removed events as dropped. A full store therefore keeps fewer days than the retention period says. This version has no screen or API to change the limit.</p>
+<h2 id="limits">Limits</h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Limit</th><th scope="col">Value</th></tr></thead><tbody><tr><td>Transport</td><td>UDP only. Syslog over TCP or TLS is not accepted.</td></tr><tr><td>Traps</td><td>SNMP v1 and v2c. SNMPv3 traps and informs are not accepted.</td></tr><tr><td>Datagram</td><td>8,192 bytes read</td></tr><tr><td>Message text</td><td>2,048 characters</td></tr><tr><td>Syslog attributes</td><td>32, each up to 512 characters</td></tr><tr><td>Trap variable value</td><td>256 bytes, and about 5,500 bytes of variables for one trap</td></tr><tr><td>Retention</td><td>1 to 90 days, default 30</td></tr><tr><td>Storage</td><td>2 GiB per source per organization</td></tr><tr><td>Search</td><td>Newest 100,000 events per request, 5 seconds</td></tr><tr><td>Time range</td><td>Up to 90 days</td></tr></tbody></table></div>
+<p>What was checked: the syslog forms were checked against datagrams captured from RouterOS 7.25.3 (CHR) in each <code>remote-log-format</code> setting. Other RouterOS versions were not captured.</p>
+<h2 id="reference">Reference</h2>
+<h3 id="syslog-formats">Syslog formats</h3>
+<p>The collector reads one syslog message per UDP datagram. It never rejects a message for its format. Text it cannot interpret is stored whole as the message.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Format</th><th scope="col">RouterOS setting</th><th scope="col">What is read</th></tr></thead><tbody><tr><td>RouterOS default</td><td><code>remote-log-format=<wbr>default</code></td><td>Topics as the program, then the message. No time and no host name are sent.</td></tr><tr><td>BSD syslog</td><td><code>remote-log-format=<wbr>syslog</code></td><td>Priority, time, host name, message</td></tr><tr><td>CEF</td><td><code>remote-log-format=<wbr>cef</code></td><td>Topics as the program, <code>msg</code> as the message, other fields as attributes</td></tr><tr><td>RFC 5424</td><td>Not sent by RouterOS</td><td>Priority, time, host, application, process ID, message ID, message</td></tr></tbody></table></div>
+<p>The setup commands use <code>remote-log-format=<wbr>syslog</code> with <code>syslog-time-format=<wbr>iso8601</code>. In that format the router sends no topics unless <code>add-topics-string=<wbr>yes</code> is set on the logging action. With that set, a list of two or more topics, such as <code>system,info</code>, becomes the program. A single topic is not told apart from an ordinary first word and stays in the message.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Subject</th><th scope="col">Rule</th></tr></thead><tbody><tr><td>Identity</td><td>The host name inside a message is stored as the <code>host</code> attribute. It never selects the device or the organization. The assignment does.</td></tr><tr><td>Time</td><td>Events are ordered by the time TOD received them. The device's own time is kept as text. It also becomes a timestamp, with a drift in seconds, when the message carries a UTC offset. Offsets written as <code>+02:00</code>, <code>+0200</code> and <code>Z</code> are accepted. A BSD time has no year or zone, and this version has no per-device zone setting, so BSD times stay text. The exact ISO 8601 form RouterOS sends has not been confirmed against a router.</td></tr><tr><td>Severity</td><td>Taken from the syslog priority when present. Otherwise from the CEF severity (<code>Low</code> 6, <code>Medium</code> 4, <code>High</code> 3, <code>Very-High</code> 2). Otherwise from the most severe RouterOS topic: <code>critical</code> 2, <code>error</code> 3, <code>warning</code> 4, <code>info</code> 6, <code>debug</code> 7. RouterOS itself sends <code>error</code> and <code>critical</code> together as severity 3, so the same entry can show 3 in syslog format and 2 in default format.</td></tr><tr><td>Cleaning</td><td>Invalid UTF-8 is replaced. NUL, control characters including terminal escape bytes, and text direction overrides are removed. Tabs and line feeds become spaces.</td></tr><tr><td>Cutting</td><td>The first 8,192 bytes are read. The message is cut at 2,048 characters. At most 32 attributes of 512 characters are kept. Anything cut marks the event as truncated.</td></tr><tr><td>Not interpreted</td><td>A BSD program tag such as <code>sshd[412]:</code> stays in the message. RFC 5424 structured data is stored unparsed as the <code>sd</code> attribute.</td></tr></tbody></table></div>
+<h3 id="snmp-traps">SNMP traps</h3>
+<p>The collector reads SNMP v1 and v2c traps, one per UDP datagram.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Trap</th><th scope="col">Severity</th></tr></thead><tbody><tr><td>Cold start</td><td>4, warning</td></tr><tr><td>Warm start</td><td>5, notice</td></tr><tr><td>Link down</td><td>3, error</td></tr><tr><td>Link up</td><td>5, notice</td></tr><tr><td>Authentication failure</td><td>4, warning</td></tr></tbody></table></div>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Subject</th><th scope="col">Rule</th></tr></thead><tbody><tr><td>Identity</td><td>The assignment selects the device, as for syslog. The community string is not checked, proves nothing and is discarded. It is never stored or logged. The agent address inside a v1 trap is ignored.</td></tr><tr><td>Version 1</td><td>The generic and specific trap numbers are converted to a v2 trap OID as RFC 3584 describes. An enterprise trap becomes <code>&lt;enterprise&gt;.0.<wbr>&lt;specific&gt;</code>.</td></tr><tr><td>Link traps</td><td>Also store <code>if_index</code>, <code>if_name</code> and <code>if_<wbr>oper_<wbr>status</code> when the device sent them. RouterOS 7.25.3 link traps carry the interface index and states and no interface name.</td></tr><tr><td>Other traps</td><td>Stored as <code>Unknown trap</code> without a severity. The trap OID and every variable's OID are kept as sent. When a bundled MIB file names the exact trap OID, the event takes that name, for example <code>topologyChange</code>.</td></tr><tr><td>Variables</td><td>Stored in the order sent as <code>[oid, type, value]</code>. Text that is not valid UTF-8, or that holds control characters, is stored as hexadecimal. A value is cut at 256 bytes. Variables are kept until they fill about 5,500 bytes. Anything cut marks the event as truncated.</td></tr><tr><td>Names</td><td>The <strong>Name</strong> column and the API's <code>oid_names</code> give the bundled MIB name for the trap OID and for each variable, by longest matching prefix, such as <code>ifOperStatus.7</code>. OIDs that no bundled MIB names are left out.</td></tr><tr><td>Refused</td><td>An inform is counted as <code>unsupported_<wbr>inform</code> and not answered. SNMPv3 traps, other SNMP messages and unreadable datagrams are counted as <code>invalid</code>. Nothing from a refused datagram is stored.</td></tr></tbody></table></div>
+<h3 id="api">API</h3>
+<p>These routes return the same data as the screens. The health, retention and sender routes need a personal session and refuse API keys.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Task</th><th scope="col">Route</th><th scope="col">Who</th></tr></thead><tbody><tr><td>Read stored events</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>telemetry/<wbr>events</code></td><td>Any member, or an API key with <code>logs:read</code></td></tr><tr><td>Source health</td><td><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>telemetry/<wbr>sources</code>, with <code>?device_id=</code> for the loss of one device</td><td>Any member</td></tr><tr><td>Change retention</td><td><code>PUT /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>telemetry/<wbr>retention/<wbr>{source}</code> with <code>{"days": 14}</code>, and <code>"confirm": true</code> to accept deletion</td><td>Organization administrator</td></tr><tr><td>Senders that are not assigned</td><td><code>GET /api/<wbr>telemetry/<wbr>unmatched</code></td><td>Super admin</td></tr><tr><td>Assign a sender</td><td><code>POST /api/<wbr>telemetry/<wbr>bindings</code></td><td>Super admin</td></tr><tr><td>Remove an assignment</td><td><code>DELETE /api/<wbr>telemetry/<wbr>bindings/<wbr>{id}</code></td><td>Super admin</td></tr></tbody></table></div>
+<p>No other scope includes <code>logs:read</code>. Grant it knowing that stored text can contain secrets.</p>
+<p>Parameters of the events route:</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Parameter</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>from</code>, <code>to</code></td><td>Time range with a UTC offset. Default: the 24 hours before <code>to</code>, and <code>to</code> defaults to now. At most 90 days.</td></tr><tr><td><code>device_id</code>, <code>site_id</code></td><td>One device or one site of this organization</td></tr><tr><td><code>source</code></td><td><code>syslog</code> or <code>trap</code></td></tr><tr><td><code>severity_max</code></td><td>0 to 7. Returns that severity and anything more severe.</td></tr><tr><td><code>facility</code>, <code>program</code>, <code>match</code></td><td>Exact values. <code>match</code> is <code>agent</code>, <code>vpn</code> or <code>bound</code>.</td></tr><tr><td><code>text</code></td><td>2 to 80 characters found anywhere in the message</td></tr><tr><td><code>limit</code>, <code>cursor</code></td><td>1 to 200 rows, default 50. Pass <code>next</code> from the previous page as <code>cursor</code>. Only <code>next: null</code> means the range is finished.</td></tr><tr><td><code>redacted</code></td><td><code>true</code> replaces values that look like secrets in the message and in every text value of the attributes, and the reply says <code>"redacted": true</code>. The search itself still runs on the stored text. Patterns miss secrets, so treat the result as lower risk, not as safe to publish. See <a href="collector.html#redaction-outside-the-log-view">redaction</a>.</td></tr></tbody></table></div>
+<p>The body for assigning a sender:</p>
+<pre><code><span>{"tenant_id": "…", "device_id": "…", "listener": "syslog", "address": "192.0.2.77"}
+</span></code></pre>
+<p><code>listener</code> is <code>syslog</code>, <code>trap</code>, <code>netflow</code> or <code>sflow</code>. The last two are covered in <a href="traffic-flows.html">traffic flows</a>. Both actions are in the organization's audit log.</p>
+<p>Fields of the events reply that the screens do not name:</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>next</code></td><td>The cursor for the next page, or null when the range is finished</td></tr><tr><td><code>searched_to</code></td><td>The time this request read back to. It equals <code>from</code> once the whole range has been read.</td></tr><tr><td><code>gaps</code></td><td>Up to 50 periods of counted loss in the range asked for, newest first: this device's and the organization's. With <code>source</code>, only that source. Each has <code>source</code>, <code>from</code>, <code>to</code>, <code>dropped</code>, <code>reason</code>, <code>scope</code> and <code>device_id</code>, as in the source health answer.</td></tr><tr><td><code>as_of</code></td><td>When the server answered</td></tr><tr><td><code>match</code></td><td>How the sender was tied to its assignment: <code>bound</code> on the local listener, <code>agent</code> or <code>vpn</code></td></tr><tr><td><code>device_time</code>, <code>device_<wbr>time_<wbr>text</code>, <code>drift_<wbr>seconds</code></td><td>The device's own time as a timestamp when it carried a UTC offset, the same as text, and its difference from receipt</td></tr><tr><td><code>truncated</code></td><td>Something was cut to fit the limits</td></tr><tr><td><code>source_<wbr>address</code></td><td>The address the datagram came from</td></tr><tr><td><code>attributes.<wbr>trap_<wbr>oid</code>, <code>attributes.<wbr>varbinds</code></td><td>The trap OID, and the stored variables as <code>[oid, type, value]</code></td></tr><tr><td><code>attributes.<wbr>varbind_<wbr>count</code></td><td>The number of variables the device sent, which can be more than were stored</td></tr><tr><td><code>oid_names</code></td><td>Bundled MIB names for the OIDs of a trap</td></tr></tbody></table></div>
+<p>Fields of the source health reply:</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>items</code></td><td>One entry per source with <code>state</code>, <code>bindings</code>, <code>last_event</code>, <code>events_today</code>, <code>events_<wbr>yesterday</code>, <code>dropped_24h</code>, <code>storage_<wbr>bytes</code>, <code>storage_<wbr>limit</code> and <code>retention_<wbr>days</code>. For traffic flows the counts are stored rows, not events, and <code>last_event</code> is the exporter's last export.</td></tr><tr><td><code>gaps</code></td><td>Up to 50 periods of counted loss in the last 24 hours, each with <code>source</code>, <code>from</code>, <code>to</code>, <code>dropped</code>, <code>reason</code>, <code>scope</code> and <code>device_id</code>. A null <code>dropped</code> is an unknown number.</td></tr><tr><td><code>gaps[].scope</code>, <code>gaps[].<wbr>device_<wbr>id</code></td><td><code>exporter</code> with the device the loss was counted for, or <code>organization</code> with a null <code>device_id</code>. Loss is the organization's when no device is recorded for it: the storage limit, a remote agent's own queue, and anything dropped after its assignment changed.</td></tr><tr><td><code>collector_<wbr>enabled</code></td><td>Whether the collector is on for this installation. When it is off every source is <code>not_<wbr>configured</code>.</td></tr><tr><td><code>collector_<wbr>seen</code></td><td>The collector's last report. If it is old, <code>listening</code> describes the assignment, not a running collector.</td></tr></tbody></table></div>
+<p>With <code>device_id</code>, <code>gaps</code> and <code>dropped_24h</code> cover that device's loss and the organization's, and leave out other devices. Without it they cover the whole organization. A device ID that is unknown or belongs to another organization returns only the organization's own loss.</p>
+<p>The unmatched list gives a reason for each sender. The web app does not show it.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Reason</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>unknown</code></td><td>No assignment covers this address on this listener.</td></tr><tr><td><code>ambiguous</code></td><td>More than one assignment could claim it. Nothing is guessed.</td></tr><tr><td><code>stale</code></td><td>The collector's copy of the assignments has expired. It stores nothing until it has a current copy.</td></tr><tr><td><code>unverified</code></td><td>The packet did not arrive over the path its assignment names.</td></tr><tr><td><code>hidden</code></td><td>The packet arrived from the collector's own bridge, so the real sender is not known.</td></tr></tbody></table></div>
+<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/10/logs-and-traps.md">Source of this page</a></p>
+</article>
+</main>
+</body>
+</html>

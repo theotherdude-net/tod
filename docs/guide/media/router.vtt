@@ -1,0 +1,138 @@
+WEBVTT
+
+00:00:00.860 --> 00:00:04.880
+Let’s connect a router
+to The Other Dude, V10.
+
+00:00:04.990 --> 00:00:10.320
+Start with the three commands on screen
+and your router open in WinBox.
+
+00:00:10.970 --> 00:00:13.710
+Keep the wizard open beside WinBox.
+
+00:00:13.770 --> 00:00:15.650
+These are sample values.
+
+00:00:16.170 --> 00:00:18.220 line:11%
+Use your own three commands.
+
+00:00:18.280 --> 00:00:22.320 line:11%
+They contain private keys,
+so keep them off shared screens.
+
+00:00:22.870 --> 00:00:26.370 line:11%
+Back up the router and keep
+a second way to sign in.
+
+00:00:27.130 --> 00:00:29.780
+The first line creates the interface.
+
+00:00:29.840 --> 00:00:32.830
+Check that the name and port are free.
+
+00:00:33.300 --> 00:00:36.200 line:11%
+Line two adds the server as a peer.
+
+00:00:36.260 --> 00:00:39.440 line:11%
+Check the address,
+port and tunnel network.
+
+00:00:40.070 --> 00:00:43.530 line:11%
+The third assigns
+the router’s tunnel address.
+
+00:00:44.530 --> 00:00:46.440 line:11%
+Click Copy commands.
+
+00:00:46.520 --> 00:00:47.900 line:11%
+Wait for “Copied.”
+
+00:00:48.650 --> 00:00:51.260 line:11%
+In WinBox, open New Terminal.
+
+00:00:51.320 --> 00:00:54.090 line:11%
+Check the router name at the prompt.
+
+00:00:54.660 --> 00:00:57.510 line:11%
+Right-click. Choose Paste once.
+
+00:00:57.630 --> 00:01:00.580 line:11%
+One paste sends all three commands.
+
+00:01:00.640 --> 00:01:03.940 line:11%
+WinBox can hide the lines
+that contain keys.
+
+00:01:04.000 --> 00:01:08.130 line:11%
+Here you see only line three.
+That’s the tunnel address.
+
+00:01:08.190 --> 00:01:10.180 line:11%
+Don’t paste the block again.
+
+00:01:10.860 --> 00:01:14.160 line:11%
+See the cursor after the address command?
+
+00:01:14.220 --> 00:01:16.580 line:11%
+I still need to press Enter.
+
+00:01:16.660 --> 00:01:20.670 line:11%
+If you already have a fresh prompt,
+skip that step.
+
+00:01:21.210 --> 00:01:26.150
+If there’s an error, stop and check
+what ran before you try again.
+
+00:01:26.900 --> 00:01:29.540 line:11%
+Type this command and press Enter.
+
+00:01:29.780 --> 00:01:32.280 line:11%
+Compare the address with line three.
+
+00:01:32.900 --> 00:01:36.630 line:11%
+To check the first two lines,
+open WireGuard.
+
+00:01:36.690 --> 00:01:39.720 line:11%
+Match the interface name to line one.
+
+00:01:39.930 --> 00:01:44.390 line:11%
+Under Peers, compare the endpoint
+and port with line two.
+
+00:01:45.450 --> 00:01:50.050 line:11%
+Return to The Other Dude and click
+“I’ve pasted the commands.”
+
+00:01:50.700 --> 00:01:55.210 line:11%
+If it keeps waiting,
+check the server address and the UDP port.
+
+00:01:55.770 --> 00:01:57.770 line:11%
+When the router connects,
+
+00:01:57.830 --> 00:01:59.140 line:11%
+click Finish.
+
+00:02:00.020 --> 00:02:05.920 line:11%
+Under VPN, Connected means the tunnel
+had a handshake in the last three minutes.
+
+00:02:06.550 --> 00:02:08.380 line:11%
+Click the router’s name.
+
+00:02:09.150 --> 00:02:11.880
+Check Last seen and the readings here.
+
+00:02:11.940 --> 00:02:14.270
+Give it a minute, then refresh.
+
+00:02:14.720 --> 00:02:17.690
+When the time advances
+and the readings update,
+
+00:02:17.750 --> 00:02:19.960
+you’re monitoring your first router.
+

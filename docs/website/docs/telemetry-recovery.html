@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telemetry recovery · The Other Dude</title>
+<meta name="description" content="What a backup holds, retention and broker permissions.">
+<link rel="canonical" href="https://theotherdude.net/docs/telemetry-recovery.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script src="../appearance.js"></script>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-mono-v20-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../palette.css">
+<link rel="stylesheet" href="../palette-system.css">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+<button type="button" class="menu" popovertarget="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<a class="brand" href="../index.html"><span><svg viewBox="0 0 40 40" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" d="M20 2 38 20 20 38 2 20Z M20 9 31 20 20 31 9 20Z"/><path fill="currentColor" d="m20 13 2.7 4.3L27 20l-4.3 2.7L20 27l-2.7-4.3L13 20l4.3-2.7z"/></svg></span>The Other Dude</a>
+</header>
+<nav id="nav" class="sidebar" popover aria-label="Site">
+<p id="nav-0">Product</p>
+<ul aria-labelledby="nav-0">
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../index.html#install">Install</a></li>
+<li><a href="../index.html#pricing">License and price</a></li>
+<li><a href="../index.html#help">Help</a></li>
+<li><a href="https://github.com/theotherdude-net/tod">Source code</a></li>
+</ul>
+<p id="nav-1">Manual</p>
+<ul aria-labelledby="nav-1">
+<li><a href="../docs.html">Contents</a></li>
+</ul>
+<p id="nav-2">Set up</p>
+<ul aria-labelledby="nav-2">
+<li><a href="quickstart.html">Quick start</a></li>
+<li><a href="https.html">HTTPS</a></li>
+<li><a href="install-and-upgrade.html">Install and upgrade</a></li>
+<li><a href="release-notes.html">Release notes</a></li>
+<li><a href="deployment.html">Deployment guide</a></li>
+<li><a href="configuration.html">Configuration</a></li>
+</ul>
+<p id="nav-3">Everyday work</p>
+<ul aria-labelledby="nav-3">
+<li><a href="devices.html">Devices and sites</a></li>
+<li><a href="alerts.html">Alerts</a></li>
+<li><a href="incidents.html">Incidents</a></li>
+<li><a href="link-health.html">Link health</a></li>
+<li><a href="remote-access.html">Remote access</a></li>
+<li><a href="terminal.html">Operator terminal</a></li>
+<li><a href="logs-and-traps.html">Logs and traps</a></li>
+<li><a href="traffic-flows.html">Traffic flows</a></li>
+<li><a href="firmware.html">Firmware</a></li>
+<li><a href="configuration-comparison.html">Compare backups</a></li>
+<li><a href="scheduled-backups.html">Scheduled backups</a></li>
+<li><a href="user-guide.html">User guide</a></li>
+</ul>
+<p id="nav-4">Connect</p>
+<ul aria-labelledby="nav-4">
+<li><a href="unifi.html">UniFi</a></li>
+<li><a href="proxmox.html">Proxmox VE</a></li>
+<li><a href="local-agent.html">Local AI companion (experimental)</a></li>
+<li><a href="remote-agent.html">Remote agent</a></li>
+<li><a href="downstream-monitoring.html">Devices behind a gateway</a></li>
+<li><a href="wireguard-services.html">WireGuard forwarding</a></li>
+<li><a href="dude-import.html">Import from The Dude</a></li>
+</ul>
+<p id="nav-5">Administer</p>
+<ul aria-labelledby="nav-5">
+<li><a href="collector.html">Collector</a></li>
+<li><a href="telemetry-recovery.html" aria-current="page">Telemetry recovery</a></li>
+<li><a href="capacity-forecast.html">Capacity forecast</a></li>
+<li><a href="security.html">Security model</a></li>
+<li><a href="licensing.html">Licensing</a></li>
+</ul>
+<p id="nav-6">API</p>
+<ul aria-labelledby="nav-6">
+<li><a href="api.html">API reference</a></li>
+<li><a href="api-keys.html">API keys</a></li>
+<li><a href="api-key-routes.html">API key permissions</a></li>
+</ul>
+</nav>
+<main id="main">
+<article class="prose">
+<h1 id="telemetry-storage-and-recovery">Telemetry storage and recovery</h1>
+<p>Schema 068 adds storage only. Installing the migration opens no port. The collector has no database account. The API uses the existing service login for ingestion and the tenant session for operator reads.</p>
+<p>The PostgreSQL dump includes committed events (<code>telemetry_<wbr>events</code>), source assignments (<code>telemetry_<wbr>bindings</code>), retention settings and counters (<code>telemetry_<wbr>retention</code>, <code>telemetry_<wbr>usage</code>), unmatched sender metadata (<code>telemetry_<wbr>unmatched</code>) and last reported collector state (<code>collector_<wbr>health</code>). It excludes network packets, uncommitted events and pending broker messages.</p>
+<p>Schema 069 adds <code>mib_names</code>, the names the bundled MIB files give to trap and variable OIDs. It holds no customer data. The migration loads it from <code>backend/<wbr>mibs/<wbr>names.<wbr>json</code>, the application only reads it, and a restore brings it back with the rest of the dump. Five bundled MIB files (DISMAN-EVENT-MIB, IP-MIB, RFC1213-MIB, TCP-MIB, UDP-MIB) import modules that are not bundled and contribute no names.</p>
+<p>Schema 070 adds <code>flow_minutes</code> and <code>flow_<wbr>exporters</code>, which hold stored traffic flows and what each exporter reported. Schema 071 adds <code>flow_<wbr>interfaces</code>, the link between flow interface numbers and interface names. They are in the same database and the same dump. Downgrading either schema drops its tables.</p>
+<p>Keep ingestion off during recovery. Restore into isolation with matching database and extension versions. Check the migration revision and compare event counts, timestamps and IDs for each organization. Verify that an operator cannot read another organization's data. Confirm site and device assignments, current revocations, retention and storage limits before accepting any traffic. A restored heartbeat is historical. Reconcile pending deliveries separately and record missing or uncertain intervals.</p>
+<p>Deleting a device removes its assignment. Previously committed events keep their organization and lose the device reference. Deleting an organization removes its telemetry. A schema downgrade drops all six tables. To preserve data, stop ingestion, account for pending deliveries, keep a verified copy of the current database and restore the pre-upgrade backup with the matching application version in isolation.</p>
+<h2 id="retention">Retention</h2>
+<p>Cleanup starts about 30 seconds after the API starts and normally runs hourly. Stored events and check results still expire when the collector is off. Keep <code>TOD_<wbr>COLLECTOR</code> consistent across API workers.</p>
+<p>Syslog and trap records expire by UTC receipt time. Each organization has a separate allowance for each source. The defaults are 30 days and 2 GiB per source. Valid retention periods range from 1 to 90 days. Account for indexes, transaction logs, queues, backups and free space separately. The hourly allowance check can lag incoming data.</p>
+<p>After age expiry, an over-limit source loses its oldest UTC day first. The history gap records the day, source and number of removed rows. A partially removed day resumes from its saved cutoff. One worker at a time deletes at most 10,000 records per transaction and stops each run after 60 seconds. Each organization and source gets a turn before a busy source gets another batch. If work remains, cleanup resumes after 15 seconds. Previously committed batches remain in effect after interruption. Only whole chunks older than 90 days qualify for removal.</p>
+<p>Before shortening retention or reducing an allowance, verify the organization, source and backups. Increasing a limit later cannot recover deleted records.</p>
+<h2 id="collector-control-and-broker-permissions">Collector control and broker permissions</h2>
+<p>Enabling <code>TOD_<wbr>COLLECTOR</code> also starts API control for the single collector named <code>main</code>. Keep this setting off unless the broker and collector are configured together. One API worker holds a database session for change notifications. It sends the current assignments on change and every 30 seconds. They expire in 60 seconds. Keep clocks synchronized. More than 4,096 active assignments or a snapshot over 900 KiB suspends all assignments. Reduce the assignment set before retrying.</p>
+<p>The optional broker configuration starts with no event grants. For each assignment change, run <code>python -m app.<wbr>collector_<wbr>grants</code> in the API environment. It reads the enabled assignments and prints a candidate <code>collector-grants.<wbr>conf</code>. Keep this file private. Verify the tenant and binding IDs, validate the broker configuration with the candidate, then install the file alongside <code>collector.<wbr>conf</code> and reload NATS. Check that removed subjects are denied and retained subjects still work. The API cannot reload the broker. Database changes alone leave the old broker permissions in force until reload. If reload fails, keep collection suspended. Regenerate grants from the verified current assignments after a restore.</p>
+<p>The three file-backed queues have a combined message limit of 1,280 MiB before storage overhead. Each subject holds at most 1,000 pending messages for up to 24 hours. The broker rejects new messages at capacity. Acknowledgment releases space. Restoring PostgreSQL does not restore pending deliveries.</p>
+<p>The API checks for missing heartbeats every 30 seconds. After 90 seconds of silence it records a gap with an unknown count. A restart or skipped report can also produce an unknown interval. These intervals describe missing evidence. They cannot measure UDP network loss. Unmatched diagnostics retain at most 4,096 address, listener and reason combinations for 24 hours while control is running.</p>
+<p>The existing API metrics endpoint exposes <code>tod_<wbr>collector_<wbr>dropped_<wbr>total</code> by source and reason after the first committed loss. Sum across workers. Retries of the same report do not increment it. Worker restarts reset counters. Use the database for historical gaps. Addresses and binding IDs never appear as labels.</p>
+<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/10/telemetry-recovery.md">Source of this page</a></p>
+</article>
+</main>
+</body>
+</html>

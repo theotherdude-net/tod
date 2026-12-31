@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+umask 077
+test -f /state/host || ssh-keygen -q -t ed25519 -N "" -f /state/host
+install -d -o tod -g tod -m 700 /run/tod-terminal
+ssh-keygen -lf /state/host.pub | awk '{print $2}' > /run/tod-terminal/host.tmp
+chown tod:tod /run/tod-terminal/host.tmp
+mv /run/tod-terminal/host.tmp /run/tod-terminal/host
+exec /usr/sbin/sshd -D -e -f /etc/ssh/tod_config

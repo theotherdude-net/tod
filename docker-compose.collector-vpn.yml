@@ -1,0 +1,21 @@
+# Optional after docker-compose.collector.yml. Fail closed without named links.
+services:
+  wireguard:
+    environment:
+      TOD_COLLECTOR: "1"
+    networks:
+      tod:
+        gw_priority: 1
+      collector_vpn:
+        interface_name: todvpn0
+  collector:
+    environment:
+      TOD_COLLECTOR_VPN: "1"
+    networks:
+      collector_bus:
+        gw_priority: 1
+      collector_vpn:
+        interface_name: todvpn0
+networks:
+  collector_vpn:
+    internal: true

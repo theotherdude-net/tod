@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Other Dude · Self-hosted monitoring for MikroTik and SNMP networks</title>
+<meta name="description" content="Monitor and manage MikroTik routers and SNMP devices from your own server. Free for up to 250 devices on your own networks.">
+<meta name="google-site-verification" content="d2QVuWrLJlzOQPnA-SAJuvajEHGYbusvJ4eDdZbWSBU">
+<link rel="canonical" href="https://theotherdude.net/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Other Dude">
+<meta property="og:title" content="The Other Dude">
+<meta property="og:description" content="Self-hosted monitoring and management for MikroTik and SNMP networks.">
+<meta property="og:url" content="https://theotherdude.net/">
+<meta property="og:image" content="https://theotherdude.net/assets/og-image.png">
+<meta property="og:image:alt" content="The Other Dude. Self-hosted MikroTik fleet management.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="appearance.js"></script>
+<link rel="preload" href="fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-sans-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-sans-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-mono-v20-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="palette.css">
+<link rel="stylesheet" href="palette-system.css">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "The Other Dude",
+  "applicationCategory": "NetworkApplication",
+  "operatingSystem": "Linux, Docker",
+  "description": "Self-hosted monitoring and management for MikroTik and SNMP networks. Source-available under the Business Source License 1.1.",
+  "url": "https://theotherdude.net",
+  "softwareVersion": "10.0.0",
+  "license": "https://github.com/theotherdude-net/tod/blob/v10.0.0/LICENSE",
+  "offers": [
+    {
+      "@type": "Offer",
+      "name": "Community (BSL 1.1)",
+      "price": "0",
+      "priceCurrency": "USD",
+      "description": "Self-hosted production use for up to and including 250 managed devices on your own or affiliated networks. Managing customer networks requires an MSP license."
+    },
+    {
+      "@type": "Offer",
+      "name": "Commercial license",
+      "price": "499",
+      "priceCurrency": "USD",
+      "description": "Perpetual license for unlimited devices on your own or affiliated networks, with 12 months of updates. Optional update renewals cost $149 per year."
+    },
+    {
+      "@type": "Offer",
+      "name": "MSP Starter",
+      "price": "499",
+      "priceCurrency": "USD",
+      "description": "Annual license for 10 customers. Updates included while active."
+    },
+    {
+      "@type": "Offer",
+      "name": "MSP Professional",
+      "price": "1499",
+      "priceCurrency": "USD",
+      "description": "Annual license for 50 customers. Updates included while active."
+    },
+    {
+      "@type": "Offer",
+      "name": "MSP Unlimited",
+      "price": "2999",
+      "priceCurrency": "USD",
+      "description": "Annual license for unlimited customers. Updates included while active."
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<!-- navigation -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+<button type="button" class="menu" popovertarget="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<a class="brand" href="index.html"><span><svg viewBox="0 0 40 40" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" d="M20 2 38 20 20 38 2 20Z M20 9 31 20 20 31 9 20Z"/><path fill="currentColor" d="m20 13 2.7 4.3L27 20l-4.3 2.7L20 27l-2.7-4.3L13 20l4.3-2.7z"/></svg></span>The Other Dude</a>
+</header>
+<nav id="nav" class="sidebar" popover aria-label="Site">
+<p id="nav-0">Product</p>
+<ul aria-labelledby="nav-0">
+<li><a href="index.html" aria-current="page">Overview</a></li>
+<li><a href="index.html#install">Install</a></li>
+<li><a href="index.html#pricing">License and price</a></li>
+<li><a href="index.html#help">Help</a></li>
+<li><a href="https://github.com/theotherdude-net/tod">Source code</a></li>
+</ul>
+<p id="nav-1">Manual</p>
+<ul aria-labelledby="nav-1">
+<li><a href="docs.html">Contents</a></li>
+</ul>
+<p id="nav-2">Set up</p>
+<ul aria-labelledby="nav-2">
+<li><a href="docs/quickstart.html">Quick start</a></li>
+<li><a href="docs/https.html">HTTPS</a></li>
+<li><a href="docs/install-and-upgrade.html">Install and upgrade</a></li>
+<li><a href="docs/release-notes.html">Release notes</a></li>
+<li><a href="docs/deployment.html">Deployment guide</a></li>
+<li><a href="docs/configuration.html">Configuration</a></li>
+</ul>
+<p id="nav-3">Everyday work</p>
+<ul aria-labelledby="nav-3">
+<li><a href="docs/devices.html">Devices and sites</a></li>
+<li><a href="docs/alerts.html">Alerts</a></li>
+<li><a href="docs/incidents.html">Incidents</a></li>
+<li><a href="docs/link-health.html">Link health</a></li>
+<li><a href="docs/remote-access.html">Remote access</a></li>
+<li><a href="docs/terminal.html">Operator terminal</a></li>
+<li><a href="docs/logs-and-traps.html">Logs and traps</a></li>
+<li><a href="docs/traffic-flows.html">Traffic flows</a></li>
+<li><a href="docs/firmware.html">Firmware</a></li>
+<li><a href="docs/configuration-comparison.html">Compare backups</a></li>
+<li><a href="docs/scheduled-backups.html">Scheduled backups</a></li>
+<li><a href="docs/user-guide.html">User guide</a></li>
+</ul>
+<p id="nav-4">Connect</p>
+<ul aria-labelledby="nav-4">
+<li><a href="docs/unifi.html">UniFi</a></li>
+<li><a href="docs/proxmox.html">Proxmox VE</a></li>
+<li><a href="docs/local-agent.html">Local AI companion (experimental)</a></li>
+<li><a href="docs/remote-agent.html">Remote agent</a></li>
+<li><a href="docs/downstream-monitoring.html">Devices behind a gateway</a></li>
+<li><a href="docs/wireguard-services.html">WireGuard forwarding</a></li>
+<li><a href="docs/dude-import.html">Import from The Dude</a></li>
+</ul>
+<p id="nav-5">Administer</p>
+<ul aria-labelledby="nav-5">
+<li><a href="docs/collector.html">Collector</a></li>
+<li><a href="docs/telemetry-recovery.html">Telemetry recovery</a></li>
+<li><a href="docs/capacity-forecast.html">Capacity forecast</a></li>
+<li><a href="docs/security.html">Security model</a></li>
+<li><a href="docs/licensing.html">Licensing</a></li>
+</ul>
+<p id="nav-6">API</p>
+<ul aria-labelledby="nav-6">
+<li><a href="docs/api.html">API reference</a></li>
+<li><a href="docs/api-keys.html">API keys</a></li>
+<li><a href="docs/api-key-routes.html">API key permissions</a></li>
+</ul>
+</nav>
+<!-- /navigation -->
+<main id="main">
+<div class="prose home">
+<h1>Watch and manage your network from your own server</h1>
+<p class="lead">The Other Dude (TOD) monitors MikroTik routers and SNMP devices, and gives you one place to work on them. It is for network engineers, service providers and MSPs who run their own tools.</p>
+<p class="actions"><a class="button primary" href="#install">Install</a> <a class="button" href="docs.html">Read the manual</a> <a class="button" href="assets/tod10-launch.mp4" data-demo>▶ Watch TOD in action · 1:03</a></p>
+
+<figure>
+<div class="demo-frame">
+<a class="demo" href="assets/tod10-launch.mp4" data-demo aria-label="Play TOD in action, 1 minute 3 seconds">
+<img src="assets/tod10-launch.webp" width="1440" height="810" alt="TOD dashboards on a self-hosted server">
+<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="currentColor"/><path d="M25 19v26l21-13z" fill="#161622"/></svg>
+</a>
+<video id="demo" controls playsinline preload="none" hidden aria-label="TOD in action"></video>
+</div>
+<p id="demo-error" role="status" hidden>Video unavailable. Select play to retry.</p>
+<figcaption>Follow a simulated outage at Harbor Point from the first alert to all 36 devices back online.</figcaption>
+</figure>
+<script src="demo.js"></script>
+
+<h2 id="features">What it does</h2>
+<dl class="rows">
+<div><dt><a href="docs/devices.html">Devices</a></dt><dd>Polls RouterOS devices over their API and other devices over SNMP. Shows status, CPU, memory, disk and interface traffic. Also reads <a href="docs/unifi.html">UniFi</a> and <a href="docs/proxmox.html">Proxmox VE</a>.</dd></div>
+<div><dt><a href="docs/alerts.html">Alerts</a></dt><dd>Opens an alert when a device goes offline or a reading crosses your limit. Sends it by email, webhook or Slack. Maintenance windows hold notifications during planned work.</dd></div>
+<div><dt><a href="docs/incidents.html">Incidents</a></dt><dd>New in version 10. Puts the alerts of one outage together and lines them up with router logs and configuration changes, including who made them.</dd></div>
+<div><dt><a href="docs/link-health.html">Checks and link health</a></dt><dd>New in version 10. Checks ping, ports, web pages, DNS and certificates. Names links that drop, collect errors or run slower than usual.</dd></div>
+<div><dt><a href="docs/remote-access.html">Remote access</a></dt><dd>Open WinBox or SSH on a device in your browser. The connection runs from the TOD server.</dd></div>
+<div><dt><a href="docs/user-guide.html#config-editor">Configuration</a></dt><dd>Backs up RouterOS devices on a schedule and compares the exports. Pushes templates in RouterOS Safe Mode, and the router undoes a push that cuts TOD off. Direct edits do not use Safe Mode.</dd></div>
+<div><dt><a href="docs/logs-and-traps.html">Logs and traps</a></dt><dd>New in version 10. Stores syslog messages and SNMP traps and shows them per device. Needs the optional collector.</dd></div>
+<div><dt><a href="docs/traffic-flows.html">Traffic flows</a></dt><dd>New in version 10. Reads NetFlow, IPFIX and sFlow to show which addresses and services send the most traffic through a router. Needs the optional collector.</dd></div>
+<div><dt><a href="docs/downstream-monitoring.html">Devices behind NAT</a></dt><dd>Reaches a remote site through a WireGuard tunnel that the site's router starts.</dd></div>
+<div><dt><a href="docs/security.html#tenant-isolation">Organizations</a></dt><dd>Keeps each organization's data apart in the database, with four roles from viewer to super admin.</dd></div>
+</dl>
+<p>The <a href="docs/collector.html">collector</a> that receives logs, traps and flows is off by default.</p>
+
+<figure id="screenshots">
+<img class="light-only" src="assets/incident-light.webp" width="1440" height="900" loading="lazy" alt="An incident named 6 devices behind Harbor Gateway went offline, with who is affected, the change on the gateway one minute earlier and who made it, and what fixed it last time.">
+<img class="dark-only" src="assets/incident-dark.webp" width="1440" height="900" loading="lazy" alt="An incident named 6 devices behind Harbor Gateway went offline, with who is affected, the change on the gateway one minute earlier and who made it, and what fixed it last time.">
+<figcaption>One incident for six alerts, with the change that came just before. Version 10, invented network.</figcaption>
+</figure>
+
+<h2 id="install">Install</h2>
+<p>Check the V10 source archive against its trusted SHA-256 checksum. Extract it on a fresh Linux host and run <code>python3 setup.py</code> in the extracted directory. Choose <strong>Customize → Build from source</strong>. You can also use the matching Git tag when it is available.</p>
+<p>Using an AI agent for a fresh installation? <a href="agents/#install">Copy the install instructions for your agent</a>.</p>
+<p>You need a host with Git, Python 3.10 or later, and Docker Engine 24 or later with BuildKit and Compose v2. Plan for at least 4 GB of memory.</p>
+<pre><code><span>git clone --branch v10.0.0 --depth 1 https://github.com/theotherdude-net/tod.git
+</span><span>cd tod
+</span><span>python3 setup.py
+</span></code></pre>
+<p>The setup wizard creates the keys and passwords, builds or pulls the images, and starts TOD. <a href="docs/https.html">Set up HTTPS</a> before you sign in. The <a href="docs/quickstart.html">quick start</a> has the full steps.</p>
+<p>If you already run TOD, do not run setup again. Follow the <a href="docs/deployment.html#updating">upgrade procedure</a>.</p>
+
+<h2 id="pricing">License and price</h2>
+<p>The license depends on whose network you manage. Count devices across the whole installation.</p>
+<div class="table" tabindex="0"><table>
+<thead><tr><th scope="col">What you manage</th><th scope="col">License</th><th scope="col">Price (USD)</th></tr></thead>
+<tbody>
+<tr><td>Your own or affiliated networks, up to 250 devices</td><td>Community</td><td>Free</td></tr>
+<tr><td>Your own or affiliated networks, 251 or more devices</td><td>Commercial</td><td>$499 once</td></tr>
+<tr><td>Customer networks, up to 10 customers</td><td>MSP Starter</td><td>$499 a year</td></tr>
+<tr><td>Customer networks, up to 50 customers</td><td>MSP Professional</td><td>$1,499 a year</td></tr>
+<tr><td>Customer networks, any number of customers</td><td>MSP Unlimited</td><td>$2,999 a year</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li>Commercial and MSP licenses have no device limit.</li>
+<li>Commercial includes 12 months of updates. You can keep using the versions it covers. Another year of updates costs $149 and is optional.</li>
+<li>MSP includes updates while it is active. An extra customer costs $50 a year, until the next plan costs the same or less.</li>
+<li>An MSP can give accounts to up to two named IT staff per managed customer, each restricted to that customer's organization.</li>
+<li>No plan lets you offer TOD as a hosted service or give internet subscribers access to it.</li>
+</ul>
+<p>TOD checks the license key on your server. It warns you when something is not covered, and monitoring continues. See <a href="docs/licensing.html">licensing</a> for the details. To buy a license, email <a href="mailto:license@theotherdude.net">license@theotherdude.net</a>.</p>
+<div class="table" tabindex="0"><table>
+<tbody>
+<tr><td>Version</td><td>10.0.0</td></tr>
+<tr><td>License text</td><td><a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/LICENSE">Business Source License 1.1</a>. The source is public, with limits on production use.</td></tr>
+<tr><td>Later license</td><td>Apache License 2.0, from March 8, 2030 at the latest</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="help">Help</h2>
+<dl class="rows">
+<div><dt><a href="docs.html">Manual</a></dt><dd>Start here. The pages for everyday work say what to check when something does not work.</dd></div>
+<div><dt><a href="https://github.com/theotherdude-net/tod/discussions">Discussions</a></dt><dd>Ask questions or share ideas on GitHub.</dd></div>
+<div><dt><a href="mailto:support@theotherdude.net">Email support</a></dt><dd>Included with Commercial and MSP licenses while updates are covered. We aim to send a first reply within two business days.</dd></div>
+<div><dt><a href="https://github.com/theotherdude-net/tod/security/advisories/new">Report a vulnerability</a></dt><dd>Use the private form on GitHub.</dd></div>
+<div><dt><a href="https://github.com/theotherdude-net/tod">Source code</a></dt><dd>The repository on GitHub.</dd></div>
+</dl>
+</div>
+</main>
+</body>
+</html>

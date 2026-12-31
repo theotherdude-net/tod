@@ -1,0 +1,1 @@
+Nov 18 10:43:49 MikroTik CEF:0|MikroTik|CHR QEMU Standard PC (i440FX + PIIX, 1996)|7.25.1|10|system,error,critical|High|dvchost=MikroTik dvc=192.0.2.30 msg=login failure for user guest from 192.0.2.17 via ssh app=ssh duser=guest outcome=failure src=192.0.2.17

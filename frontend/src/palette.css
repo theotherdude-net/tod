@@ -1,0 +1,72 @@
+/* Beacon and Sonar. Edit docs/website/palette.css then run scripts/sync_visual_assets.py. */
+:root {
+  color-scheme: light;
+  --tod-control: 240 4% 50%;
+  --tod-shadow: 0 18px 50px -12px rgb(20 20 40 / 28%);
+  --tod-raise: 0 1px 2px rgb(20 20 40 / 5%), 0 12px 32px -18px rgb(20 20 40 / 18%);
+  --tod-dot-warning: 35 88% 56%;
+  --tod-dot-error: 358 75% 59%;
+  --tod-background: 240 11% 96.5%;
+  --tod-sidebar: 240 14% 98%;
+  --tod-panel: 0 0% 100%;
+  --tod-elevated: 240 12% 93%;
+  --tod-border-subtle: 240 10% 92%;
+  --tod-border-default: 240 9% 87%;
+  --tod-text-primary: 240 3% 12%;
+  --tod-text-secondary: 240 4% 27%;
+  --tod-text-muted: 240 4% 39%;
+  --tod-accent: 236 53% 50%;
+  --tod-primary-foreground: 0 0% 100%;
+  --tod-success: 140 63% 28%;
+  --tod-warning: 34 100% 28.5%;
+  --tod-error: 357 69% 46%;
+  --tod-info: 211 75% 38%;
+  --tod-unknown: 240 4% 42%;
+  --tod-alert-badge: 25 94% 31%;
+  --tod-chart-2: 19.7 74.4% 35.3%;
+  --tod-chart-5: 188.4 100.0% 26.5%;
+  --tod-chart-6: 294.9 31.9% 36.3%;
+  --tod-masthead: 236 53% 44%;
+  --tod-masthead-ink: 0.0 0.0% 100.0%;
+  --tod-masthead-muted: 236 80% 93%;
+  --tod-masthead-active: 0.0 0.0% 100.0%;
+  --tod-grid-dot: 240 10% 88%;
+  --tod-map-paper: 240 14% 98%;
+  --tod-map-link: 240 6% 62%;
+}
+
+:root.dark, :root[data-theme="dark"] {
+  color-scheme: dark;
+  --tod-control: 240 5% 50%;
+  --tod-shadow: 0 18px 50px -12px rgb(0 0 0 / 60%);
+  --tod-raise: none;
+  --tod-dot-warning: 35 86% 59%;
+  --tod-dot-error: 3 100% 69%;
+  --tod-background: 240 9% 6.5%;
+  --tod-sidebar: 240 7% 9%;
+  --tod-panel: 240 7% 11.4%;
+  --tod-elevated: 240 7% 17.6%;
+  --tod-border-subtle: 240 6% 16.5%;
+  --tod-border-default: 240 6% 24%;
+  --tod-text-primary: 240 11% 96.5%;
+  --tod-text-secondary: 240 8% 81%;
+  --tod-text-muted: 240 6% 66%;
+  --tod-accent: 235 100% 80%;
+  --tod-primary-foreground: 240 9% 6.5%;
+  --tod-success: 141 54% 58%;
+  --tod-warning: 35 86% 62%;
+  --tod-error: 3 100% 73%;
+  --tod-info: 212 100% 76%;
+  --tod-unknown: 240 6% 66%;
+  --tod-alert-badge: 35 86% 62%;
+  --tod-chart-2: 30.2 100.0% 71.2%;
+  --tod-chart-5: 171.7 62.6% 72.7%;
+  --tod-chart-6: 330.0 82.6% 82.0%;
+  --tod-masthead: 240 7% 11.4%;
+  --tod-masthead-ink: 240 11% 96.5%;
+  --tod-masthead-muted: 240 8% 81%;
+  --tod-masthead-active: 235 100% 80%;
+  --tod-grid-dot: 240 6% 20%;
+  --tod-map-paper: 240 7% 9%;
+  --tod-map-link: 240 5% 48%;
+}

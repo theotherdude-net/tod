@@ -1,0 +1,353 @@
+@import './palette.css';
+
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('./assets/fonts/space-grotesk.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('./assets/fonts/ibm-plex-sans-latin-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('./assets/fonts/ibm-plex-sans-latin-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('./assets/fonts/ibm-plex-sans-latin-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('./assets/fonts/IBMPlexMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('./assets/fonts/IBMPlexMono-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: var(--tod-background);
+    --sidebar: var(--tod-sidebar);
+    --panel: var(--tod-panel);
+    --elevated: var(--tod-elevated);
+    --border-subtle: var(--tod-border-subtle);
+    --border-default: var(--tod-border-default);
+    --text-primary: var(--tod-text-primary);
+    --text-secondary: var(--tod-text-secondary);
+    --text-muted: var(--tod-text-muted);
+    --accent: var(--tod-accent);
+    --primary-foreground: var(--tod-primary-foreground);
+    --success: var(--tod-success);
+    --warning: var(--tod-warning);
+    --error: var(--tod-error);
+    --info: var(--tod-info);
+    --unknown: var(--tod-unknown);
+    --alert-badge: var(--tod-alert-badge);
+    --chart-2: var(--tod-chart-2);
+    --chart-5: var(--tod-chart-5);
+    --chart-6: var(--tod-chart-6);
+    --grid-dot: var(--tod-grid-dot);
+    --map-paper: var(--tod-map-paper);
+    --map-link: var(--tod-map-link);
+    --online: var(--success);
+    --offline: var(--error);
+    --text-label: var(--text-muted);
+    --accent-soft: var(--accent) / 0.11;
+    --ring: var(--accent);
+    --chart-1: var(--accent);
+    --chart-3: var(--success);
+    --chart-4: var(--error);
+    /* Functional mappings */
+    --foreground: var(--text-primary);
+    --card: var(--panel);
+    --card-foreground: var(--text-primary);
+    --popover: var(--panel);
+    --popover-foreground: var(--text-primary);
+    --primary: var(--accent);
+    --secondary: var(--elevated);
+    --secondary-foreground: var(--text-primary);
+    --muted: var(--elevated);
+    --muted-foreground: var(--text-secondary);
+    --input: var(--tod-control);
+    --destructive: var(--error);
+    --border: var(--border-default);
+
+    /* Keep the same geometry in Beacon and Sonar. */
+    --radius-compact: 6px;
+    --radius-control: 9px;
+    --radius-inset: 12px;
+    --radius: 14px;
+    --radius-dialog: 18px;
+    /* The typeface of the computer in use: San Francisco, Segoe or the desktop's own. */
+    --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', system-ui, 'IBM Plex Sans', sans-serif;
+  }
+
+  /* Native continuous curves where available. Preserve circles and pills. */
+  @supports (corner-shape: superellipse(1.5)) {
+    :where(.rounded, .rounded-sm, .rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl,
+      .rounded-dialog, .rounded-inset, [class~="rounded-[var(--radius-control)]"], .appearance,
+      .appearance button, .ws-investigation, .ws-node,
+      .ws-box, .ws-rail, .ws-forest, .ws-icon, .ws-list button, .ws select,
+      .ws input[type="search"]):not(.rounded-full) {
+      corner-shape: superellipse(1.5);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    border-color: hsl(var(--border));
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--text-primary));
+    font-family: var(--font-ui);
+    font-size: 0.9375rem;
+    line-height: 1.47;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-ui);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  svg.lucide { stroke-width: 1.75; }
+
+  code, kbd, pre, samp, .font-mono {
+    font-family: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
+  }
+
+  #root {
+    min-height: 100vh;
+  }
+
+  /* Scrollbar styling */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: hsl(var(--text-muted) / 0.5); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: hsl(var(--text-muted)); }
+
+  :root {
+    transition: background-color 100ms linear, color 100ms linear;
+  }
+
+  button, a, input, select, textarea,
+  [role="button"], [role="tab"], [role="menuitem"] {
+    transition: background-color 50ms linear, border-color 50ms linear, color 50ms linear;
+  }
+
+  [data-radix-dialog-overlay] {
+    transition: none;
+  }
+  [data-radix-dialog-content] {
+    transition: none;
+  }
+
+  .font-mono, [class*="font-mono"] {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ── Interaction classes ── */
+@layer components {
+  .list-item-interactive {
+    border-left: 2px solid transparent;
+    transition: border-color 50ms linear, background-color 50ms linear;
+  }
+  .list-item-interactive:hover,
+  .list-item-interactive:focus-visible {
+    border-left-color: hsl(var(--accent));
+    outline: none;
+  }
+  .list-item-interactive:active {
+    background-color: hsl(var(--elevated));
+  }
+
+  /* Panel empty state — centered muted text */
+  .panel-empty {
+    text-align: center;
+    padding: 1.25rem 0.625rem;
+    color: hsl(var(--text-muted));
+    font-size: 0.8125rem;
+  }
+
+  /* Panel error state — centered error text */
+  .panel-error {
+    text-align: center;
+    padding: 1.25rem 0.625rem;
+    color: hsl(var(--error));
+    font-size: 0.8125rem;
+  }
+}
+
+.map-paper {
+  background-color: hsl(var(--map-paper));
+  background-image: radial-gradient(hsl(var(--grid-dot)) 1px, transparent 1.2px);
+  background-size: 18px 18px;
+}
+/* Leaflet ships its own stylesheet after the application bundle. */
+.leaflet-container .leaflet-popup-content-wrapper,
+.leaflet-container .leaflet-popup-tip,
+.leaflet-container .leaflet-control-zoom a {
+  background: hsl(var(--panel));
+  color: hsl(var(--text-primary));
+}
+.leaflet-container .leaflet-popup-content a { color: hsl(var(--accent)); }
+
+/* Keep dense device tables and editors legible at the default scale. */
+#main-content :is(.text-\[7px\],.text-\[8px\],.text-\[9px\],.text-\[10px\]),
+[role="dialog"] :is(.text-\[8px\],.text-\[9px\],.text-\[10px\]) {
+  font-size: .8125rem;
+  line-height: 1.4;
+}
+#main-content :is(table, input, select, textarea) { font-variant-numeric: tabular-nums; }
+#main-content table thead { color: hsl(var(--text-muted)); background: hsl(var(--panel)); }
+#main-content tbody tr:hover { background-color: hsl(var(--elevated) / .55); }
+#main-content :is(input[type=date],select,textarea) { max-width: 100%; }
+.diff-view-wrapper :is(code,pre,td) { font-family: 'IBM Plex Mono', monospace; }
+@media (max-width: 640px) {
+  [role=dialog][data-state=open] { max-width: calc(100vw - 1.5rem); }
+  #main-content :is(input:not([type=checkbox],[type=radio]),select,textarea) { font-size: 16px; }
+}
+
+:is(input, select, textarea, [role=combobox]):not(:disabled, :focus, [aria-invalid=true], [type=hidden], [type=range]) {
+  border-color: hsl(var(--tod-control));
+}
+:is([role=dialog], [role=menu], [role=listbox], [role=alertdialog]) {
+  box-shadow: var(--tod-shadow);
+}
+#main-content th {
+  font-size: .8125rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+}
+#main-content h1 { font: 600 clamp(1.75rem, 3vw, 2.25rem)/1.15 var(--font-ui); letter-spacing: -.021em; text-wrap: balance; }
+#main-content h2 { font: 600 1.1875rem/1.3 var(--font-ui); letter-spacing: -.012em; }
+.dark #main-content a.text-accent { color: hsl(var(--text-secondary)); }
+#main-content a:hover { text-decoration: underline; }
+@media (pointer: coarse) {
+  #main-content :is(button, select, [role=combobox]) { min-height: 44px; }
+}
+
+/* Keep legacy utility classes readable while individual screens migrate. */
+:is(.text-\[7px\], .text-\[9px\], .text-\[10px\], .text-\[11px\]) {
+  font-size: .8125rem;
+  line-height: 1.35;
+}
+
+.tod-cluster > span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border: 3px solid hsl(var(--panel));
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 35%);
+  color: hsl(var(--primary-foreground));
+  font: 700 13px var(--font-ui);
+}
+.tod-cluster b {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  padding: 0 4px;
+  border: 1px solid hsl(var(--panel));
+  border-radius: 10px;
+  background: hsl(var(--error));
+  font-size: 11px;
+  line-height: 16px;
+}
+
+/* Keep page titles and operator controls aligned across workspaces. */
+.page-heading {display:flex;flex-wrap:wrap;align-items:flex-start;gap:.5rem;min-width:0}
+.page-heading h1 {margin-right:auto}
+.page-heading p {flex-basis:100%;color:hsl(var(--text-secondary))}
+
+#main-content :is(select,button[role=combobox],input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden])) {
+  min-height:36px; border-radius:var(--radius-control);
+}
+#main-content :is(td,th) :is(select,input:not([type=checkbox],[type=radio]),button[role=combobox]) {min-height:32px}
+.alert-context {display:flex;flex-wrap:wrap;align-items:baseline;gap:.35rem}
+.alert-context > * + *::before {content:'·';margin-right:.35rem}
+.dark .leaflet-tile-pane {filter:brightness(.64) saturate(.55)}
+
+.device-views {display:inline-flex;align-items:center;padding:2px;background:hsl(var(--elevated));border-radius:10px}
+.device-views > * {padding:5px 13px;border-radius:8px;font-weight:500}
+.device-views [aria-current] {background:hsl(var(--panel));box-shadow:0 1px 3px rgb(0 0 0 / 13%)}
+.dark .device-views [aria-current] {background:hsl(var(--border-default))}
+#main-content .uppercase {text-transform:none;letter-spacing:normal}
+#main-content :is(time,.ws-rates) {font-family:var(--font-ui);font-variant-numeric:tabular-nums}
+.tod-select:not([multiple],[size]) {appearance:none;min-height:2rem;padding-right:1.8rem;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:right 13px center,right 9px center;background-size:4px 4px;background-repeat:no-repeat}
+@media (pointer:coarse) {
+  #main-content :is(input:not([type=checkbox],[type=radio]),select,button[role=combobox]) {min-height:44px !important;font-size:16px}
+}
+
+/* Installation is offered through the browser's native menus. */
+.install-help { display: none; }
+@media (max-width: 900px) and (display-mode: browser) {
+  .install-help { display: block; }
+  .install-help summary { min-height: 44px; padding-block: 12px; }
+  .login-page .install-help { margin: 6px auto 0; text-align: center; }
+  .login-page .install-help > div { text-align: left; }
+  #main-content .install-help { padding-inline: 24px; }
+}
+@media (max-width: 900px) {
+  .login-page {
+    padding: calc(4.5rem + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+  .login-page > .absolute {
+    top: calc(.75rem + env(safe-area-inset-top));
+    right: max(16px, env(safe-area-inset-right));
+  }
+  .login-page :is(input:not([type=checkbox]), select) { font-size: 16px; min-height: 44px; }
+  .login-page button, [role=dialog] button:not(.absolute) { min-height: 44px; }
+  .login-page .appearance button { min-width: 44px; min-height: 44px; }
+  .login-page .appearance { padding: 2px; }
+  .login-page a { display: inline-flex; align-items: center; min-height: 32px; }
+}

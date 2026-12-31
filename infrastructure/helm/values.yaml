@@ -1,0 +1,427 @@
+# Default values for TOD (The Other Dude).
+# Production deployments MUST override all empty secrets.* values.
+# See: https://theotherdude.net/docs/deployment/kubernetes
+
+# -- Global overrides
+nameOverride: ""
+fullnameOverride: ""
+
+# Networks that may never be a device address or a check target: the cluster's
+# pod and service ranges, and any management range TOD must not reach.
+# The chart cannot know them, so there is no default. While this is empty,
+# checks that run from the server report an error and the API reserves nothing.
+# Example: ["192.0.2.0/24", "2001:db8::/32"]
+deviceDenyCIDRs: []
+
+# -----------------------------------------------------------------------
+# API service (FastAPI + Gunicorn)
+# Serves the REST API, runs Alembic migrations on startup via init container.
+# -----------------------------------------------------------------------
+api:
+  vpnSiteRoutes: {}
+  notificationDestinations: {}
+  replicaCount: 1
+
+  image:
+    repository: ghcr.io/theotherdude-net/tod/api
+    tag: "10.0.0"
+    pullPolicy: IfNotPresent
+
+  service:
+    type: ClusterIP
+    port: 8000
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+  probes:
+    liveness:
+      path: /health
+      initialDelaySeconds: 15
+      periodSeconds: 10
+      failureThreshold: 3
+    readiness:
+      path: /health/ready
+      initialDelaySeconds: 10
+      periodSeconds: 5
+      failureThreshold: 3
+
+  env:
+    # Runtime environment — set to "dev" for local testing (bypasses insecure-default checks)
+    environment: "production"
+    logLevel: "info"
+    debug: "false"
+    # Number of Gunicorn worker processes
+    gunicornWorkers: "2"
+    # Required. The HTTPS address people use to reach TOD, for example
+    # "https://tod.example.com". Separate several with commas. The chart does not
+    # render without it. An http:// entry turns account setup enforcement off and
+    # leaves cookies unmarked as Secure.
+    corsOrigins: ""
+    # Public base URL for the app (used in emails, links). Leave empty for auto-detect.
+    appBaseUrl: ""
+    # JWT configuration
+    jwtAlgorithm: "HS256"
+    jwtAccessTokenExpireMinutes: "15"
+    jwtRefreshTokenExpireDays: "7"
+    # Database connection pool (leave empty for Python defaults)
+    dbPoolSize: ""
+    dbMaxOverflow: ""
+    dbAdminPoolSize: ""
+    dbAdminMaxOverflow: ""
+    # How often to check for new MikroTik firmware (hours)
+    firmwareCheckIntervalHours: ""
+    # Password reset token lifetime (minutes)
+    passwordResetTokenExpireMinutes: ""
+
+# -----------------------------------------------------------------------
+# Frontend service (React SPA served by nginx)
+# API URL is baked in at build time — no runtime env needed.
+# -----------------------------------------------------------------------
+frontend:
+  replicaCount: 1
+
+  image:
+    repository: ghcr.io/theotherdude-net/tod/frontend
+    tag: "10.0.0"
+    pullPolicy: IfNotPresent
+
+  service:
+    type: ClusterIP
+    port: 80
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+# -----------------------------------------------------------------------
+# Poller service (Go binary)
+# Polls MikroTik devices, manages SSH tunnels, reports to NATS.
+# -----------------------------------------------------------------------
+poller:
+  replicaCount: 1
+
+  image:
+    repository: ghcr.io/theotherdude-net/tod/poller
+    tag: "10.0.0"
+    pullPolicy: IfNotPresent
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+  env:
+    # How often to poll each device (seconds)
+    pollIntervalSeconds: "60"
+    # SSH connection timeout to devices (seconds)
+    connectionTimeoutSeconds: "10"
+    # SSH command execution timeout (seconds)
+    commandTimeoutSeconds: "30"
+    # How often to refresh the device list from DB (seconds)
+    deviceRefreshSeconds: "60"
+    logLevel: "info"
+    # WinBox tunnel port range
+    tunnelPortMin: "49000"
+    tunnelPortMax: "49100"
+    # Idle timeout before closing a tunnel (seconds)
+    tunnelIdleTimeout: "300"
+    # SSH relay listener port
+    sshRelayPort: "8080"
+    # SSH session idle timeout (seconds)
+    sshIdleTimeout: "900"
+    # Max concurrent SSH sessions (global)
+    sshMaxSessions: "200"
+    # Max concurrent SSH sessions per user
+    sshMaxPerUser: "10"
+    # Max concurrent SSH sessions per device
+    sshMaxPerDevice: "20"
+    # Circuit breaker settings (leave empty for Go defaults)
+    circuitBreakerMaxFailures: ""
+    circuitBreakerBaseBackoffSeconds: ""
+    circuitBreakerMaxBackoffSeconds: ""
+
+# -----------------------------------------------------------------------
+# PostgreSQL (TimescaleDB)
+# External PostgreSQL requires separate admin, tenant and poller URLs.
+# -----------------------------------------------------------------------
+postgres:
+  enabled: true
+
+  image:
+    repository: tod-local/postgres
+    tag: "10.0.0"
+    pullPolicy: IfNotPresent
+
+  # PVC size for database files
+  storage: 10Gi
+  # Leave empty to use cluster default StorageClass
+  storageClass: ""
+
+  service:
+    port: 5432
+
+  auth:
+    database: tod
+    username: postgres
+    # app_user: RLS-enforced role for tenant-scoped API queries
+    appUsername: app_user
+
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 2Gi
+
+  # Supply all four via a protected values file if enabled=false.
+  # Use distinct database roles. See README.md for accepted URL forms.
+  externalServiceUrl: ""  # postgresql+asyncpg://tod_service:...@host/db
+  externalUrl: ""         # postgresql+asyncpg://admin:...@host/db
+  externalAppUrl: ""      # postgresql+asyncpg://app_user:...@host/db
+  externalPollerUrl: ""   # postgres://poller_user:...@host/db
+
+# -----------------------------------------------------------------------
+# Redis (ephemeral cache — no PVC)
+# Set enabled=false and provide externalUrl to use an existing instance.
+# -----------------------------------------------------------------------
+redis:
+  enabled: true
+
+  image:
+    repository: tod-local/redis
+    tag: "10.0.0"
+    pullPolicy: IfNotPresent
+
+  service:
+    port: 6379
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+# -----------------------------------------------------------------------
+# NATS JetStream (message bus)
+# Set enabled=false and provide externalUrl to use an existing instance.
+# -----------------------------------------------------------------------
+nats:
+  apiPassword: ""
+  pollerPassword: ""
+  externalPollerUrl: ""
+  enabled: true
+
+  image:
+    repository: nats
+    tag: "2.15.4-scratch@sha256:0991889c3f87631b510ecdf0cd0a93cc119bd4107c07f992419a1bd9349c6f7f"
+    pullPolicy: IfNotPresent
+
+  # PVC size for JetStream storage
+  storage: 5Gi
+  storageClass: ""
+
+  service:
+    port: 4222
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 512Mi
+
+# -----------------------------------------------------------------------
+# OpenBao (secrets engine)
+# Stores device credentials encrypted at rest. Must be manually initialized
+# and unsealed after first deploy and after every pod restart.
+# Set enabled=false and provide externalAddr to use an existing instance.
+# -----------------------------------------------------------------------
+openbao:
+  enabled: true
+  # Existing Kubernetes Secrets with an OPENBAO_TOKEN key, one per workload.
+  # If empty, use <fullname>-openbao-api and <fullname>-openbao-poller.
+  apiTokenSecret: ""
+  pollerTokenSecret: ""
+
+  image:
+    repository: tod-local/openbao
+    tag: "10.0.0"
+    pullPolicy: IfNotPresent
+
+  # PVC size for vault storage
+  storage: 1Gi
+  storageClass: ""
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+# -----------------------------------------------------------------------
+# WireGuard VPN
+# Provides VPN tunnels for reaching devices behind NAT.
+# Set enabled=false if not using VPN features.
+# -----------------------------------------------------------------------
+wireguard:
+  recoveryStorage: 64Mi
+  enabled: true
+
+  image:
+    repository: tod-local/wireguard
+    tag: "10.0.0"
+    pullPolicy: IfNotPresent
+
+  # PVC size for WireGuard peer configs (shared with API)
+  storage: 1Gi
+  storageClass: ""
+
+  service:
+    # LoadBalancer exposes UDP directly; use NodePort if no cloud LB available
+    type: LoadBalancer
+    port: 51820
+
+  env:
+    # Public hostname or IP for WireGuard endpoint (required for VPN)
+    serverUrl: ""
+    serverPort: "51820"
+    # VPN device subnet
+    internalSubnet: "10.10.0.0/16"
+    # LinuxServer.io container UID/GID
+    puid: "1000"
+    pgid: "1001"
+    tz: "UTC"
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+# -----------------------------------------------------------------------
+# Storage (standalone PVCs shared across services)
+# -----------------------------------------------------------------------
+storage:
+  gitStore:
+    # Config backup git repositories
+    size: 5Gi
+    storageClass: ""
+  firmwareCache:
+    # Cached MikroTik firmware downloads
+    size: 2Gi
+    storageClass: ""
+
+# -----------------------------------------------------------------------
+# Ingress
+# Routes HTTP traffic to frontend and API services.
+# WireGuard is exposed separately via its own LoadBalancer/NodePort service.
+# -----------------------------------------------------------------------
+ingress:
+  enabled: true
+  className: nginx
+  # Required for production — set to your domain
+  host: ""
+  tls:
+    enabled: false
+    secretName: ""
+  # Additional annotations (e.g. cert-manager.io/cluster-issuer: letsencrypt-prod)
+  annotations: {}
+
+# -----------------------------------------------------------------------
+# SMTP (outbound email for password resets, alerts)
+# -----------------------------------------------------------------------
+smtp:
+  host: ""
+  port: "587"
+  useTls: "true"
+  fromAddress: "noreply@example.com"
+
+# -----------------------------------------------------------------------
+# Secrets
+# ALL empty values MUST be overridden in production.
+# Generate keys with:
+#   JWT:        openssl rand -hex 32
+#   Encryption: python -c "import secrets,base64; print(base64.b64encode(secrets.token_bytes(32)).decode())"
+#   Passwords:  openssl rand -base64 24
+# -----------------------------------------------------------------------
+secrets:
+  # JWT signing key
+  jwtSecretKey: ""
+  # AES-256-GCM credential encryption key (base64-encoded 32 bytes)
+  credentialEncryptionKey: ""
+  # First admin account (created on initial startup)
+  firstAdminEmail: "admin@the-other-dude.local"
+  firstAdminPassword: ""
+  # PostgreSQL superuser password
+  dbPassword: ""
+  # app_user password (RLS-enforced)
+  dbAppPassword: ""
+  # Cross-tenant DML service login (separate from the migration administrator)
+  dbServicePassword: ""
+  # poller_user password (bypasses RLS)
+  dbPollerPassword: ""
+  # SMTP credentials
+  smtpUser: ""
+  smtpPassword: ""
+
+# -----------------------------------------------------------------------
+# Telemetry (anonymous usage metrics)
+# Disabled by default. When enabled, sends anonymous stats to the collector.
+# -----------------------------------------------------------------------
+telemetry:
+  enabled: false
+  collectorUrl: "https://telemetry.theotherdude.net"
+
+# -----------------------------------------------------------------------
+# Backup settings
+# -----------------------------------------------------------------------
+backup:
+  # How often to run config backups (seconds). Default: 6 hours.
+  configBackupInterval: "21600"
+  # Max concurrent backup jobs
+  configBackupMaxConcurrent: "10"
+  # Per-device backup command timeout (leave empty for default)
+  configBackupCommandTimeout: ""
+  # Days to retain config backup history
+  configRetentionDays: "90"
+
+# -----------------------------------------------------------------------
+# Storage paths (mounted inside containers)
+# These must match the PVC mount points in deployment templates.
+# -----------------------------------------------------------------------
+storagePaths:
+  gitStorePath: "/data/git-store"
+  firmwareCacheDir: "/data/firmware-cache"
+  wireguardConfigPath: "/data/wireguard"
+  # Hostname used by API route-setup init container to resolve WireGuard pod IP
+  wireguardGateway: "wireguard"
+
+# Optional UDP ingress. Requires a restricted IPv4 address, approved sender
+# networks and an enforcing NetworkPolicy provider. No default event grants.
+collector:
+  enabled: false
+  bindAddress: ""
+  sourceCIDRs: []
+  password: ""
+  grants: []

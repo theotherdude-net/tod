@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Devices and sites · The Other Dude</title>
+<meta name="description" content="Add one device or many, use credential profiles, and group devices into sites.">
+<link rel="canonical" href="https://theotherdude.net/docs/devices.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script src="../appearance.js"></script>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-mono-v20-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../palette.css">
+<link rel="stylesheet" href="../palette-system.css">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+<button type="button" class="menu" popovertarget="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<a class="brand" href="../index.html"><span><svg viewBox="0 0 40 40" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" d="M20 2 38 20 20 38 2 20Z M20 9 31 20 20 31 9 20Z"/><path fill="currentColor" d="m20 13 2.7 4.3L27 20l-4.3 2.7L20 27l-2.7-4.3L13 20l4.3-2.7z"/></svg></span>The Other Dude</a>
+</header>
+<nav id="nav" class="sidebar" popover aria-label="Site">
+<p id="nav-0">Product</p>
+<ul aria-labelledby="nav-0">
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../index.html#install">Install</a></li>
+<li><a href="../index.html#pricing">License and price</a></li>
+<li><a href="../index.html#help">Help</a></li>
+<li><a href="https://github.com/theotherdude-net/tod">Source code</a></li>
+</ul>
+<p id="nav-1">Manual</p>
+<ul aria-labelledby="nav-1">
+<li><a href="../docs.html">Contents</a></li>
+</ul>
+<p id="nav-2">Set up</p>
+<ul aria-labelledby="nav-2">
+<li><a href="quickstart.html">Quick start</a></li>
+<li><a href="https.html">HTTPS</a></li>
+<li><a href="install-and-upgrade.html">Install and upgrade</a></li>
+<li><a href="release-notes.html">Release notes</a></li>
+<li><a href="deployment.html">Deployment guide</a></li>
+<li><a href="configuration.html">Configuration</a></li>
+</ul>
+<p id="nav-3">Everyday work</p>
+<ul aria-labelledby="nav-3">
+<li><a href="devices.html" aria-current="page">Devices and sites</a></li>
+<li><a href="alerts.html">Alerts</a></li>
+<li><a href="incidents.html">Incidents</a></li>
+<li><a href="link-health.html">Link health</a></li>
+<li><a href="remote-access.html">Remote access</a></li>
+<li><a href="terminal.html">Operator terminal</a></li>
+<li><a href="logs-and-traps.html">Logs and traps</a></li>
+<li><a href="traffic-flows.html">Traffic flows</a></li>
+<li><a href="firmware.html">Firmware</a></li>
+<li><a href="configuration-comparison.html">Compare backups</a></li>
+<li><a href="scheduled-backups.html">Scheduled backups</a></li>
+<li><a href="user-guide.html">User guide</a></li>
+</ul>
+<p id="nav-4">Connect</p>
+<ul aria-labelledby="nav-4">
+<li><a href="unifi.html">UniFi</a></li>
+<li><a href="proxmox.html">Proxmox VE</a></li>
+<li><a href="local-agent.html">Local AI companion (experimental)</a></li>
+<li><a href="remote-agent.html">Remote agent</a></li>
+<li><a href="downstream-monitoring.html">Devices behind a gateway</a></li>
+<li><a href="wireguard-services.html">WireGuard forwarding</a></li>
+<li><a href="dude-import.html">Import from The Dude</a></li>
+</ul>
+<p id="nav-5">Administer</p>
+<ul aria-labelledby="nav-5">
+<li><a href="collector.html">Collector</a></li>
+<li><a href="telemetry-recovery.html">Telemetry recovery</a></li>
+<li><a href="capacity-forecast.html">Capacity forecast</a></li>
+<li><a href="security.html">Security model</a></li>
+<li><a href="licensing.html">Licensing</a></li>
+</ul>
+<p id="nav-6">API</p>
+<ul aria-labelledby="nav-6">
+<li><a href="api.html">API reference</a></li>
+<li><a href="api-keys.html">API keys</a></li>
+<li><a href="api-key-routes.html">API key permissions</a></li>
+</ul>
+</nav>
+<main id="main">
+<article class="prose">
+<h1 id="add-and-organize-devices">Add and organize devices</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#before-you-add-a-credential-profile">Before you add: a credential profile</a></li><li><a href="#add-one-routeros-device">Add one RouterOS device</a></li><li><a href="#add-one-snmp-device">Add one SNMP device</a></li><li><a href="#what-add-device-offers">What "Add Device" offers</a></li><li><a href="#add-many-devices">Add many devices</a></li><li><a href="#open-a-routers-settings-from-the-map">Open a router’s settings from the map</a></li><li><a href="#read-the-topology-map">Read the topology map</a></li><li><a href="#put-devices-into-sites">Put devices into sites</a></li><li><a href="#delete-a-device">Delete a device</a></li><li><a href="#limits">Limits</a></li><li><a href="#api">API</a></li></ul></details>
+<p>Use this page to add a router or an SNMP device to TOD, add many at once, put devices into sites and remove one. Adding a device tells TOD where it is and how to sign in. Polling starts by itself afterwards.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">You are</th><th scope="col">You can</th></tr></thead><tbody><tr><td>Viewer</td><td>See devices</td></tr><tr><td>Operator</td><td>Add devices, create sites, assign devices to sites, tag them</td></tr><tr><td>Organization administrator</td><td>Also manage device credentials, and delete devices and sites</td></tr></tbody></table></div>
+<p>A super admin first selects the organization in the header.</p>
+<h2 id="before-you-add-a-credential-profile">Before you add: a credential profile</h2>
+<p>A device credential is a saved sign-in that many devices share. The <strong>Add Device</strong> form still calls it a credential profile: it is the same thing. When the password changes you change it in one place. An SNMP device always needs one. A RouterOS device can use one, or a user name and password typed for that device alone.</p>
+<ol>
+<li>As an organization administrator, open <strong>Settings → Device credentials</strong> and choose <strong>New device credential</strong>.</li>
+<li>Choose the <strong>Type</strong>: <strong>RouterOS</strong>, <strong>SNMP v2c</strong> or <strong>SNMP v3</strong>.</li>
+<li>Give it a <strong>Name</strong> and fill in what the type asks for: user name and password, a community string, or the SNMP v3 security name, level and passphrases.</li>
+<li>Choose <strong>Create device credential</strong>.</li>
+</ol>
+<p>Use an account on the router that can do only what you want TOD to do. A read-only account is enough for monitoring.</p>
+<h2 id="add-one-routeros-device">Add one RouterOS device</h2>
+<ol>
+<li>Open <strong>Devices</strong> and choose <strong>Add Device</strong>. The dialog asks "What are you adding?". Choose <strong>A device by address</strong>. The <strong>RouterOS</strong> tab is shown.</li>
+<li>Choose <strong>Use credential profile</strong> and select the profile, or enter a <strong>Username</strong> and <strong>Password</strong>.</li>
+<li>Enter the <strong>IP Address</strong>. <strong>Display Name</strong> is optional: TOD uses the router's own identity when it is blank.</li>
+<li>Leave <strong>API Connection</strong> on <strong>TLS (automatic)</strong> unless you have a reason to change it. See the table below.</li>
+<li>Choose <strong>Add Device</strong>.</li>
+</ol>
+<p>TOD tries the connection before it saves a RouterOS device.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">API Connection</th><th scope="col">What it does</th></tr></thead><tbody><tr><td>TLS (automatic)</td><td>Checks the router's certificate against the configured CA, or remembers the router's key on first contact. If that key later changes, polling stops until someone accepts the new one.</td></tr><tr><td>TLS (skip certificate verification)</td><td>Encrypts, and checks nothing about who answers.</td></tr><tr><td>Plain API (unencrypted)</td><td>Uses the API port and sends the user name and password without encryption.</td></tr></tbody></table></div>
+<p>On an existing device, administrators can change <strong>TLS Mode</strong> in <strong>Details</strong>. Selecting <strong>Plain-Text</strong> opens a warning with <strong>Cancel</strong> focused. Press Escape to keep the current mode and return to the selector. Changing to plain text requires a separate confirmation with <strong>Enable Plain-Text</strong>.</p>
+<p><strong>Advanced ports</strong> holds the API port (8728), the TLS API port (8729) and the SSH port (22). Change them only if the router uses others. The TLS API service (<code>api-ssl</code>) must be enabled on the router.</p>
+<h3 id="what-you-should-see">What you should see</h3>
+<p>"Device added successfully", and the device in the list. Its status is unknown until the first poll, then online or offline.</p>
+<h3 id="when-it-does-not-work">When it does not work</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">What you see</th><th scope="col">What to check</th></tr></thead><tbody><tr><td>"Connection failed. Check the IP address, port, and credentials." or a more specific message from the server</td><td>The address, that the API service is enabled on the router and reachable from TOD, and the sign-in.</td></tr><tr><td>"Username and password are required"</td><td>You chose manual credentials and left one blank.</td></tr><tr><td>No <strong>Add Device</strong> button</td><td>You are a viewer. Adding needs the operator role.</td></tr></tbody></table></div>
+<h3 id="when-a-routers-key-changes">When a router's key changes</h3>
+<p>The first time TOD connects to a RouterOS device it remembers the device's API certificate and its SSH host key. If the device later presents a different one, TOD refuses to send it the user name and password. That protects the sign-in from another machine answering on the router's address. It also happens after you reset a router or replace its certificate.</p>
+<p>What you see on the device's page:</p>
+<ul>
+<li>"Certificate changed: polling is stopped". The device shows as offline.</li>
+<li>"SSH host key changed: SSH to this device is refused". Backups and other SSH jobs fail until you decide.</li>
+</ul>
+<p>To continue:</p>
+<ol>
+<li>Get the router's real fingerprint from a network you trust. For the certificate, compare with <code>fingerprint</code> in <code>/certificate print detail</code> on the router. For the host key, the page shows the SHA-256 fingerprint in the form <code>ssh-keygen -l</code> prints.</li>
+<li>Compare it with the fingerprint shown under the presented certificate or host key.</li>
+<li>Only if they match, choose <strong>Accept new certificate</strong> or <strong>Accept new host key</strong> and confirm.</li>
+</ol>
+<p>Press Escape to close the warning without accepting a change. Focus returns to the button you used to open it.</p>
+<p>After a certificate is accepted, polling resumes on the next cycle. After a host key is accepted, backups and other SSH jobs use it from then on. If the device presents yet another key afterwards, it is refused again.</p>
+<p>Accepting needs the operator role and a signed-in person. No API key can do it. Every acceptance is in the audit log with the old and new fingerprints.</p>
+<h2 id="add-one-snmp-device">Add one SNMP device</h2>
+<p>For switches, radios and anything else that speaks SNMP and is not RouterOS.</p>
+<ol>
+<li>Choose <strong>Add Device</strong> and the <strong>SNMP</strong> tab.</li>
+<li>Select an SNMP credential profile. If the list is empty, create one first.</li>
+<li>Enter the IP address. The name is optional and defaults to the address.</li>
+<li>Optionally discover the device's interfaces and pick the ones to chart. If you skip discovery, the default SNMP profile is used. What TOD can say about the state of each interface is on the <a href="link-health.html">link health</a> page.</li>
+<li>Choose <strong>Add Device</strong>.</li>
+</ol>
+<p>TOD does not try an SNMP device before saving it. You see "added. Polling will confirm availability." A wrong community or address therefore shows up as an offline device after the first poll, not as an error here.</p>
+<h2 id="what-add-device-offers">What "Add Device" offers</h2>
+<p><strong>Add Device</strong> opens on one question, "What are you adding?", with three choices.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Choice</th><th scope="col">What it does</th><th scope="col">Who can use it</th></tr></thead><tbody><tr><td>A device by address</td><td>TOD connects to one RouterOS or SNMP device and starts polling it. Needs its IP address and a credential.</td><td>Operators and administrators</td></tr><tr><td>A controller</td><td>TOD reads the devices a UniFi or Proxmox VE controller manages. Needs a read-only API key or token from the controller. Offers <strong>Connect UniFi</strong> and <strong>Connect Proxmox VE</strong>.</td><td>Super admins</td></tr><tr><td>A network to scan</td><td>TOD finds RouterOS devices only, by their API ports 8728 and 8729. Needs an address range of up to 4096 addresses and a RouterOS login.</td><td>Operators and administrators</td></tr></tbody></table></div>
+<p>A choice you may not use stays visible and says "Not available to you." with the reason. <strong>Change what you are adding</strong> at the top returns to the question.</p>
+<h3 id="scan-a-network-for-routeros-devices">Scan a network for RouterOS devices</h3>
+<ol>
+<li>Choose <strong>Add Device</strong>, then <strong>A network to scan</strong>.</li>
+<li>Under <strong>Scan Subnet</strong>, enter the <strong>Network CIDR</strong>, such as <code>192.0.2.0/24</code>. A /24 scans 254 addresses.</li>
+<li>Start the scan. TOD lists the addresses that answered, with <strong>IP Address</strong> and <strong>Hostname</strong>.</li>
+<li>Tick the devices to add, or choose <strong>Select All</strong>. Enter the <strong>Username</strong> and <strong>Password</strong> they share and add them.</li>
+</ol>
+<p>The scan finds only devices that answer on the RouterOS API ports. An SNMP-only device is not found: add it by address. "Scan failed. Check the CIDR format." means the range was not accepted.</p>
+<p>These steps were read from the screens' code and were not run.</p>
+<h2 id="add-many-devices">Add many devices</h2>
+<ol>
+<li>Choose <strong>Add Device</strong>, then <strong>Add Multiple</strong> on the RouterOS or SNMP tab.</li>
+<li>Select the device credential all of them share.</li>
+<li>Enter the addresses, one per line.</li>
+<li>Optionally enter a <strong>Hostname Prefix</strong>. <code>tower-ap-</code> names the devices <code>tower-ap-01</code>, <code>tower-ap-02</code> and so on.</li>
+<li>Submit the form.</li>
+</ol>
+<p>TOD then lists every address with its result and shows how many succeeded and how many failed. A failed address does not stop the others. Fix the failed ones and add only those again: do not repeat the whole batch.</p>
+<p>One request takes at most 500 devices. Use separate batches for different device types and different device credentials.</p>
+<p>The same dialog has a <strong>VPN</strong> tab when WireGuard is enabled for the organization. It is for a router that reaches TOD through the tunnel. See <a href="wireguard-services.html">forward services over WireGuard</a>.</p>
+<h2 id="open-a-routers-settings-from-the-map">Open a router’s settings from the map</h2>
+<p>Choose <strong>Network</strong> → <strong>Map</strong>. Select the marker for an online RouterOS device and choose <strong>Configuration</strong>. This opens <strong>Configure</strong> on that device. Use <strong>Find a setting</strong> to look up what you want to change.</p>
+<p>For the general editor, choose <strong>Changes</strong> → <strong>Configuration</strong>, or open <strong>Search</strong> and choose <strong>Configuration</strong> in the command palette. If the header shows <strong>All organizations</strong>, select one organization there first. Then choose a device in the editor.</p>
+<p>Check when a removal takes effect before you confirm it.</p>
+<ul>
+<li>In <strong>Configure</strong> → <strong>Turn on basic protection</strong>, choosing <strong>Remove</strong> in <strong>Remove Address?</strong> adds the removal to your pending changes. It takes effect when you apply them.</li>
+<li>In the general editor, choosing <strong>Delete</strong> in <strong>Delete this entry?</strong> sends the change to the router immediately, without automatic rollback.</li>
+</ul>
+<p>In either dialog, press Escape or choose <strong>Cancel</strong> to leave without making the change. Focus returns to the button you used to open the dialog.</p>
+<h2 id="read-the-topology-map">Read the topology map</h2>
+<p>Select one organization and open <strong>Topology → Discovery &amp; Dude maps</strong>. Click a device to see its status and address. Choose <strong>Open</strong> in the details box to go to its device page.</p>
+<p>Use <strong>Hide link labels</strong> to see the lines on a crowded map. <strong>Show link labels</strong> brings the captions back where they fit. Tab to a map button and press <strong>Space</strong> or <strong>Enter</strong> to use it. To move the map, drag an empty area. With focus on the canvas, hold <strong>Space</strong> and scroll to pan. Release <strong>Space</strong> to zoom again with the wheel.</p>
+<p>To leave the map by keyboard, press <strong>g</strong> then <strong>d</strong> for <strong>Overview</strong> or <strong>g</strong> then <strong>v</strong> for <strong>Devices</strong>. Press the second key within one second. Using <strong>Space</strong> on a button cancels the shortcut and activates the button.</p>
+<h2 id="put-devices-into-sites">Put devices into sites</h2>
+<p>A site is a physical place: a tower, a roof, an equipment room. Sites let you filter the device list and see one location's health.</p>
+<ol>
+<li>Create the site. Open <strong>Network</strong>, then <strong>Sites</strong>, and choose <strong>New site</strong>. A super admin chooses the organization in the header first. A site needs a <strong>Name</strong>. <strong>Address</strong>, <strong>Latitude</strong>, <strong>Longitude</strong>, <strong>Elevation (m)</strong> and <strong>Notes</strong> are optional.</li>
+<li>Open <strong>Devices</strong> and tick the devices that belong there.</li>
+<li>Choose <strong>Assign to site</strong> in the bar that appears and pick the site.</li>
+</ol>
+<p>The same bar starts a maintenance window for the selected devices and adds a tag to them. Tagging works on at most 1,000 selected devices at a time.</p>
+<h2 id="delete-a-device">Delete a device</h2>
+<p>Only an organization administrator can delete a device.</p>
+<ol>
+<li>Open <strong>Devices</strong>, open the actions on the device's row and choose <strong>Delete device</strong>.</li>
+<li>Confirm. This cannot be undone.</li>
+</ol>
+<p>What goes with the device in version 10:</p>
+<ul>
+<li>Its assignment as a sender of logs, traps or flows is removed.</li>
+<li>Its stored traffic flows are deleted.</li>
+<li>Its stored logs and traps stay in the organization until they expire, and no longer name the device.</li>
+</ul>
+<p>A device that has forwarding rules managed through WireGuard must have those rules cleaned up, and a failed cleanup blocks the deletion. See <a href="wireguard-services.html#change-or-remove-access">change or remove access</a>.</p>
+<h2 id="limits">Limits</h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Limit</th><th scope="col">Value</th></tr></thead><tbody><tr><td>Devices in one "Add Multiple" request</td><td>500</td></tr><tr><td>Devices in one tagging action</td><td>1,000</td></tr><tr><td>Ports</td><td>1 to 65535</td></tr><tr><td>SNMP at add time</td><td>Not tested. The first poll shows whether it answers.</td></tr></tbody></table></div>
+<h2 id="api">API</h2>
+<p>The <strong>Device credentials</strong> screen is for organization administrators. The API also lets an operator create and change a device credential, and only an administrator delete one.</p>
+<p>An API key with <code>devices:<wbr>write</code> can add devices, and one with <code>devices:read</code> can list them and the device credential names. Deleting a device needs a signed-in organization administrator. See <a href="api-keys.html">API keys</a> and the <a href="api-key-routes.html">route list</a>.</p>
+<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/10/devices.md">Source of this page</a></p>
+</article>
+</main>
+</body>
+</html>

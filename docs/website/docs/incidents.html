@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incidents · The Other Dude</title>
+<meta name="description" content="Read what happened in an outage, and what changed just before it.">
+<link rel="canonical" href="https://theotherdude.net/docs/incidents.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script src="../appearance.js"></script>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-mono-v20-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../palette.css">
+<link rel="stylesheet" href="../palette-system.css">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+<button type="button" class="menu" popovertarget="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<a class="brand" href="../index.html"><span><svg viewBox="0 0 40 40" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" d="M20 2 38 20 20 38 2 20Z M20 9 31 20 20 31 9 20Z"/><path fill="currentColor" d="m20 13 2.7 4.3L27 20l-4.3 2.7L20 27l-2.7-4.3L13 20l4.3-2.7z"/></svg></span>The Other Dude</a>
+</header>
+<nav id="nav" class="sidebar" popover aria-label="Site">
+<p id="nav-0">Product</p>
+<ul aria-labelledby="nav-0">
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../index.html#install">Install</a></li>
+<li><a href="../index.html#pricing">License and price</a></li>
+<li><a href="../index.html#help">Help</a></li>
+<li><a href="https://github.com/theotherdude-net/tod">Source code</a></li>
+</ul>
+<p id="nav-1">Manual</p>
+<ul aria-labelledby="nav-1">
+<li><a href="../docs.html">Contents</a></li>
+</ul>
+<p id="nav-2">Set up</p>
+<ul aria-labelledby="nav-2">
+<li><a href="quickstart.html">Quick start</a></li>
+<li><a href="https.html">HTTPS</a></li>
+<li><a href="install-and-upgrade.html">Install and upgrade</a></li>
+<li><a href="release-notes.html">Release notes</a></li>
+<li><a href="deployment.html">Deployment guide</a></li>
+<li><a href="configuration.html">Configuration</a></li>
+</ul>
+<p id="nav-3">Everyday work</p>
+<ul aria-labelledby="nav-3">
+<li><a href="devices.html">Devices and sites</a></li>
+<li><a href="alerts.html">Alerts</a></li>
+<li><a href="incidents.html" aria-current="page">Incidents</a></li>
+<li><a href="link-health.html">Link health</a></li>
+<li><a href="remote-access.html">Remote access</a></li>
+<li><a href="terminal.html">Operator terminal</a></li>
+<li><a href="logs-and-traps.html">Logs and traps</a></li>
+<li><a href="traffic-flows.html">Traffic flows</a></li>
+<li><a href="firmware.html">Firmware</a></li>
+<li><a href="configuration-comparison.html">Compare backups</a></li>
+<li><a href="scheduled-backups.html">Scheduled backups</a></li>
+<li><a href="user-guide.html">User guide</a></li>
+</ul>
+<p id="nav-4">Connect</p>
+<ul aria-labelledby="nav-4">
+<li><a href="unifi.html">UniFi</a></li>
+<li><a href="proxmox.html">Proxmox VE</a></li>
+<li><a href="local-agent.html">Local AI companion (experimental)</a></li>
+<li><a href="remote-agent.html">Remote agent</a></li>
+<li><a href="downstream-monitoring.html">Devices behind a gateway</a></li>
+<li><a href="wireguard-services.html">WireGuard forwarding</a></li>
+<li><a href="dude-import.html">Import from The Dude</a></li>
+</ul>
+<p id="nav-5">Administer</p>
+<ul aria-labelledby="nav-5">
+<li><a href="collector.html">Collector</a></li>
+<li><a href="telemetry-recovery.html">Telemetry recovery</a></li>
+<li><a href="capacity-forecast.html">Capacity forecast</a></li>
+<li><a href="security.html">Security model</a></li>
+<li><a href="licensing.html">Licensing</a></li>
+</ul>
+<p id="nav-6">API</p>
+<ul aria-labelledby="nav-6">
+<li><a href="api.html">API reference</a></li>
+<li><a href="api-keys.html">API keys</a></li>
+<li><a href="api-key-routes.html">API key permissions</a></li>
+</ul>
+</nav>
+<main id="main">
+<article class="prose">
+<h1 id="work-through-an-incident">Work through an incident</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#start-on-overview">Start on Overview</a></li><li><a href="#what-is-one-incident">What is one incident</a></li><li><a href="#read-the-page">Read the page</a></li><li><a href="#act-on-it">Act on it</a></li><li><a href="#limits">Limits</a></li></ul></details>
+<p>An incident holds the alerts that belong to one event, together with what changed, what was logged and what fixed it last time. Open <strong>Overview</strong>, then <strong>Incidents</strong>. A super admin first chooses the organization in the header. An alert on the <strong>Alerts</strong> page also has an <strong>Open incident</strong> link.</p>
+<p>Viewers can read incidents. Acknowledging, closing and writing notes needs the operator role.</p>
+<h2 id="start-on-overview">Start on Overview</h2>
+<p>Select an organization to see up to three open incidents with active alerts. TOD shows critical incidents first, then favors those affecting more devices. The oldest comes first in a tie. Open a row for the incident timeline or expand <strong>Individual alerts</strong> for the underlying alerts.</p>
+<p>When several devices go offline, TOD may suggest an upstream device to check. For a processor alert on one device, <strong>View traffic</strong> opens that device’s traffic history. Traffic alone does not establish what caused the load.</p>
+<p>Overview also shows the oldest outstanding RouterOS backup failure. Open it to check the router’s backups. A successful backup clears the notice for that router.</p>
+<h2 id="what-is-one-incident">What is one incident</h2>
+<p>TOD looks for new alerts every 15 seconds and places each one:</p>
+<ul>
+<li>An alert on a device that already has an open incident joins it.</li>
+<li>An alert that fires again within 15 minutes of recovering reopens the same incident.</li>
+<li>A device that goes offline joins the incident of a device on its path that went offline within the last 10 minutes.</li>
+<li>Devices with the same upstream device that go offline within 2 minutes of each other share one incident.</li>
+<li>Anything else starts a new incident.</li>
+</ul>
+<p>"On its path" uses only the upstream device that you, or a connected service, set on the device page. Two devices that merely fail at the same time stay apart. Set the upstream of your devices so that a site that goes dark is one incident and not one for each device.</p>
+<p>TOD does not name a cause. A title such as "gate went offline, with 9 devices behind it" says what was recorded.</p>
+<p>An incident is <strong>Open</strong> while any of its alerts fires, <strong>Recovered</strong> when all have cleared, and <strong>Closed</strong> after 15 quiet minutes. Alerts held by a maintenance window do not keep an incident open.</p>
+<h2 id="read-the-page">Read the page</h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Answer</th><th scope="col">Where it comes from</th></tr></thead><tbody><tr><td><strong>What happened</strong></td><td>The alerts, by what they say, with the time of the first and last</td></tr><tr><td><strong>Who is affected</strong></td><td>The devices with an alert, their sites, and whether each answers <em>now</em></td></tr><tr><td><strong>What changed</strong></td><td>Configuration, firmware and upstream changes, and what people did in TOD, on these devices and the ones they are reached through. It goes back a day before the start, last change first. Changes that a router reports in its own log, such as "interface ether3 changed by sam", go back two hours.</td></tr><tr><td><strong>What helped before</strong></td><td>Verified fixes your team shared for incidents with the same kind of alerts in the last year, the same device first</td></tr></tbody></table></div>
+<p>A configuration changed outside TOD appears when TOD next reads it, so its time can be later than the change. "No recorded change" means none was recorded, not that nothing changed. An earlier fix is a lead. Check that it is the same fault before you repeat it.</p>
+<p>The <strong>Timeline</strong> runs from 15 minutes before the start to 15 minutes after the end. It shows alerts, changes, planned work, notes, warnings, errors, reported changes and link changes from logs, traps, and periods in which log events were lost. Repeated log lines are one row with a count. Tick a kind or choose a device to narrow it. With a row selected, <strong>j</strong> and <strong>k</strong> move, <strong>Enter</strong> opens the original, and the row shows the time in UTC.</p>
+<p>A long incident is cut short at 200 rows of each kind, and the page says so. Alerts and changes are never dropped to make room for logs. The device's own <strong>Logs</strong> tab has every message.</p>
+<h2 id="act-on-it">Act on it</h2>
+<ul>
+<li><strong>Acknowledge</strong> marks every firing alert of the incident as seen. New alerts still arrive unacknowledged.</li>
+<li><strong>Close incident</strong> ends it now. Alerts that still fire stay on the <strong>Alerts</strong> page and are not acknowledged by this.</li>
+<li><strong>Incident notes</strong> holds what your team writes. When an alert has recovered, tick <strong>I verified this resolution</strong> and share the note. It then appears under <strong>What helped before</strong> next time.</li>
+</ul>
+<p>Do not put passwords or raw configuration in a note.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>Incidents are not sent to notification channels. The alerts in them are, as before.</li>
+<li>The terminal app and the companion do not show incidents in this version.</li>
+<li>Traffic flows and service check results are not in the timeline. An alert from a service check is.</li>
+</ul>
+<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/10/incidents.md">Source of this page</a></p>
+</article>
+</main>
+</body>
+</html>

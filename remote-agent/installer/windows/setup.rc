@@ -1,0 +1,52 @@
+// Windows SDK resource compiler. Stage payloads beside this script.
+#include <windows.h>
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+
+1 RT_MANIFEST "setup.manifest"
+101 RCDATA "tod-agent.exe"
+102 RCDATA "LICENSE.txt"
+103 RCDATA "THIRD-PARTY.txt"
+
+100 DIALOGEX 0, 0, 326, 232
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "TOD Agent Setup"
+FONT 10, "Segoe UI"
+BEGIN
+    LTEXT "Connect this computer to TOD", 20, 16, 12, 286, 13
+    LTEXT "The remote poller runs as a Windows service under its own account.", 21, 16, 29, 295, 22
+    LTEXT "Host &file", 22, 16, 55, 178, 11
+    EDITTEXT 11, 16, 69, 219, 18, ES_READONLY | ES_AUTOHSCROLL | WS_TABSTOP
+    PUSHBUTTON "&Browse...", 10, 241, 69, 69, 18
+    LTEXT "One-time &pairing code", 23, 16, 96, 215, 11
+    EDITTEXT 12, 16, 110, 294, 18, ES_PASSWORD | ES_AUTOHSCROLL | WS_TABSTOP
+    LTEXT "", 13, 16, 139, 294, 46, SS_NOPREFIX
+    CONTROL "", 24, "Static", SS_ETCHEDHORZ, 16, 189, 294, 1
+    PUSHBUTTON "&Remove...", 14, 16, 199, 69, 20
+    DEFPUSHBUTTON "Install and pair", IDOK, 144, 199, 95, 20
+    PUSHBUTTON "Cancel", IDCANCEL, 245, 199, 65, 20
+END
+
+1 VERSIONINFO
+FILEVERSION 10,0,0,0
+PRODUCTVERSION 10,0,0,0
+FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+FILEFLAGS 0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "The Other Dude\0"
+            VALUE "FileDescription", "TOD Agent Setup\0"
+            VALUE "FileVersion", "10.0.0\0"
+            VALUE "ProductName", "TOD Agent\0"
+            VALUE "ProductVersion", "10.0.0\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

@@ -1,0 +1,52 @@
+{
+  "receivedAt": "2026-12-23T00:00:00Z",
+  "collector": "test-1",
+  "protocol": "syslog",
+  "bindings": {
+    "agent": {
+      "tenant": "4d7495d2-0553-58e8-8061-1b1ed757ffc1", "device": "94fce513-338a-5a51-bab6-aa9de84a185d",
+      "site": "00000000-0000-4000-8000-000000000001", "address": "192.0.2.1",
+      "id": "10000000-0000-4000-8000-000000000001", "revision": 1
+    },
+    "vpn": {
+      "tenant": "1a096c12-33b6-5eab-8e95-d35a37219fa3", "device": "86f56770-f918-57f4-8ad4-16bc901a4d66",
+      "site": "00000000-0000-4000-8000-000000000002", "address": "192.0.2.1",
+      "id": "10000000-0000-4000-8000-000000000002", "revision": 2
+    }
+  },
+  "packets": {
+    "default": {
+      "wire": "interface,info link up", "repeat": 1,
+      "event": {"severity":6,"facility":null,"program":"interface,info","message":"link up","device_time":null,"device_time_text":null,"drift_seconds":null,"truncated":false,"attributes":{}}
+    },
+    "bsd": {
+      "wire": "<27>Dec 22 23:58:00 other.example.org link down", "repeat": 1,
+      "event": {"severity":3,"facility":3,"program":null,"message":"link down","device_time":null,"device_time_text":"Dec 22 23:58:00","drift_seconds":null,"truncated":false,"attributes":{"hostname":"other.example.org"}}
+    },
+    "iso": {
+      "wire": "<14>1 2026-12-22T23:58:00Z other.example.org port - - - link up", "repeat": 1,
+      "event": {"severity":6,"facility":1,"program":"port","message":"link up","device_time":"2026-12-22T23:58:00Z","device_time_text":"2026-12-22T23:58:00Z","drift_seconds":-120,"truncated":false,"attributes":{"hostname":"other.example.org"}}
+    },
+    "control": {
+      "wire": "warning left\u0000\u0007right", "repeat": 1,
+      "event": {"severity":4,"facility":null,"program":"warning","message":"leftright","device_time":null,"device_time_text":null,"drift_seconds":null,"truncated":false,"attributes":{}}
+    },
+    "oversize": {"wire":"x","repeat":8193}
+  },
+  "cases": [
+    {"name":"same-text-twice","packet":"default","path":"agent","binding":"agent","count":2,"attempts":1,"outcome":"stored"},
+    {"name":"same-address","packet":"default","path":"vpn","binding":"vpn","count":1,"attempts":1,"outcome":"stored"},
+    {"name":"unknown-zone","packet":"bsd","path":"agent","binding":"agent","count":1,"attempts":1,"outcome":"stored"},
+    {"name":"commit-before-lost-ack","packet":"iso","path":"vpn","binding":"vpn","count":1,"attempts":2,"outcome":"stored"},
+    {"name":"strip-controls","packet":"control","path":"agent","binding":"agent","count":1,"attempts":1,"outcome":"stored"},
+    {"name":"unverified-path","packet":"bsd","path":"unknown","count":1,"attempts":1,"outcome":"rejected","reason":"unknown"},
+    {"name":"ambiguous","packet":"default","path":"shared","count":1,"attempts":1,"outcome":"rejected","reason":"ambiguous"},
+    {"name":"oversize","packet":"oversize","path":"vpn","count":1,"attempts":1,"outcome":"rejected","reason":"oversize"},
+    {"name":"revoked-before-insert","packet":"default","path":"vpn","count":1,"attempts":1,"outcome":"rejected","reason":"revoked"},
+    {"name":"changed-revision","packet":"default","path":"agent","count":1,"attempts":1,"outcome":"rejected","reason":"stale"},
+    {"name":"broker-down","packet":"iso","path":"vpn","count":1,"attempts":3,"outcome":"dropped","reason":"publish_failed"},
+    {"name":"full-queue","packet":"default","path":"agent","count":32,"attempts":1,"outcome":"dropped","reason":"overload"},
+    {"name":"awaiting-delivery","packet":"iso","path":"vpn","count":1,"attempts":1,"outcome":"pending"}
+  ],
+  "totals": {"received":45,"stored":6,"rejected":5,"dropped":33,"pending":1,"deduplicated":1}
+}

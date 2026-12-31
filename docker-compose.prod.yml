@@ -1,0 +1,261 @@
+# docker-compose.prod.yml -- Production environment override
+#
+# Pre-built images (recommended):
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod up -d
+#
+# Build from source:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod up -d
+
+services:
+  postgres:
+    volumes:
+      - ./docker-data/postgres:/var/lib/postgresql/data
+      - ${TOD_INIT_SQL_PATH:-./scripts/init-postgres-prod.sql}:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      start_period: 240s
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  migrate:
+    image: ghcr.io/theotherdude-net/tod/api:${TOD_VERSION:-10.0.0}
+    command: ["python", "-m", "app.migrate"]
+    environment:
+      DATABASE_URL: "${DATABASE_URL:?Missing migration database URL}"
+      TOD_SERVICE_DATABASE_URL: "${TOD_SERVICE_DATABASE_URL:?Missing runtime database URL; run python3 scripts/upgrade_env.py}"
+      CREDENTIAL_ENCRYPTION_KEY: "${CREDENTIAL_ENCRYPTION_KEY:?Missing encryption key}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [tod]
+    restart: "no"
+
+  terminal:
+    container_name: tod_terminal
+    image: ghcr.io/theotherdude-net/tod/terminal:${TOD_VERSION:-10.0.0}
+    restart: unless-stopped
+    networks: [terminal_only]
+    ports:
+      - "${TOD_SSH_BIND:-127.0.0.1}:${TOD_SSH_PORT:-2222}:2222"
+    volumes:
+      - terminal_runtime:/run/tod-terminal
+      - terminal_host:/state
+    depends_on:
+      api:
+        condition: service_healthy
+
+  api:
+    image: ghcr.io/theotherdude-net/tod/api:${TOD_VERSION:-10.0.0}
+    container_name: tod_api
+    ulimits:
+      nofile:
+        soft: 8192
+        hard: 8192
+    env_file: .env.prod
+    environment:
+      # Addresses that are never accepted for a device or a check. Keep this stack's own network in it.
+      TOD_DEVICE_DENY_CIDRS: "${TOD_DEVICE_DENY_CIDRS:-172.30.250.0/24}"
+      # Site networks each organization may reach through its tunnel. The API and the poller read the same value.
+      TOD_VPN_SITE_ROUTES: "${TOD_VPN_SITE_ROUTES:-{}}"
+      TOD_TERMINAL: "1"
+      APP_VERSION: ${TOD_VERSION:-10.0.0}
+      TOD_SSH_PORT: "${TOD_SSH_PORT:-2222}"
+      TOD_SSH_BIND: "${TOD_SSH_BIND:-127.0.0.1}"
+      DATABASE_URL: "${TOD_SERVICE_DATABASE_URL:?Missing runtime database URL; run python3 scripts/upgrade_env.py}"
+      SYNC_DATABASE_URL: ""
+      NATS_URL: "nats://api:${NATS_API_PASSWORD:?Missing NATS API password}@nats:4222"
+      NATS_API_PASSWORD: ""
+      NATS_POLLER_PASSWORD: ""
+      # Keep legacy Grafana credentials out of the API environment.
+      GRAFANA_ADMIN_PASSWORD: ""
+      OPENBAO_TOKEN_FILE: /run/tod-transit/token
+      OPENBAO_ADDR: http://openbao:8200
+      OPENBAO_TOKEN: ""
+      BAO_TOKEN: ""
+      BAO_UNSEAL_KEY: ""
+      POLLER_DATABASE_URL: ""
+      POSTGRES_PASSWORD: ""
+      ENVIRONMENT: production
+      LOG_LEVEL: info
+      GUNICORN_WORKERS: "2"
+      # Hops whose X-Forwarded-For entry the API may believe. Add your HTTPS
+      # reverse proxy after the bundled frontend, comma separated.
+      FORWARDED_ALLOW_IPS: "${TOD_TRUSTED_PROXIES:-172.30.250.10}"
+      WIREGUARD_CONFIG_PATH: /data/wireguard
+      GIT_STORE_PATH: /data/git-store
+      WIREGUARD_GATEWAY: wireguard
+      WINBOX_WORKER_TOKEN: ${WINBOX_WORKER_TOKEN:?WINBOX_WORKER_TOKEN is missing; run python3 scripts/upgrade_env.py}
+    cap_add:
+      - NET_ADMIN
+    user: root
+    command: >
+      sh -c "
+        if [ -n \"$$WIREGUARD_GATEWAY\" ]; then
+          GW_IP=$$(getent hosts $$WIREGUARD_GATEWAY 2>/dev/null | awk '{print $$1}');
+          [ -z \"$$GW_IP\" ] && GW_IP=$$WIREGUARD_GATEWAY;
+          ip route add 10.10.0.0/16 via $$GW_IP 2>/dev/null || true;
+          echo VPN route: 10.10.0.0/16 via $$GW_IP;
+        fi;
+        exec su -s /bin/sh appuser -c 'gunicorn app.main:app --config gunicorn.conf.py'
+      "
+    ports:
+      # Loopback-only: reach the API through the edge proxy, not directly.
+      - "127.0.0.1:8001:8000"
+    volumes:
+      - terminal_runtime:/run/tod-terminal
+      - bao_api:/run/tod-transit:ro
+      - ./docker-data/git-store:/data/git-store
+      - ./docker-data/firmware-cache:/data/firmware-cache
+      - ./docker-data/wireguard:/data/wireguard
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health/ready', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      nats-ready:
+        condition: service_healthy
+      openbao:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - tod
+      - tod_remote_worker
+
+  poller:
+    image: ghcr.io/theotherdude-net/tod/poller:${TOD_VERSION:-10.0.0}
+    container_name: tod_poller
+    cap_add:
+      - NET_ADMIN
+    volumes:
+      - bao_poller:/run/tod-transit:ro
+    environment:
+      # Addresses that are never accepted for a device or a check. Keep this stack's own network in it.
+      TOD_DEVICE_DENY_CIDRS: "${TOD_DEVICE_DENY_CIDRS:-172.30.250.0/24}"
+      # Site networks each organization may reach through its tunnel. The API and the poller read the same value.
+      TOD_VPN_SITE_ROUTES: "${TOD_VPN_SITE_ROUTES:-{}}"
+      OPENBAO_TOKEN_FILE: /run/tod-transit/token
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      NATS_URL: "nats://poller:${NATS_POLLER_PASSWORD:?Missing NATS poller password}@nats:4222"
+      OPENBAO_ADDR: http://openbao:8200
+      CREDENTIAL_ENCRYPTION_KEY: ${CREDENTIAL_ENCRYPTION_KEY:?Missing encryption key}
+      WIREGUARD_GATEWAY: ${WIREGUARD_GATEWAY:-}
+      POLL_INTERVAL_SECONDS: ${POLL_INTERVAL_SECONDS:-}
+      DEVICE_REFRESH_SECONDS: ${DEVICE_REFRESH_SECONDS:-}
+      CONNECTION_TIMEOUT_SECONDS: ${CONNECTION_TIMEOUT_SECONDS:-}
+      CIRCUIT_BREAKER_MAX_FAILURES: ${CIRCUIT_BREAKER_MAX_FAILURES:-}
+      CIRCUIT_BREAKER_BASE_BACKOFF_SECONDS: ${CIRCUIT_BREAKER_BASE_BACKOFF_SECONDS:-}
+      CIRCUIT_BREAKER_MAX_BACKOFF_SECONDS: ${CIRCUIT_BREAKER_MAX_BACKOFF_SECONDS:-}
+      COMMAND_TIMEOUT_SECONDS: ${COMMAND_TIMEOUT_SECONDS:-}
+      CONFIG_BACKUP_INTERVAL: ${CONFIG_BACKUP_INTERVAL:-}
+      POLLER_HEARTBEAT_SECONDS: ${POLLER_HEARTBEAT_SECONDS:-}
+      CONFIG_BACKUP_MAX_CONCURRENT: ${CONFIG_BACKUP_MAX_CONCURRENT:-}
+      CONFIG_BACKUP_COMMAND_TIMEOUT: ${CONFIG_BACKUP_COMMAND_TIMEOUT:-}
+      ROUTEROS_REUSE_CONNECTIONS: ${ROUTEROS_REUSE_CONNECTIONS:-}
+      ENVIRONMENT: production
+      LOG_LEVEL: info
+      DATABASE_URL: ${POLLER_DATABASE_URL:?Missing poller database URL}
+      TUNNEL_PORT_MIN: 49000
+      TUNNEL_PORT_MAX: 49100
+      TUNNEL_IDLE_TIMEOUT: 300
+      SSH_RELAY_PORT: 8080
+      SSH_IDLE_TIMEOUT: 900
+      SSH_MAX_SESSIONS: 200
+      SSH_MAX_PER_USER: 10
+      SSH_MAX_PER_DEVICE: 20
+    ulimits:
+      nofile:
+        soft: 8192
+        hard: 8192
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      nats-ready:
+        condition: service_healthy
+      openbao:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider -q http://localhost:8080/healthz || exit 1"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          memory: 512M  # increased from 256M for tunnel/SSH overhead
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - tod
+      - tod_remote_worker
+
+  openbao:
+    environment:
+      BAO_ADDR: "http://127.0.0.1:8200"
+      BAO_UNSEAL_KEY: "${BAO_UNSEAL_KEY}"
+      BAO_TOKEN: "${OPENBAO_TOKEN}"
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  winbox-worker:
+    image: ghcr.io/theotherdude-net/tod/winbox-worker:${TOD_VERSION:-10.0.0}
+    # PID-1 init so orphaned session processes (Xvfb after an xpra crash)
+    # are reaped; the worker also sweeps zombies itself as a fallback.
+    init: true
+    environment:
+      LOG_LEVEL: info
+      MAX_CONCURRENT_SESSIONS: 10
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped
+
+  frontend:
+    image: ghcr.io/theotherdude-net/tod/frontend:${TOD_VERSION:-10.0.0}
+    container_name: tod_frontend
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/nginx-health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+    restart: unless-stopped
+    networks:
+      tod:
+        ipv4_address: 172.30.250.10

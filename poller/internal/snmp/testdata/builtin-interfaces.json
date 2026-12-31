@@ -1,0 +1,112 @@
+{
+  "interval_multiplier": 1,
+  "tables": [
+    {
+      "oid": "1.3.6.1.2.1.2.2",
+      "name": "ifTable",
+      "index_oid": "1.3.6.1.2.1.2.2.1.1",
+      "columns": [
+        {
+          "oid": "1.3.6.1.2.1.2.2.1.2",
+          "name": "ifDescr",
+          "type": "string"
+        },
+        {
+          "oid": "1.3.6.1.2.1.2.2.1.5",
+          "name": "ifSpeed",
+          "type": "gauge"
+        },
+        {
+          "oid": "1.3.6.1.2.1.2.2.1.7",
+          "name": "ifAdminStatus",
+          "type": "integer"
+        },
+        {
+          "oid": "1.3.6.1.2.1.2.2.1.8",
+          "name": "ifOperStatus",
+          "type": "integer"
+        },
+        {
+          "oid": "1.3.6.1.2.1.2.2.1.10",
+          "name": "ifInOctets",
+          "type": "counter32"
+        },
+        {
+          "oid": "1.3.6.1.2.1.2.2.1.16",
+          "name": "ifOutOctets",
+          "type": "counter32"
+        },
+        {
+          "oid": "1.3.6.1.2.1.2.2.1.11",
+          "name": "ifInUcastPkts",
+          "type": "integer"
+        },
+        {
+          "oid": "1.3.6.1.2.1.2.2.1.13",
+          "name": "ifInDiscards",
+          "type": "integer"
+        },
+        {
+          "oid": "1.3.6.1.2.1.2.2.1.14",
+          "name": "ifInErrors",
+          "type": "integer"
+        },
+        {
+          "oid": "1.3.6.1.2.1.2.2.1.17",
+          "name": "ifOutUcastPkts",
+          "type": "integer"
+        },
+        {
+          "oid": "1.3.6.1.2.1.2.2.1.19",
+          "name": "ifOutDiscards",
+          "type": "integer"
+        },
+        {
+          "oid": "1.3.6.1.2.1.2.2.1.20",
+          "name": "ifOutErrors",
+          "type": "integer"
+        }
+      ],
+      "map_to": "interface_metrics"
+    },
+    {
+      "oid": "1.3.6.1.2.1.31.1.1",
+      "name": "ifXTable",
+      "index_oid": "1.3.6.1.2.1.31.1.1.1.1",
+      "columns": [
+        {
+          "oid": "1.3.6.1.2.1.31.1.1.1.1",
+          "name": "ifName",
+          "type": "string"
+        },
+        {
+          "oid": "1.3.6.1.2.1.31.1.1.1.6",
+          "name": "ifHCInOctets",
+          "type": "counter64"
+        },
+        {
+          "oid": "1.3.6.1.2.1.31.1.1.1.10",
+          "name": "ifHCOutOctets",
+          "type": "counter64"
+        },
+        {
+          "oid": "1.3.6.1.2.1.31.1.1.1.15",
+          "name": "ifHighSpeed",
+          "type": "gauge"
+        },
+        {
+          "oid": "1.3.6.1.2.1.31.1.1.1.7",
+          "name": "ifHCInUcastPkts",
+          "type": "integer"
+        },
+        {
+          "oid": "1.3.6.1.2.1.31.1.1.1.11",
+          "name": "ifHCOutUcastPkts",
+          "type": "integer"
+        }
+      ],
+      "map_to": "interface_metrics",
+      "prefer_over": "ifTable"
+    }
+  ]
+}

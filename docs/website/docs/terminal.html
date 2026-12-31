@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operator terminal · The Other Dude</title>
+<meta name="description" content="Work with the fleet over SSH in a text interface.">
+<link rel="canonical" href="https://theotherdude.net/docs/terminal.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script src="../appearance.js"></script>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-mono-v20-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../palette.css">
+<link rel="stylesheet" href="../palette-system.css">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+<button type="button" class="menu" popovertarget="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<a class="brand" href="../index.html"><span><svg viewBox="0 0 40 40" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" d="M20 2 38 20 20 38 2 20Z M20 9 31 20 20 31 9 20Z"/><path fill="currentColor" d="m20 13 2.7 4.3L27 20l-4.3 2.7L20 27l-2.7-4.3L13 20l4.3-2.7z"/></svg></span>The Other Dude</a>
+</header>
+<nav id="nav" class="sidebar" popover aria-label="Site">
+<p id="nav-0">Product</p>
+<ul aria-labelledby="nav-0">
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../index.html#install">Install</a></li>
+<li><a href="../index.html#pricing">License and price</a></li>
+<li><a href="../index.html#help">Help</a></li>
+<li><a href="https://github.com/theotherdude-net/tod">Source code</a></li>
+</ul>
+<p id="nav-1">Manual</p>
+<ul aria-labelledby="nav-1">
+<li><a href="../docs.html">Contents</a></li>
+</ul>
+<p id="nav-2">Set up</p>
+<ul aria-labelledby="nav-2">
+<li><a href="quickstart.html">Quick start</a></li>
+<li><a href="https.html">HTTPS</a></li>
+<li><a href="install-and-upgrade.html">Install and upgrade</a></li>
+<li><a href="release-notes.html">Release notes</a></li>
+<li><a href="deployment.html">Deployment guide</a></li>
+<li><a href="configuration.html">Configuration</a></li>
+</ul>
+<p id="nav-3">Everyday work</p>
+<ul aria-labelledby="nav-3">
+<li><a href="devices.html">Devices and sites</a></li>
+<li><a href="alerts.html">Alerts</a></li>
+<li><a href="incidents.html">Incidents</a></li>
+<li><a href="link-health.html">Link health</a></li>
+<li><a href="remote-access.html">Remote access</a></li>
+<li><a href="terminal.html" aria-current="page">Operator terminal</a></li>
+<li><a href="logs-and-traps.html">Logs and traps</a></li>
+<li><a href="traffic-flows.html">Traffic flows</a></li>
+<li><a href="firmware.html">Firmware</a></li>
+<li><a href="configuration-comparison.html">Compare backups</a></li>
+<li><a href="scheduled-backups.html">Scheduled backups</a></li>
+<li><a href="user-guide.html">User guide</a></li>
+</ul>
+<p id="nav-4">Connect</p>
+<ul aria-labelledby="nav-4">
+<li><a href="unifi.html">UniFi</a></li>
+<li><a href="proxmox.html">Proxmox VE</a></li>
+<li><a href="local-agent.html">Local AI companion (experimental)</a></li>
+<li><a href="remote-agent.html">Remote agent</a></li>
+<li><a href="downstream-monitoring.html">Devices behind a gateway</a></li>
+<li><a href="wireguard-services.html">WireGuard forwarding</a></li>
+<li><a href="dude-import.html">Import from The Dude</a></li>
+</ul>
+<p id="nav-5">Administer</p>
+<ul aria-labelledby="nav-5">
+<li><a href="collector.html">Collector</a></li>
+<li><a href="telemetry-recovery.html">Telemetry recovery</a></li>
+<li><a href="capacity-forecast.html">Capacity forecast</a></li>
+<li><a href="security.html">Security model</a></li>
+<li><a href="licensing.html">Licensing</a></li>
+</ul>
+<p id="nav-6">API</p>
+<ul aria-labelledby="nav-6">
+<li><a href="api.html">API reference</a></li>
+<li><a href="api-keys.html">API keys</a></li>
+<li><a href="api-key-routes.html">API key permissions</a></li>
+</ul>
+</nav>
+<main id="main">
+<article class="prose">
+<h1 id="operator-terminal-on-916">Operator terminal on 9.16</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#regular-docker-installation">Regular Docker installation</a></li><li><a href="#optional-standalone-gateway">Optional standalone gateway</a></li><li><a href="#manual-gateway-and-optional-cargo-launcher">Manual gateway and optional Cargo launcher</a></li><li><a href="#find-a-device">Find a device</a></li><li><a href="#read-a-traffic-chart">Read a traffic chart</a></li></ul></details>
+<p>Open the Rust terminal over SSH for fleet triage and incident history. The bundled gateway calls the TOD API over a private Unix socket. A standalone gateway uses HTTPS. Each login selects one organization. The terminal never connects directly to the RKS database, controller or device.</p>
+<h2 id="regular-docker-installation">Regular Docker installation</h2>
+<p>The 9.16 source installer builds the Rust terminal in Docker. Choose the <strong>Operator terminal</strong> address and port during setup. The default is local-only on <code>127.0.0.1:2222</code>. For remote workstations choose the Docker host’s private LAN IPv4 address and restrict that port to trusted networks. SSH uses its own TCP listener, separate from the web proxy and management SSH. For unattended setup use <code>--ssh-bind</code> and <code>--ssh-port</code>. Existing installations can set <code>TOD_SSH_BIND</code> and <code>TOD_SSH_PORT</code> in the Compose environment and recreate the API and terminal services after migration 067. Use the matching 9.16 images for all services.</p>
+<ol>
+<li>Sign in to TOD. If you administer multiple organizations, select the organization you want to work in.</li>
+<li>Open <strong>Settings → Terminal access</strong>. Give the key a name. Paste one OpenSSH public key from a <code>.pub</code> file and select <strong>Add SSH key</strong>. Keep your private key on your workstation. Ed25519, ECDSA and RSA (2048 bits or more) are supported. Each key belongs to one user in one organization. Register up to ten per organization per user.</li>
+<li>Copy the displayed command, for example <code>ssh -p 2222 tod@192.0.2.20</code>. For a non-default identity add <code>-i ~/.ssh/<wbr>my_<wbr>key</code> before the destination. Compare the host fingerprint with Settings on first use. For a loopback installation run on the server or use <code>ssh -J account@<wbr>server -p 2222 tod@127.0.0.1</code> with an authorized jump account.</li>
+<li>Press <strong>?</strong> to browse views. Viewers have read-only monitoring. Operators and administrators also have configuration history, templates and confirmed alert actions. Use <strong>Revoke</strong> in Settings to remove a key. New logins fail and existing sessions lose access on the next API request. Already rendered data can remain on screen.</li>
+</ol>
+<p>The bundled path requires only OpenSSH on the workstation. TOD manages individual terminal credentials internally and rechecks active membership and role on requests. The regular API key management page is separate. Keep the <code>terminal_<wbr>host</code> and <code>terminal_<wbr>runtime</code> Docker volumes private and back them up with the database. The first stores the server identity. The second stores the API socket, public key entries and per-registration credentials. If registration files are lost, revoke and register the affected keys again. A missing server identity changes the fingerprint. Verify it independently before reconnecting.</p>
+<h2 id="optional-standalone-gateway">Optional standalone gateway</h2>
+<p>Operators only need OpenSSH. On a Linux gateway with current stable Rust and Cargo, Docker Engine, Bash and OpenSSH tools, run this from the repository root. Use a separate port, public key and organization API key for each operator. The installer accepts one bare Ed25519, RSA or NIST ECDSA public key. Keep the private identity on the workstation.</p>
+<pre><code><span>terminal/gateway/install.sh https://monitor.example.org \
+</span><span>  00000000-0000-4000-8000-000000000001 "$HOME/alice.pub"
+</span></code></pre>
+<p>Replace the origin, organization UUID and public key path. Use an HTTPS origin reachable from the container. Enter the scoped API key at the hidden prompt or pipe it from a secret manager. The installer builds the locked release binary with Cargo, creates a dedicated Docker network and volume, prints the SSH host public key and starts a key-only gateway on <strong>127.0.0.1:2222</strong>. It restarts automatically unless stopped. It leaves the existing SSH daemon alone.</p>
+<ul>
+<li>Set <code>TOD_PORT</code> to choose a different loopback port. Set <code>TOD_CA</code> to an absolute path to a trusted, container-readable PEM certificate for a private HTTPS origin.</li>
+<li>Set <code>TOD_<wbr>ALERT_<wbr>ACTIONS=1</code> only for operators allowed to acknowledge and silence alerts. The API key also needs <strong>alerts:write</strong>. See scope details below.</li>
+<li>For a fully cached build, <code>CARGO_<wbr>NET_<wbr>OFFLINE=<wbr>true</code> prevents Cargo downloads. Docker may still need Debian packages and the base image. No Rust installation is required on the operator workstation.</li>
+</ul>
+<p>For users with an existing SSH jump account authorized to forward to this loopback port, add a workstation SSH entry like this. Replace the jump destination with your existing trusted host alias and choose a unique host key alias per gateway.</p>
+<pre><code><span>Host tod-lab
+</span><span>    HostName 127.0.0.1
+</span><span>    Port 2222
+</span><span>    User tod
+</span><span>    ProxyJump my-gateway
+</span><span>    HostKeyAlias tod-lab
+</span><span>    StrictHostKeyChecking yes
+</span><span>    IdentityFile ~/.ssh/tod_alice
+</span><span>    IdentitiesOnly yes
+</span><span>    ForwardAgent no
+</span><span>    RequestTTY yes
+</span></code></pre>
+<p>Verify the printed public host key with the administrator over a trusted channel. Put <code>tod-lab</code> followed by a space and that public key on one line in <code>~/.ssh/<wbr>known_<wbr>hosts</code>. Run <strong><code>ssh tod-lab</code></strong>. The jump account is separate from the TUI. Use the manual gateway setup below for operators without jump access.</p>
+<p>For the default port, check <code>docker logs tod-gateway-2222</code>. To rotate credentials or upgrade, stop and remove only the gateway container with <code>docker stop tod-gateway-2222 &amp;&amp; docker rm tod-gateway-2222</code>, then rerun the installer on the same port. The named volume preserves host identity and holds the owner-only API key. Revoke the previous key in TOD. For retirement, revoke access, remove the container and securely retire the volume and network of the same name. Protect Docker administration and volume backups as secrets.</p>
+<h2 id="manual-gateway-and-optional-cargo-launcher">Manual gateway and optional Cargo launcher</h2>
+<p>Follow the <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/9.15/README.md#log-in-with-an-ssh-key">key-only OpenSSH gateway setup</a> with the 9.16 binary. Install it on the gateway from this checkout and use the same version on workstations that use the launcher.</p>
+<pre><code><span>cargo install --locked --path terminal
+</span><span>tod connect -i ~/.ssh/tod_alice tod-alice@monitor.example.org
+</span></code></pre>
+<p>Verify the SSH host key independently first. The gateway must trust the certificate for the TOD HTTPS origin. Give each operator a separate restricted account, key file and forced command. Use a private, owner-only regular file for the organization API key. The operator's workstation needs only its SSH identity and host trust. Keep the existing management SSH service separate.</p>
+<p>Start with <strong>devices:read</strong> and <strong>alerts:read</strong>. <strong>config:read</strong> is optional and also permits sensitive downloads outside the terminal. Grant it only to operators authorized for that scope. To enable acknowledgement and one-hour silence, the gateway administrator must enable <code>--allow-alert-actions</code> and grant <strong>alerts:write</strong>. No additional write access is required.</p>
+<h2 id="find-a-device">Find a device</h2>
+<p>Press <strong>/</strong> on the main list, enter a hostname, address, model, site, status or device type, then press <strong>Enter</strong>. An empty search clears the filter. Search runs across the returned fleet before paging. The directory displays 25 results per page. Use <strong>↑↓</strong> to select, <strong>←→</strong> or <strong>Page Up/Down</strong> to change pages, and <strong>Home/End</strong> for the first or last row on a page. From a firing alert the device shortcuts use its associated device.</p>
+<p>Press <strong>!</strong> to show only devices that need review. Press it again to return to the full set of search matches. Press <strong>1</strong> to clear both filters. Searching for <strong>MikroTik</strong>, <strong>UniFi</strong>, <strong>Proxmox VE</strong> or <strong>SNMP</strong> uses the same platform names as the web directory. The underlying device type remains searchable too.</p>
+<p>An online device with missing, unreadable or older-than-ten-minute contact time appears as <strong>stale</strong> and counts under <strong>Other</strong>. The directory, overview and dependency list use the same cutoff. This display rule leaves the recorded status unchanged. It uses the gateway clock and does not follow changes to a browser's contact threshold.</p>
+<p>At widths below 65 columns the device name stays beside the status. The selected address and model move below the list. Press <strong>Enter</strong> to inspect longer values and <strong>←→</strong> to scroll the details.</p>
+<p>Press <strong>?</strong> to open the view menu. Select with arrows and <strong>Enter</strong>, or use a lowercase shortcut. Use <strong>/</strong> inside a list to filter its loaded rows, <strong>←→</strong> to scroll long lines, <strong>r</strong> to refresh, <strong>t</strong> to switch between dark and light themes, and <strong>Esc</strong> or <strong>q</strong> to go back. On the main list, Esc or q ends the session.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Key</th><th scope="col">View</th></tr></thead><tbody><tr><td>0 / 1 / 2</td><td>Fleet counts and devices needing attention, directory, firing alerts</td></tr><tr><td>!</td><td>Toggle Needs review</td></tr><tr><td>3 / h</td><td><a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/9.16/local-models.md#terminal-history">RKS history</a> for the organization or selected device</td></tr><tr><td>4 / 5 / 6</td><td>Most recent 200 events, up to 10 wireless issues, sites</td></tr><tr><td>7 / 8</td><td>Alert rules and the latest 200 resolved alerts</td></tr><tr><td>9 / v</td><td>Device groups and tags</td></tr><tr><td>n</td><td>Recorded parent relationships, including gateway and host dependencies. No live discovery.</td></tr><tr><td>Enter or i</td><td>Device identity, firmware, site, last contact, polling errors, tags and groups</td></tr><tr><td>g / c</td><td>Interface traffic and CPU/memory charts</td></tr><tr><td>w / m / l</td><td>Latest wireless readings, SNMP metric names, latest 100 device alerts</td></tr><tr><td>o</td><td>Stored syslog and trap events for the selected device, or the organization when none is selected. <strong>/</strong> searches text, <strong>↓</strong> on the last row reads older events, <strong>r</strong> reloads. Requires logs:read on a gateway key. See <a href="collector.html#reading-stored-logs-and-traps">collector</a>.</td></tr><tr><td>b / f / p</td><td>Backup timeline, latest 200 configuration changes, template list. Requires config:read.</td></tr><tr><td>a / s</td><td>On a firing alert, acknowledge or silence for one hour. Confirm with uppercase <strong>Y</strong> or cancel with Esc.</td></tr></tbody></table></div>
+<h2 id="read-a-traffic-chart">Read a traffic chart</h2>
+<p>Select a device, press <strong>g</strong>, filter the interface list with <strong>/</strong>, press <strong>Enter</strong> to finish filtering and <strong>Enter</strong> again to open the selected interface. The interface list reflects collected data. A wireless uplink can have empty controller rates even when a physical or mesh interface has traffic. Choose the sampled interface for that connection. The terminal never sums overlapping sources.</p>
+<ul>
+<li><strong>1</strong>, <strong>6</strong>, and <strong>d</strong> show one hour, six hours or a day using one-, five- or fifteen-minute averages. The first and last UTC buckets may be partial. Peaks are the maximum reported samples across the selected range and can exceed the chart's highest average.</li>
+<li>RX and TX share a vertical scale by default. Press <strong>z</strong> to scale each independently when a larger stream obscures the smaller one. Compare numeric labels when using independent scales. A dot represents measured zero. A gap or dash represents unavailable data.</li>
+<li><strong>←→</strong> moves the cursor and pauses live updates while inspecting earlier buckets. <strong>Home</strong> jumps to the beginning. <strong>End</strong> resumes live updates. Narrow terminals show a moving window. Use a UTF-8 monospace terminal at least 36 columns by 14 rows.</li>
+<li><strong>c</strong> uses the same controls for CPU and memory on a fixed 0–100% scale. Memory peaks reflect the highest bucket average.</li>
+</ul>
+<p>The directory still reads the organization summary and pages locally. GET responses over 8 MiB are rejected. Filters on snapshots operate only within the indicated limits. Use the web app for configuration changes, restores, firmware operations, remote sessions, integrations, administrative System Health and graphical maps. The SSH gateway does not inherit browser permissions.</p>
+<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/9.16/terminal.md">Source of this page</a></p>
+</article>
+</main>
+</body>
+</html>

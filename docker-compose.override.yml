@@ -1,0 +1,241 @@
+# docker-compose.override.yml -- Dev environment (auto-loaded by `docker compose up`)
+# Adds application services with hot reload, debug logging, and dev defaults.
+
+services:
+  # Host-side development tools only. Other deployments use service DNS.
+  postgres:
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  redis:
+    ports:
+      - "127.0.0.1:6379:6379"
+
+  nats:
+    ports:
+      - "127.0.0.1:4222:4222"
+      - "127.0.0.1:8222:8222"
+
+  openbao:
+    ports:
+      - "127.0.0.1:8200:8200"
+
+  migrate:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.api
+    command: ["python", "-m", "app.migrate"]
+    environment:
+      DATABASE_URL: "${DATABASE_URL:-postgresql+asyncpg://postgres:postgres@postgres:5432/tod}"
+      TOD_SERVICE_DATABASE_URL: "${TOD_SERVICE_DATABASE_URL:-postgresql+asyncpg://tod_service:service_password@postgres:5432/tod}"
+      CREDENTIAL_ENCRYPTION_KEY: "${CREDENTIAL_ENCRYPTION_KEY:?Missing encryption key}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [tod]
+    restart: "no"
+
+  terminal:
+    build:
+      context: ./terminal
+      dockerfile: gateway/Dockerfile.bundled
+    restart: unless-stopped
+    networks: [terminal_only]
+    ports:
+      - "${TOD_SSH_BIND:-127.0.0.1}:${TOD_SSH_PORT:-2222}:2222"
+    volumes:
+      - terminal_runtime:/run/tod-terminal
+      - terminal_host:/state
+    depends_on:
+      api:
+        condition: service_started
+
+  api:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.api
+    container_name: tod_api
+    ulimits:
+      nofile:
+        soft: 8192
+        hard: 8192
+    restart: unless-stopped
+    ports:
+      - "8001:8000"
+    env_file: .env
+    environment:
+      # Addresses that are never accepted for a device or a check. Keep this stack's own network in it.
+      TOD_DEVICE_DENY_CIDRS: "${TOD_DEVICE_DENY_CIDRS:-172.30.250.0/24}"
+      # Site networks each organization may reach through its tunnel. The API and the poller read the same value.
+      TOD_VPN_SITE_ROUTES: "${TOD_VPN_SITE_ROUTES:-{}}"
+      TOD_TERMINAL: "1"
+      TOD_SSH_PORT: "${TOD_SSH_PORT:-2222}"
+      TOD_SSH_BIND: "${TOD_SSH_BIND:-127.0.0.1}"
+      DATABASE_URL: "${TOD_SERVICE_DATABASE_URL:-postgresql+asyncpg://tod_service:service_password@postgres:5432/tod}"
+      SYNC_DATABASE_URL: ""
+      NATS_URL: "nats://api:${NATS_API_PASSWORD:?Missing NATS API password}@nats:4222"
+      NATS_API_PASSWORD: ""
+      NATS_POLLER_PASSWORD: ""
+      OPENBAO_TOKEN_FILE: /run/tod-transit/token
+      OPENBAO_TOKEN: ""
+      BAO_TOKEN: ""
+      BAO_UNSEAL_KEY: ""
+      POLLER_DATABASE_URL: ""
+      POSTGRES_PASSWORD: ""
+      ENVIRONMENT: dev
+      LOG_LEVEL: info
+      DEBUG: "true"
+      GUNICORN_WORKERS: "2"
+      APP_USER_DATABASE_URL: postgresql+asyncpg://app_user:app_password@postgres:5432/tod
+      REDIS_URL: redis://redis:6379/0
+      FIRST_ADMIN_EMAIL: ${FIRST_ADMIN_EMAIL:-admin@the-other-dude.dev}
+      FIRST_ADMIN_PASSWORD: ${FIRST_ADMIN_PASSWORD:-changeme-in-production}
+      CREDENTIAL_ENCRYPTION_KEY: ${CREDENTIAL_ENCRYPTION_KEY:?Set CREDENTIAL_ENCRYPTION_KEY in .env}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env}
+      OPENBAO_ADDR: http://openbao:8200
+      # Explicit mapping so the API and the worker always read the same value.
+      WINBOX_WORKER_TOKEN: ${WINBOX_WORKER_TOKEN:?WINBOX_WORKER_TOKEN is missing; copy .env.example to .env or run python3 scripts/upgrade_env.py .env}
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_USE_TLS: "false"
+      GIT_STORE_PATH: /data/git-store
+      WIREGUARD_CONFIG_PATH: /data/wireguard
+      WIREGUARD_GATEWAY: wireguard
+    cap_add:
+      - NET_ADMIN
+    user: root
+    command: >
+      sh -c "
+        if [ -n \"$$WIREGUARD_GATEWAY\" ]; then
+          GW_IP=$$(getent hosts $$WIREGUARD_GATEWAY 2>/dev/null | awk '{print $$1}');
+          [ -z \"$$GW_IP\" ] && GW_IP=$$WIREGUARD_GATEWAY;
+          ip route add 10.10.0.0/16 via $$GW_IP 2>/dev/null || true;
+          echo VPN route: 10.10.0.0/16 via $$GW_IP;
+        fi;
+        exec su -s /bin/sh appuser -c 'gunicorn app.main:app --config gunicorn.conf.py'
+      "
+    volumes:
+      - terminal_runtime:/run/tod-terminal
+      - bao_api:/run/tod-transit:ro
+      - ./backend:/app
+      - ./docker-data/git-store:/data/git-store
+      - ./docker-data/firmware-cache:/data/firmware-cache
+      - ./docker-data/wireguard:/data/wireguard
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      openbao:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      nats-ready:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+    networks:
+      - tod
+      - tod_remote_worker
+
+  poller:
+    build:
+      context: ./poller
+      dockerfile: ./Dockerfile
+    container_name: tod_poller
+    restart: unless-stopped
+    volumes:
+      - bao_poller:/run/tod-transit:ro
+    environment:
+      # Addresses that are never accepted for a device or a check. Keep this stack's own network in it.
+      TOD_DEVICE_DENY_CIDRS: "${TOD_DEVICE_DENY_CIDRS:-172.30.250.0/24}"
+      # Site networks each organization may reach through its tunnel. The API and the poller read the same value.
+      TOD_VPN_SITE_ROUTES: "${TOD_VPN_SITE_ROUTES:-{}}"
+      OPENBAO_TOKEN_FILE: /run/tod-transit/token
+      DEVICE_REFRESH_SECONDS: ${DEVICE_REFRESH_SECONDS:-}
+      CONNECTION_TIMEOUT_SECONDS: ${CONNECTION_TIMEOUT_SECONDS:-}
+      CIRCUIT_BREAKER_MAX_FAILURES: ${CIRCUIT_BREAKER_MAX_FAILURES:-}
+      CIRCUIT_BREAKER_BASE_BACKOFF_SECONDS: ${CIRCUIT_BREAKER_BASE_BACKOFF_SECONDS:-}
+      CIRCUIT_BREAKER_MAX_BACKOFF_SECONDS: ${CIRCUIT_BREAKER_MAX_BACKOFF_SECONDS:-}
+      COMMAND_TIMEOUT_SECONDS: ${COMMAND_TIMEOUT_SECONDS:-}
+      CONFIG_BACKUP_INTERVAL: ${CONFIG_BACKUP_INTERVAL:-}
+      POLLER_HEARTBEAT_SECONDS: ${POLLER_HEARTBEAT_SECONDS:-}
+      CONFIG_BACKUP_MAX_CONCURRENT: ${CONFIG_BACKUP_MAX_CONCURRENT:-}
+      CONFIG_BACKUP_COMMAND_TIMEOUT: ${CONFIG_BACKUP_COMMAND_TIMEOUT:-}
+      ROUTEROS_REUSE_CONNECTIONS: ${ROUTEROS_REUSE_CONNECTIONS:-}
+      ENVIRONMENT: dev
+      LOG_LEVEL: debug
+      DATABASE_URL: postgres://poller_user:poller_password@postgres:5432/tod
+      REDIS_URL: redis://redis:6379/0
+      NATS_URL: "nats://poller:${NATS_POLLER_PASSWORD:?Missing NATS poller password}@nats:4222"
+      CREDENTIAL_ENCRYPTION_KEY: ${CREDENTIAL_ENCRYPTION_KEY:?Set CREDENTIAL_ENCRYPTION_KEY in .env}
+      OPENBAO_ADDR: http://openbao:8200
+      POLL_INTERVAL_SECONDS: 120
+      WIREGUARD_GATEWAY: wireguard
+      TUNNEL_PORT_MIN: 49000
+      TUNNEL_PORT_MAX: 49004
+      TUNNEL_IDLE_TIMEOUT: 300
+      SSH_RELAY_PORT: 8080
+      SSH_IDLE_TIMEOUT: 900
+      SSH_MAX_SESSIONS: 200
+      SSH_MAX_PER_USER: 10
+      SSH_MAX_PER_DEVICE: 20
+    ulimits:
+      nofile:
+        soft: 8192
+        hard: 8192
+    cap_add:
+      - NET_ADMIN
+    depends_on:
+      openbao:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      nats-ready:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider -q http://localhost:8080/healthz || exit 1"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    networks:
+      - tod
+      - tod_remote_worker
+
+  winbox-worker:
+    environment:
+      LOG_LEVEL: debug
+      MAX_CONCURRENT_SESSIONS: 5
+    init: true
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.frontend
+    container_name: tod_frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    volumes:
+      - ./frontend/public/tiles:/usr/share/nginx/html/tiles:ro
+    depends_on:
+      - api
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+    networks:
+      - tod

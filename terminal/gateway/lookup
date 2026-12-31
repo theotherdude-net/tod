@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+# OpenSSH checks the returned key and signature before running the forced TUI.
+case "$1" in SHA256:*) ;; *) exit 1 ;; esac
+file=$(printf '%s' "$1" | tr '/+' '_-')
+exec cat "/run/tod-terminal/$file.pub"

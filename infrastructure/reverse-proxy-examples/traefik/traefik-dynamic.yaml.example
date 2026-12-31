@@ -1,0 +1,40 @@
+# Traefik v3 file provider. Replace tod.example.com and YOUR_TOD_HOST.
+# Static config needs web, websecure and a certificate resolver named letsencrypt.
+# If HTTPS redirection is already global, omit tod-http and tod-https-only.
+http:
+  routers:
+    tod-http:
+      rule: "Host(`tod.example.com`)"
+      entryPoints: [web]
+      service: noop@internal
+      middlewares: [tod-https-only]
+    tod-api:
+      # Remote WinBox WebSockets and server-sent events keep the /api/ prefix.
+      rule: "Host(`tod.example.com`) && PathPrefix(`/api/`)"
+      entryPoints: [websecure]
+      service: tod-api
+      tls:
+        certResolver: letsencrypt
+      priority: 20
+    tod-frontend:
+      # Includes browser SSH at /ws/ssh. WebSocket upgrades are automatic.
+      rule: "Host(`tod.example.com`)"
+      entryPoints: [websecure]
+      service: tod-frontend
+      tls:
+        certResolver: letsencrypt
+      priority: 10
+  middlewares:
+    tod-https-only:
+      redirectScheme:
+        scheme: https
+        permanent: true
+  services:
+    tod-api:
+      loadBalancer:
+        servers:
+          - url: "http://YOUR_TOD_HOST:8001"
+    tod-frontend:
+      loadBalancer:
+        servers:
+          - url: "http://YOUR_TOD_HOST:3000"

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traffic flows · The Other Dude</title>
+<meta name="description" content="See which addresses and services send the most traffic through a router.">
+<link rel="canonical" href="https://theotherdude.net/docs/traffic-flows.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script src="../appearance.js"></script>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-mono-v20-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../palette.css">
+<link rel="stylesheet" href="../palette-system.css">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+<button type="button" class="menu" popovertarget="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<a class="brand" href="../index.html"><span><svg viewBox="0 0 40 40" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" d="M20 2 38 20 20 38 2 20Z M20 9 31 20 20 31 9 20Z"/><path fill="currentColor" d="m20 13 2.7 4.3L27 20l-4.3 2.7L20 27l-2.7-4.3L13 20l4.3-2.7z"/></svg></span>The Other Dude</a>
+</header>
+<nav id="nav" class="sidebar" popover aria-label="Site">
+<p id="nav-0">Product</p>
+<ul aria-labelledby="nav-0">
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../index.html#install">Install</a></li>
+<li><a href="../index.html#pricing">License and price</a></li>
+<li><a href="../index.html#help">Help</a></li>
+<li><a href="https://github.com/theotherdude-net/tod">Source code</a></li>
+</ul>
+<p id="nav-1">Manual</p>
+<ul aria-labelledby="nav-1">
+<li><a href="../docs.html">Contents</a></li>
+</ul>
+<p id="nav-2">Set up</p>
+<ul aria-labelledby="nav-2">
+<li><a href="quickstart.html">Quick start</a></li>
+<li><a href="https.html">HTTPS</a></li>
+<li><a href="install-and-upgrade.html">Install and upgrade</a></li>
+<li><a href="release-notes.html">Release notes</a></li>
+<li><a href="deployment.html">Deployment guide</a></li>
+<li><a href="configuration.html">Configuration</a></li>
+</ul>
+<p id="nav-3">Everyday work</p>
+<ul aria-labelledby="nav-3">
+<li><a href="devices.html">Devices and sites</a></li>
+<li><a href="alerts.html">Alerts</a></li>
+<li><a href="incidents.html">Incidents</a></li>
+<li><a href="link-health.html">Link health</a></li>
+<li><a href="remote-access.html">Remote access</a></li>
+<li><a href="terminal.html">Operator terminal</a></li>
+<li><a href="logs-and-traps.html">Logs and traps</a></li>
+<li><a href="traffic-flows.html" aria-current="page">Traffic flows</a></li>
+<li><a href="firmware.html">Firmware</a></li>
+<li><a href="configuration-comparison.html">Compare backups</a></li>
+<li><a href="scheduled-backups.html">Scheduled backups</a></li>
+<li><a href="user-guide.html">User guide</a></li>
+</ul>
+<p id="nav-4">Connect</p>
+<ul aria-labelledby="nav-4">
+<li><a href="unifi.html">UniFi</a></li>
+<li><a href="proxmox.html">Proxmox VE</a></li>
+<li><a href="local-agent.html">Local AI companion (experimental)</a></li>
+<li><a href="remote-agent.html">Remote agent</a></li>
+<li><a href="downstream-monitoring.html">Devices behind a gateway</a></li>
+<li><a href="wireguard-services.html">WireGuard forwarding</a></li>
+<li><a href="dude-import.html">Import from The Dude</a></li>
+</ul>
+<p id="nav-5">Administer</p>
+<ul aria-labelledby="nav-5">
+<li><a href="collector.html">Collector</a></li>
+<li><a href="telemetry-recovery.html">Telemetry recovery</a></li>
+<li><a href="capacity-forecast.html">Capacity forecast</a></li>
+<li><a href="security.html">Security model</a></li>
+<li><a href="licensing.html">Licensing</a></li>
+</ul>
+<p id="nav-6">API</p>
+<ul aria-labelledby="nav-6">
+<li><a href="api.html">API reference</a></li>
+<li><a href="api-keys.html">API keys</a></li>
+<li><a href="api-key-routes.html">API key permissions</a></li>
+</ul>
+</nav>
+<main id="main">
+<article class="prose">
+<h1 id="traffic-flows">Traffic flows</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#export-flows-from-a-router">Export flows from a router</a></li><li><a href="#read-the-flows-view">Read the Flows view</a></li><li><a href="#how-long-flows-are-kept">How long flows are kept</a></li><li><a href="#limits">Limits</a></li><li><a href="#reference">Reference</a></li></ul></details>
+<p>Interface charts tell you how much traffic crossed a port. Flows tell you who it was: which addresses, which conversations and which services. Use this page to have a router export flows to TOD and to read the result under <strong>Traffic → Flows</strong>.</p>
+<p>This needs the optional collector, which is off by default. If <strong>Traffic</strong> has no <strong>Interfaces / Flows</strong> switch, the collector is off: a system administrator turns it on as described in <a href="collector.html">run the collector</a>.</p>
+<p>TOD accepts NetFlow version 5, NetFlow version 9 and IPFIX on UDP 2055, and sFlow version 5 on UDP 6343.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">You are</th><th scope="col">You can</th></tr></thead><tbody><tr><td>Any member of the organization</td><td>Read flows</td></tr><tr><td>Organization administrator</td><td>See flow health and change retention under <strong>Connected services</strong></td></tr><tr><td>Super admin</td><td>Assign and remove flow senders</td></tr></tbody></table></div>
+<h2 id="export-flows-from-a-router">Export flows from a router</h2>
+<p>A router that exports flows is an <em>exporter</em>. TOD decodes nothing from an exporter until its address is assigned to one device.</p>
+<ol>
+<li>Open <strong>Connected services → Logs, traps and flows → RouterOS setup commands</strong> and enter the address the router will send to. This is the collector address your system administrator chose.</li>
+<li>Run the flow commands on the router yourself. TOD does not change the router. For the address <code>192.0.2.10</code> they are:
+<pre><code><span>/ip traffic-flow set enabled=yes interfaces=all active-flow-timeout=1m inactive-flow-timeout=15s
+</span><span>/ip traffic-flow target add dst-address=192.0.2.10 port=2055 version=ipfix v9-template-refresh=20 v9-template-timeout=1m
+</span></code></pre>
+<code>active-flow-timeout=1m</code> makes a long flow report every minute. The RouterOS default is every 30 minutes, which delays totals. The commands are written for RouterOS 7 and were not run against a router as printed. Confirm the options on yours.</li>
+<li>As a super admin, stay on <strong>Connected services</strong>. Once the router has exported something, its address appears under <strong>Senders on the local listener</strong> with the listener <code>netflow</code>. The list refreshes every 30 seconds.</li>
+<li>Choose <strong>Assign</strong> beside the address and select the device. The dialog names the organization that will own everything this address sends. Confirm with the button, which reads <strong>Assign to</strong> and the organization's name.</li>
+<li>Tell the system administrator that assignments changed. The collector cannot pass on what a newly assigned exporter sends until the administrator has <a href="collector.html#turn-the-collector-on">updated the broker grants</a>. TOD does not do this by itself.</li>
+</ol>
+<p>An address does not prove who sent a UDP packet. Assign only senders on a network you control.</p>
+<h3 id="what-you-should-see">What you should see</h3>
+<ul>
+<li>The <strong>Traffic flows</strong> row on <strong>Connected services</strong> counts one more assigned sender and reads <strong>Listening</strong>, then <strong>Receiving</strong> with a <strong>Last export</strong> time.</li>
+<li>A few minutes later, <strong>Traffic → Flows</strong> lists the device. A minute of traffic is stored about two minutes after it ends.</li>
+</ul>
+<h3 id="when-it-does-not-work">When it does not work</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">What you see</th><th scope="col">What it means</th><th scope="col">What to do</th></tr></thead><tbody><tr><td>"No device has sent flows in this window."</td><td>No assigned exporter has stored flows in the chosen time range.</td><td>Check that the sender is assigned and that the <strong>Traffic flows</strong> row reads <strong>Receiving</strong>. Wait a few minutes after the first export. If the row stays on <strong>Listening</strong>, ask the system administrator to update the broker grants.</td></tr><tr><td>The address never appears under <strong>Senders on the local listener</strong></td><td>Nothing from that address reached UDP 2055, or you are not a super admin.</td><td>Check the target address and port on the router, and any firewall between them.</td></tr><tr><td>"This device sent no flows in this window. That is different from zero traffic."</td><td>The exporter was silent for the whole range. TOD cannot tell an idle link from a stopped export.</td><td>Check the export on the router.</td></tr><tr><td>"… data sets arrived before their template."</td><td>Version 9 and IPFIX describe their records in a template that the router repeats. Data that arrives before the first template cannot be read.</td><td>Expected just after assigning, until the router sends its template again.</td></tr><tr><td>Far less traffic than the interface chart shows</td><td><a href="https://manual.mikrotik.com/docs/firewall-and-quality-of-service/packet-flow-in-routeros/">FastTrack</a> bypasses Traffic Flow for accelerated packets. Other packets in the same connection can still appear. MikroTik documents that traffic forwarded in hardware is not exported. Export packets lost on the way and a sampling rate the router did not state are other possible reasons.</td><td>See <a href="#compare-with-the-interface-counter">Compare with the interface counter</a>.</td></tr></tbody></table></div>
+<p>For a remote site use a trusted route to the central collector that preserves the sender address. Review the <a href="logs-and-traps.html#other-ways-in">limits of the experimental transports</a>.</p>
+<h2 id="read-the-flows-view">Read the Flows view</h2>
+<p>Open <strong>Traffic</strong> and choose <strong>Flows</strong>.</p>
+<ol>
+<li>Choose the exporter. The list holds the devices that exported in the chosen range, largest first, with the total for each. Each entry says which measure it shows: "estimated" when TOD has an estimate for all of that exporter's rows, otherwise "as sent". Do not compare an estimated figure with one as sent. TOD shows one exporter at a time and never adds them together, because two routers on one path report the same traffic. With 100 or more exporters you see "The 100 largest exporters are listed. There may be more."</li>
+<li>Choose the time range: last hour, 6 hours, 24 hours or 7 days.</li>
+<li>Choose how to group the traffic.</li>
+</ol>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Tab</th><th scope="col">One row is</th><th scope="col">Use it to</th></tr></thead><tbody><tr><td>Sources</td><td>One source address</td><td>Find who sent the most</td></tr><tr><td>Destinations</td><td>One destination address</td><td>Find what was reached the most</td></tr><tr><td>Conversations</td><td>Source, destination, protocol and service port</td><td>See who talked to whom. At most 24 hours.</td></tr><tr><td>Applications</td><td>Service name, protocol and port</td><td>See what kind of traffic it was</td></tr></tbody></table></div>
+<p>The table lists the 25 largest groups. When the list is full it says "The 25 largest. There may be more." There is no next page: choose a shorter range to see more detail. <strong>Bytes</strong> is what the exporter sent, in KiB, MiB and GiB, which are powers of 1,024. <strong>Share</strong> is the group's part of all bytes from that exporter in the range, including traffic that is not listed. A share under half a percent reads "&lt;1%". Below the table, "Flows stored from … to …." gives the first and last minute that have data. The view reads again every minute. If reading fails you see the reason and a <strong>Retry</strong> button.</p>
+<p>Two marks can appear on a row:</p>
+<ul>
+<li><strong>(by port)</strong> after an application name means the name was taken from the port number. It is a guess: anything can use port 443.</li>
+<li><strong>time estimated</strong> means the exporter's clock could not be used, so TOD placed the flow by the time it arrived. The lines above the table then include "Some flows did not say when they happened; TOD used the time they arrived."</li>
+</ul>
+<h3 id="the-coverage-lines">The coverage lines</h3>
+<p>The lines above the table say how complete the answer is. Read them before you trust a total.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Line</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>"The exporter reports no sampling."</td><td>Every packet was counted. RouterOS says this in NetFlow version 9.</td></tr><tr><td>"Sampling rate unknown. Bytes are as sent."</td><td>The exporter did not say whether it samples. RouterOS version 5 and unsampled IPFIX are in this group.</td></tr><tr><td>"The Estimated column is scaled up from 1 in 100 sampling."</td><td>The exporter counts one packet in 100. An <strong>Estimated</strong> column appears. See <a href="#sampling">Sampling</a>.</td></tr><tr><td>"Lost in this window: … flow records, … export packets."</td><td>Exports that never reached TOD. The router numbers what it sends, so TOD can count the holes. The totals are too low by an unknown amount.</td></tr><tr><td>"… data sets arrived before their template."</td><td>Data TOD could not read yet. See the table above.</td></tr><tr><td>"… in smaller conversations is not listed." or "… as sent (… estimated) in smaller conversations is not listed."</td><td>TOD keeps addresses for the 1,000 largest rows of each minute. The rest is added into one row without addresses. It is in the total and in <strong>Share</strong>, and it cannot be listed.</td></tr><tr><td>"Flows account for 97% of the interface counter in this window." or "Not compared with the interface counter: …"</td><td>Shown when you opened the flows of one interface. See <a href="#compare-with-the-interface-counter">Compare with the interface counter</a>.</td></tr><tr><td>"Traffic forwarded in hardware may be missing."</td><td>Always shown, whatever the router. MikroTik documents that traffic forwarded in hardware is not exported. TOD's developers could not check this, having only a virtual router.</td></tr></tbody></table></div>
+<p>A separate box, "TOD discarded flow detail in this window.", lists loss that TOD itself counted, with a reason. Each line ends "· from this exporter" or "· for the whole organization". Loss counted for another exporter is not shown.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Reason shown</th><th scope="col">Code in the API</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>Detail dropped: this exporter reached its share of conversations</td><td><code>key_share</code></td><td>One exporter had more than 20,000 conversations in memory at once. New ones were added to the row without addresses. Bytes are kept, detail is lost.</td></tr><tr><td>Detail dropped: the collector's conversation table was full</td><td><code>key_table</code></td><td>The collector held 200,000 conversations across all exporters. The same happens.</td></tr><tr><td>This sender went over its rate limit</td><td><code>rate_limit</code></td><td>The exporter sent more export packets or more flow records a second than the collector accepts, or the organization sent more packets a second than it accepts. The refused packets are missing from the totals. See <a href="#limits">Limits</a>.</td></tr><tr><td>Could not be read</td><td><code>invalid</code></td><td>An export packet could not be read.</td></tr><tr><td>Removed at the storage limit</td><td><code>storage_<wbr>limit</code></td><td>Stored flows were removed, oldest day first, to stay within the organization's storage limit.</td></tr></tbody></table></div>
+<p>Other reasons can appear. A reason without words is shown as its code. See <a href="logs-and-traps.html#what-dropped-means">What "dropped" means</a>.</p>
+<h3 id="sampling">Sampling</h3>
+<p>A router that samples counts one packet in N and exports only those.</p>
+<ul>
+<li><strong>Bytes</strong> is always what the exporter sent. TOD never multiplies it.</li>
+<li>When the exporter states its rate, each row also has an estimate: the bytes times the rate. This is the <strong>Estimated</strong> column.</li>
+<li>A total has an estimate only when every row in it has one. Otherwise the column shows a dash.</li>
+<li>When the exporter states no rate, there is no estimate and you cannot tell from TOD whether the bytes are sampled.</li>
+</ul>
+<p>If a router samples, export IPFIX or version 9 so the rate is stated. Version 5 from RouterOS does not state it.</p>
+<h3 id="compare-with-the-interface-counter">Compare with the interface counter</h3>
+<p>The router counts every byte that crosses an interface. Its flows should add up to nearly the same number. When they do not, the top talkers may be incomplete.</p>
+<ol>
+<li>On <strong>Traffic → Interfaces</strong>, find the device and pick the interface in its chart.</li>
+<li>Choose <strong>Flows for</strong> and the interface name under the chart. The Flows view opens for that interface and the time range the chart had.</li>
+<li>Read the line "Flows account for …% of the interface counter in this window." When the figure is more than 5% away from the counter, the line is highlighted and adds "That is lower than the interface counter." or "That is higher than the interface counter."</li>
+</ol>
+<p>How to read the figure:</p>
+<ul>
+<li>A complete export reads a little under 100%. Counters include link-layer headers and flows do not.</li>
+<li>Below 95% the flows account for less than the counter saw. TOD does not know why and names no cause. Possible reasons include FastTrack, traffic forwarded in hardware, which MikroTik documents as not exported, export packets that were lost, and sampled flows without a stated rate. Read the other coverage lines before you settle on one.</li>
+<li>Sampled flows are compared by their estimate.</li>
+<li>The newest four minutes are left out, because flow minutes are stored late.</li>
+</ul>
+<p><strong>Show all interfaces</strong> removes only the interface filter. The device and the time range stay as they are.</p>
+<p>When there is no figure, the view says why.</p>
+<ul>
+<li>TOD cannot tie the interface name to a flow interface number for that range. It then shows all flows from the device and says "Not filtered to …" with one of the first two reasons below.</li>
+<li>TOD filtered to the interface and could not compare. It says "Not compared with the interface counter:" with one of the last two reasons below.</li>
+</ul>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Reason</th><th scope="col">Meaning</th><th scope="col">What to do</th></tr></thead><tbody><tr><td>Interface names are not linked to flow interface numbers.</td><td>TOD has not read this interface's number from the device. Devices polled over SNMP are not linked in this version.</td><td>Use a device polled as RouterOS.</td></tr><tr><td>This interface number was linked to its name after the window began.</td><td>RouterOS can give a removed interface's number to a new one after a reboot. TOD never applies a name to a time before it saw the number take that name.</td><td>Choose a range that starts later.</td></tr><tr><td>Too few interface counter readings in this window.</td><td>Fewer than five minutes of counter readings, or the counters did not move.</td><td>Choose a longer range.</td></tr><tr><td>The interface counter restarted in this window.</td><td>The device rebooted or the counter was reset. No figure is guessed across that.</td><td>Choose a range after the restart.</td></tr></tbody></table></div>
+<p>What was checked: on a RouterOS 7.25.3 lab router the interface number matched between flows, SNMP and traps for ethernet, bridge and VLAN interfaces, including numbers above 9 and interfaces added later. PPP and other dynamic interfaces and hardware routers were not checked.</p>
+<h3 id="in-the-terminal">In the terminal</h3>
+<p>Select a device and press <strong>x</strong> for its 25 largest groups of the last hour, with the same coverage lines. <strong>s</strong>, <strong>d</strong>, <strong>c</strong> and <strong>a</strong> switch between sources, destinations, conversations and applications. <strong>e</strong> lists one total per exporter and Enter opens the selected one. <strong>r</strong> reloads. Known loss is listed among the notes as in the web app: "TOD discarded flow detail in this window." and up to five periods. "Loss could not be read." means the server did not say, for example because it is an older version. The terminal reads when opened, when the grouping changes and on <strong>r</strong>, never on a timer. It has no interface filter.</p>
+<h2 id="how-long-flows-are-kept">How long flows are kept</h2>
+<p>Flows are kept 30 days by default. Change it as for logs: <strong>Connected services → Logs, traps and flows → Retention</strong> on the <strong>Traffic flows</strong> row. See <a href="logs-and-traps.html#change-how-long-events-are-kept">Change how long events are kept</a>.</p>
+<p>Storage runs out before days do on a busy exporter. This is an estimate, not a measurement. A stored row is estimated at 185 bytes, from a two-row sample that did not count indexes. At that size an exporter that fills its 1,000 rows every minute stores about 254 MiB a day, so the 2 GiB limit for an organization holds about eight such days, whatever the retention period says. Indexes take more space, so expect fewer days. Storage at full size has not been measured. When the limit is reached TOD removes the oldest day first.</p>
+<p>Deleting a device deletes its flows.</p>
+<h2 id="limits">Limits</h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Limit</th><th scope="col">Value</th></tr></thead><tbody><tr><td>Formats</td><td>NetFlow 5, NetFlow 9 and IPFIX on UDP 2055. sFlow 5 on UDP 6343.</td></tr><tr><td>Detail</td><td>One row per source, destination, protocol and service port per minute. No individual flows, no packet contents.</td></tr><tr><td>Export packets</td><td>200 a second from one exporter after 2,000 saved up, and 1,000 a second for an organization. Packets past the limit are refused.</td></tr><tr><td>Flow records</td><td>6,000 a second from one exporter after 60,000 saved up. An exporter with no more than 30 records in a packet cannot reach this before the packet limit. Past it that exporter's packets are refused, and it shows less traffic than it carried.</td></tr><tr><td>Rows with addresses</td><td>1,000 largest per exporter per minute</td></tr><tr><td>Collector memory</td><td>20,000 conversations for one exporter, 200,000 in all. Ten exporters at their full share fill it.</td></tr><tr><td>Long flows</td><td>Bytes are divided over the minutes the flow lasted, at most its last hour</td></tr><tr><td>Delay</td><td>A minute is stored about two minutes after it ends. Flows that arrive later for that minute are stored as additional rows.</td></tr><tr><td>Time range</td><td>7 days, or 24 hours for conversations</td></tr><tr><td>Groups shown</td><td>25 in the web app and terminal, up to 100 through the API</td></tr><tr><td>Request time</td><td>5 seconds, then "That took too long. Choose a shorter time range."</td></tr><tr><td>Retention</td><td>1 to 90 days, default 30</td></tr><tr><td>Storage</td><td>2 GiB per organization</td></tr></tbody></table></div>
+<p>What was checked: RouterOS 7.25.3 exports were captured from a lab router for versions 5 and 9 and IPFIX, with and without sampling, and TOD's decoding is tested against them. RouterOS does not export sFlow. sFlow is decoded to the specification and was not checked against a real device.</p>
+<p>Also know:</p>
+<ul>
+<li>The service port is the well-known or below-1024 port when one side has one, otherwise the lower port.</li>
+<li>Interfaces are stored by number, as the exporter numbers them.</li>
+<li>Reading flows is recorded in the audit log as <code>flows_read</code>, at most once per reader per organization per 15 minutes. The record holds who and when, never addresses or what was asked.</li>
+</ul>
+<h2 id="reference">Reference</h2>
+<h3 id="api">API</h3>
+<p><code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>flows/<wbr>top</code> returns what the Flows view shows. Any member of the organization can read it. An API key needs the <code>flows:read</code> scope. No other scope includes it.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Parameter</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>device_id</code></td><td>The exporter. Without it the reply has one total per exporter and <code>by</code> is not accepted.</td></tr><tr><td><code>by</code></td><td><code>source</code> (default), <code>destination</code>, <code>conversation</code> or <code>application</code></td></tr><tr><td><code>from</code>, <code>to</code></td><td>Time range with a UTC offset. Default: the hour before <code>to</code>, and <code>to</code> defaults to now. At most 7 days, or 24 hours for <code>conversation</code>.</td></tr><tr><td><code>interface</code></td><td>An interface number. Keeps rows that entered or left through it.</td></tr><tr><td><code>interface_<wbr>name</code></td><td>The name the interface counters are kept under. Needs <code>device_id</code> and cannot be combined with <code>interface</code>. If the name cannot be tied to a number for the whole range, nothing is filtered.</td></tr><tr><td><code>limit</code></td><td>1 to 100 groups, default 25</td></tr></tbody></table></div>
+<p>With a device, the reply has a <code>coverage</code> object. It is null when the exporter sent nothing in the range.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>first</code>, <code>last</code></td><td>First and last minute with data</td></tr><tr><td><code>total_bytes</code>, <code>other_bytes</code></td><td>All bytes as the exporter sent them, and the bytes held in rows without addresses</td></tr><tr><td><code>total_<wbr>bytes_<wbr>estimated</code>, <code>other_<wbr>bytes_<wbr>estimated</code></td><td>The same two figures as estimates for a sampled exporter. Each is null when any row it adds up has no estimate, and when nothing is stored. A partial sum is never given.</td></tr><tr><td><code>version</code>, <code>rate</code>, <code>rate_source</code></td><td>The exporter's newest statement in the range. <code>rate_source</code> is <code>exporter</code> when it stated a rate, <code>unsampled</code> when it stated that it does not sample, and empty when it stated nothing.</td></tr><tr><td><code>missing_<wbr>packets</code></td><td>Export packets that never arrived. Version 9 and sFlow number their packets.</td></tr><tr><td><code>missing_<wbr>flows</code></td><td>Flow records that never arrived. Version 5 and IPFIX number their records.</td></tr><tr><td><code>awaiting_<wbr>template</code></td><td>Data sets that came before their template</td></tr><tr><td><code>unusable</code></td><td>Flow records without an IP source and destination, which TOD cannot use</td></tr><tr><td><code>datagrams</code></td><td>Export packets received in the range</td></tr><tr><td><code>last_seen</code></td><td>When the exporter last sent anything in the range</td></tr><tr><td><code>exporter</code></td><td>The device ID that was asked for</td></tr><tr><td><code>interface</code></td><td>The number and name used as the filter, or null when nothing was filtered</td></tr><tr><td><code>compared_<wbr>with_<wbr>interface_<wbr>counter</code></td><td><code>ratio</code> is flow bytes through the interface divided by the bytes its counters added over the same minutes. When it is null, <code>reason</code> is one of the sentences in the table above.</td></tr></tbody></table></div>
+<p>The answer also has <code>gaps</code>, beside <code>coverage</code>: up to 50 periods of counted flow loss in the range asked for, newest first, for this exporter and for the organization. Each has <code>source</code>, <code>from</code>, <code>to</code>, <code>dropped</code>, <code>reason</code>, <code>scope</code> and <code>device_id</code>, as in the <a href="logs-and-traps.html#api">source health answer</a>.</p>
+<p>A request that runs longer than five seconds returns 503 with <code>Retry-After</code>.</p>
+<p>Assigning a flow sender uses the same route as for logs, with <code>listener</code> set to <code>netflow</code> or <code>sflow</code>. See the <a href="logs-and-traps.html#api">API table for logs and traps</a>.</p>
+<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/10/traffic-flows.md">Source of this page</a></p>
+</article>
+</main>
+</body>
+</html>

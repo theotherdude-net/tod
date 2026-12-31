@@ -1,0 +1,38 @@
+/* Generated from palette.css. Follows the system when appearance.js has not set a theme. */
+@media (prefers-color-scheme: dark) {
+:root:not([data-theme]) {
+  color-scheme: dark;
+  --tod-control: 240 5% 50%;
+  --tod-shadow: 0 18px 50px -12px rgb(0 0 0 / 60%);
+  --tod-raise: none;
+  --tod-dot-warning: 35 86% 59%;
+  --tod-dot-error: 3 100% 69%;
+  --tod-background: 240 9% 6.5%;
+  --tod-sidebar: 240 7% 9%;
+  --tod-panel: 240 7% 11.4%;
+  --tod-elevated: 240 7% 17.6%;
+  --tod-border-subtle: 240 6% 16.5%;
+  --tod-border-default: 240 6% 24%;
+  --tod-text-primary: 240 11% 96.5%;
+  --tod-text-secondary: 240 8% 81%;
+  --tod-text-muted: 240 6% 66%;
+  --tod-accent: 235 100% 80%;
+  --tod-primary-foreground: 240 9% 6.5%;
+  --tod-success: 141 54% 58%;
+  --tod-warning: 35 86% 62%;
+  --tod-error: 3 100% 73%;
+  --tod-info: 212 100% 76%;
+  --tod-unknown: 240 6% 66%;
+  --tod-alert-badge: 35 86% 62%;
+  --tod-chart-2: 30.2 100.0% 71.2%;
+  --tod-chart-5: 171.7 62.6% 72.7%;
+  --tod-chart-6: 330.0 82.6% 82.0%;
+  --tod-masthead: 240 7% 11.4%;
+  --tod-masthead-ink: 240 11% 96.5%;
+  --tod-masthead-muted: 240 8% 81%;
+  --tod-masthead-active: 235 100% 80%;
+  --tod-grid-dot: 240 6% 20%;
+  --tod-map-paper: 240 7% 9%;
+  --tod-map-link: 240 5% 48%;
+}
+}

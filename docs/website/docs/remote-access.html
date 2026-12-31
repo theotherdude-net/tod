@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remote access · The Other Dude</title>
+<meta name="description" content="SSH and WinBox in the browser, plus the operator terminal.">
+<link rel="canonical" href="https://theotherdude.net/docs/remote-access.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script src="../appearance.js"></script>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-sans-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ibm-plex-mono-v20-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../palette.css">
+<link rel="stylesheet" href="../palette-system.css">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+<button type="button" class="menu" popovertarget="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<a class="brand" href="../index.html"><span><svg viewBox="0 0 40 40" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" d="M20 2 38 20 20 38 2 20Z M20 9 31 20 20 31 9 20Z"/><path fill="currentColor" d="m20 13 2.7 4.3L27 20l-4.3 2.7L20 27l-2.7-4.3L13 20l4.3-2.7z"/></svg></span>The Other Dude</a>
+</header>
+<nav id="nav" class="sidebar" popover aria-label="Site">
+<p id="nav-0">Product</p>
+<ul aria-labelledby="nav-0">
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../index.html#install">Install</a></li>
+<li><a href="../index.html#pricing">License and price</a></li>
+<li><a href="../index.html#help">Help</a></li>
+<li><a href="https://github.com/theotherdude-net/tod">Source code</a></li>
+</ul>
+<p id="nav-1">Manual</p>
+<ul aria-labelledby="nav-1">
+<li><a href="../docs.html">Contents</a></li>
+</ul>
+<p id="nav-2">Set up</p>
+<ul aria-labelledby="nav-2">
+<li><a href="quickstart.html">Quick start</a></li>
+<li><a href="https.html">HTTPS</a></li>
+<li><a href="install-and-upgrade.html">Install and upgrade</a></li>
+<li><a href="release-notes.html">Release notes</a></li>
+<li><a href="deployment.html">Deployment guide</a></li>
+<li><a href="configuration.html">Configuration</a></li>
+</ul>
+<p id="nav-3">Everyday work</p>
+<ul aria-labelledby="nav-3">
+<li><a href="devices.html">Devices and sites</a></li>
+<li><a href="alerts.html">Alerts</a></li>
+<li><a href="incidents.html">Incidents</a></li>
+<li><a href="link-health.html">Link health</a></li>
+<li><a href="remote-access.html" aria-current="page">Remote access</a></li>
+<li><a href="terminal.html">Operator terminal</a></li>
+<li><a href="logs-and-traps.html">Logs and traps</a></li>
+<li><a href="traffic-flows.html">Traffic flows</a></li>
+<li><a href="firmware.html">Firmware</a></li>
+<li><a href="configuration-comparison.html">Compare backups</a></li>
+<li><a href="scheduled-backups.html">Scheduled backups</a></li>
+<li><a href="user-guide.html">User guide</a></li>
+</ul>
+<p id="nav-4">Connect</p>
+<ul aria-labelledby="nav-4">
+<li><a href="unifi.html">UniFi</a></li>
+<li><a href="proxmox.html">Proxmox VE</a></li>
+<li><a href="local-agent.html">Local AI companion (experimental)</a></li>
+<li><a href="remote-agent.html">Remote agent</a></li>
+<li><a href="downstream-monitoring.html">Devices behind a gateway</a></li>
+<li><a href="wireguard-services.html">WireGuard forwarding</a></li>
+<li><a href="dude-import.html">Import from The Dude</a></li>
+</ul>
+<p id="nav-5">Administer</p>
+<ul aria-labelledby="nav-5">
+<li><a href="collector.html">Collector</a></li>
+<li><a href="telemetry-recovery.html">Telemetry recovery</a></li>
+<li><a href="capacity-forecast.html">Capacity forecast</a></li>
+<li><a href="security.html">Security model</a></li>
+<li><a href="licensing.html">Licensing</a></li>
+</ul>
+<p id="nav-6">API</p>
+<ul aria-labelledby="nav-6">
+<li><a href="api.html">API reference</a></li>
+<li><a href="api-keys.html">API keys</a></li>
+<li><a href="api-key-routes.html">API key permissions</a></li>
+</ul>
+</nav>
+<main id="main">
+<article class="prose">
+<h1 id="reach-a-device-remotely">Reach a device remotely</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#ssh-in-the-browser">SSH in the browser</a></li><li><a href="#remote-winbox-in-the-browser">Remote WinBox in the browser</a></li><li><a href="#operator-terminal">Operator terminal</a></li><li><a href="#limits">Limits</a></li></ul></details>
+<p>TOD can put you on a router without a VPN client on your workstation and without the router being reachable from where you sit. The connection runs from the TOD server. Use this page to open a shell or WinBox on a device, and to work in TOD itself from a terminal.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">You want</th><th scope="col">Use</th><th scope="col">You need</th></tr></thead><tbody><tr><td>A command line on the router</td><td><a href="#ssh-in-the-browser">SSH in the browser</a></td><td>A browser</td></tr><tr><td>WinBox, with nothing installed</td><td><a href="#remote-winbox-in-the-browser">Remote WinBox</a></td><td>A browser</td></tr><tr><td>The fleet in a terminal: status, charts, logs, flows</td><td><a href="#operator-terminal">Operator terminal</a></td><td>An SSH client and a key</td></tr></tbody></table></div>
+<p>Opening SSH or WinBox on a device needs the operator role. An API key cannot open any of them: they need a signed-in person.</p>
+<p>A device behind a WireGuard peer must first have its services forwarded. See <a href="wireguard-services.html">forward services over WireGuard</a>.</p>
+<h2 id="ssh-in-the-browser">SSH in the browser</h2>
+<ol>
+<li>Open the device and choose <strong>SSH</strong>.</li>
+<li>Work in the shell. TOD signs in with the credentials saved for the device.</li>
+<li>Log out cleanly, for example with <code>quit</code> on RouterOS. The terminal closes and you are back on the device page.</li>
+</ol>
+<p>If the connection drops you see "Connection dropped" or "SSH session interrupted". Choose <strong>Reconnect</strong> for a new shell or <strong>Close SSH</strong> to dismiss the terminal. "Authentication failed" means the router refused the saved sign-in: check the device's credentials.</p>
+<h2 id="remote-winbox-in-the-browser">Remote WinBox in the browser</h2>
+<p>TOD starts a WinBox session on the server and shows its window in your browser tab.</p>
+<p>The monitoring account in the installation guide can poll the router but cannot open WinBox or SSH. Check the saved device or profile login for the required RouterOS permission. WinBox also needs a trusted route to TCP 8291 on the router. A working API connection alone does not test the WinBox port. Keep it off the public internet.</p>
+<p>This needs the WinBox worker, a separate service of the installation. The API asks that service to start each session, so without it no session can start. If <strong>Remote</strong> never gets past preparing the session, ask your system administrator whether the worker runs. Its shared secret is <code>WINBOX_<wbr>WORKER_<wbr>TOKEN</code> in the <a href="configuration.html">configuration reference</a>.</p>
+<ol>
+<li>Open the device and choose <strong>WinBox</strong>.</li>
+<li>Wait while TOD prepares the session. You see "Requesting session..." and then "Provisioning WinBox container...". This usually takes a few seconds. On a busy server it can take up to 90 seconds.</li>
+<li>Work in WinBox. The session opens expanded to fill the tab. <strong>Minimize</strong> and <strong>Maximize</strong> change the view without ending it.</li>
+<li>Choose <strong>Close session</strong> when you are done.</li>
+</ol>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">What you see</th><th scope="col">What to do</th></tr></thead><tbody><tr><td>"Session active but display unavailable"</td><td>Choose <strong>Reconnect</strong>. It retries the display without starting another session.</td></tr><tr><td>No desktop after 30 seconds</td><td>TOD refreshes your sign-in and reloads the display once by itself. If that does not help, choose <strong>Reconnect</strong>.</td></tr><tr><td>"Session failed to provision" or "Failed to create session"</td><td>The session could not be started. Try again. If it keeps failing, use <strong>Reset remote sessions</strong> and tell your system administrator.</td></tr></tbody></table></div>
+<p>A session that is left open ends by itself: by default after 10 minutes without activity, and after 2 hours in any case. Close sessions you are not using. Each one holds a connection to the router.</p>
+<p>The saved SSH account and the WinBox login can have different permissions on the router. A working SSH session does not prove that WinBox login is allowed.</p>
+<h2 id="operator-terminal">Operator terminal</h2>
+<p>The operator terminal is TOD in a text interface over SSH: devices, alerts, traffic charts, stored logs and flows, for one organization per login. It reads through the same permissions as the web app. It is a view of TOD, not a shell on a router.</p>
+<h3 id="set-it-up">Set it up</h3>
+<ol>
+<li>Sign in to the web app. If you work in several organizations, select the one you want.</li>
+<li>Open <strong>Settings → Terminal access</strong>. Enter a key name, paste one OpenSSH public key from a <code>.pub</code> file and choose <strong>Add SSH key</strong>. Keep the private key on your workstation.</li>
+<li>Copy the displayed command. With the default address (<code>127.0.0.1</code>, port <code>2222</code>), run it on the TOD server or use an approved SSH jump host. If you chose a private LAN address during setup, use that address from a permitted workstation.</li>
+<li>On first use, compare the host fingerprint with the one shown in Settings before you accept it.</li>
+</ol>
+<p>Ed25519, ECDSA and RSA keys of 2,048 bits or more are accepted. A key belongs to one user in one organization, with up to ten keys per user per organization.</p>
+<h3 id="when-it-does-not-work">When it does not work</h3>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">What you see</th><th scope="col">What it means</th></tr></thead><tbody><tr><td>"Local access only. Run on the TOD host or use an SSH jump host."</td><td>The terminal listens only on the server itself, which is the default. Run the command on the server, go through a jump host, or ask the system administrator to open it to your network.</td></tr><tr><td>"Terminal gateway unavailable."</td><td>The terminal service is not running or cannot be reached.</td></tr><tr><td>"Key already registered or ten-key limit reached."</td><td>Remove a key you no longer use, or use the one already registered.</td></tr><tr><td>The login is refused after it worked before</td><td>The key was revoked, or you are no longer a member of the organization.</td></tr></tbody></table></div>
+<h3 id="use-it">Use it</h3>
+<p>Press <strong>?</strong> for the list of views. The keys used most:</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Key</th><th scope="col">View</th></tr></thead><tbody><tr><td><strong>0</strong>, <strong>1</strong>, <strong>2</strong></td><td>Overview, devices, firing alerts</td></tr><tr><td><strong>/</strong></td><td>Find a device</td></tr><tr><td><strong>Enter</strong></td><td>Details of the selected device</td></tr><tr><td><strong>g</strong>, <strong>c</strong></td><td>Interface traffic, CPU and memory charts</td></tr><tr><td><strong>o</strong></td><td><a href="logs-and-traps.html#read-stored-logs">Stored logs and traps</a></td></tr><tr><td><strong>x</strong></td><td><a href="traffic-flows.html#in-the-terminal">Traffic flows</a></td></tr><tr><td><strong>r</strong>, <strong>t</strong>, <strong>Esc</strong></td><td>Reload, switch theme, go back</td></tr></tbody></table></div>
+<p>Viewers read only. Operators and administrators can also acknowledge or silence a firing alert, and must confirm with an uppercase <strong>Y</strong>.</p>
+<p>To remove a key, choose <strong>Revoke</strong> in <strong>Settings → Terminal access</strong>. New logins with it fail, and an open session loses access at its next request. What is already on the screen can stay there.</p>
+<p>The full key list, the standalone gateway and the installation settings are in the <a href="terminal.html">9.16 terminal guide</a>.</p>
+<h2 id="limits">Limits</h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Limit</th><th scope="col">Value</th></tr></thead><tbody><tr><td>Who</td><td>Operator role or above for SSH and WinBox on a device. No API key.</td></tr><tr><td>Remote WinBox</td><td>Ends after 10 minutes idle and after 2 hours, by default</td></tr><tr><td>Terminal keys</td><td>Ten per user per organization</td></tr><tr><td>Terminal scope</td><td>One organization per login</td></tr></tbody></table></div>
+<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/10/remote-access.md">Source of this page</a></p>
+</article>
+</main>
+</body>
+</html>
