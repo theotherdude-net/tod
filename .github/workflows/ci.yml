@@ -340,6 +340,30 @@ jobs:
         working-directory: frontend
         run: npm run build
 
+      - name: Check the packaged English word lists against the installed dictionary
+        working-directory: frontend
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          import { readFileSync, readdirSync } from 'node:fs'
+          import { isDeepStrictEqual } from 'node:util'
+          import { dictionary } from '@zxcvbn-ts/language-en'
+
+          const assets = './dist/assets/'
+          const words = dictionary.commonWords.slice(0, 20).join(',')
+          const names = dictionary.lastnames.join(',')
+          const modules = readdirSync(assets).filter(file => {
+            if (!file.endsWith('.js')) return false
+            const source = readFileSync(assets + file, 'utf8')
+            assert(!source.includes(names), 'Unpacked surname list in ' + file)
+            return source.includes(words)
+          })
+          assert.equal(modules.length, 1, 'Expected a single English dictionary chunk')
+          const built = await import(assets + modules[0])
+          assert(isDeepStrictEqual(built.dictionary, dictionary), 'Word list contents or order changed')
+          console.log('Verified all English lists including', dictionary.lastnames.length, 'surnames')
+          JS
+
   # ---------------------------------------------------------------------------
   # BUILD — sequential Docker builds + Trivy scans (depends on lint + test)
   # ---------------------------------------------------------------------------

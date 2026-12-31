@@ -4,6 +4,8 @@ import { TanStackRouterVite } from '@tanstack/router-plugin/vite'
 import { sri } from 'vite-plugin-sri3'
 import path from 'path'
 import fs from 'fs'
+import { gzipSync } from 'node:zlib'
+import { dictionary } from '@zxcvbn-ts/language-en'
 import { packages } from './build/pollerPackages'
 
 // Read version from package.json for global define
@@ -19,6 +21,21 @@ export default defineConfig({
   plugins: [
     TanStackRouterVite({ target: 'react', autoCodeSplitting: true }),
     react(),
+    {
+      // Keep the complete ranked surname list in the lazy dictionary chunk as
+      // compressed data. No extra request, and no change to the installed library.
+      name: 'tod-compress-surnames',
+      apply: 'build',
+      load(id) {
+        if (!id.endsWith('/@zxcvbn-ts/language-en/dist/lastnames.json.esm.js')) return
+        const packed = gzipSync(dictionary.lastnames.join(',')).toString('base64')
+        return `
+          const bytes = Uint8Array.from(atob('${packed}'), c => c.charCodeAt(0))
+          const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+          export default (await new Response(stream).text()).split(',')
+        `
+      },
+    },
     {
       name: 'tod-poller-installers',
       apply: 'build',
