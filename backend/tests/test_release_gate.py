@@ -135,6 +135,21 @@ def test_staging_uses_pinned_actions_and_read_only_checkouts():
                 assert "docker push" not in step.get("run", "")
 
 
+def test_backend_ci_provisions_jetstream_before_running_tests():
+    services = yaml.safe_load((ROOT / "docker-compose.yml").read_text())["services"]
+    steps = workflow("ci")["jobs"]["backend-test"]["steps"]
+    commands = "\n".join(step.get("run", "") for step in steps)
+    broker = services["nats"]["image"]
+    assert f"{broker} -js" in commands
+    assert "127.0.0.1:4222:4222" in commands
+    assert (
+        commands.index(broker)
+        < commands.index(".jetstream().account_info()")
+        < commands.index("python -m app.migrate")
+        < commands.index("python -m pytest tests/ -x")
+    )
+
+
 def test_ci_exercises_deployment_database_and_openbao_versions():
     services = yaml.safe_load((ROOT / "docker-compose.yml").read_text())["services"]
     chart = yaml.safe_load((ROOT / "infrastructure/helm/values.yaml").read_text())

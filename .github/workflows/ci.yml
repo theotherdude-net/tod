@@ -158,14 +158,6 @@ jobs:
     name: Test Backend (pytest)
     runs-on: ubuntu-latest
 
-    services:
-      nats:
-        image: nats:2.15.4-scratch@sha256:0991889c3f87631b510ecdf0cd0a93cc119bd4107c07f992419a1bd9349c6f7f
-        ports:
-          - 127.0.0.1:4222:4222
-        # Isolated CI uses the broker's default anonymous listener. Compose
-        # and Helm mount the separate API and poller account configuration.
-
     env:
       ENVIRONMENT: dev
       DATABASE_URL: "postgresql+asyncpg://postgres:postgres@localhost:5432/tod_test"
@@ -205,6 +197,11 @@ jobs:
       - name: Test the WinBox version checker with offline fixtures
         working-directory: scripts/winbox_update
         run: python -m pytest tests/ -q
+
+      - name: Start the isolated test broker with JetStream
+        run: |
+          docker run -d --name ci-nats -p 127.0.0.1:4222:4222 \
+            nats:2.15.4-scratch@sha256:0991889c3f87631b510ecdf0cd0a93cc119bd4107c07f992419a1bd9349c6f7f -js -sd /data
 
       - name: Start patched database and cache
         run: |
@@ -256,6 +253,7 @@ jobs:
                                           max_reconnect_attempts=5, reconnect_time_wait=1)
               try:
                   await client.flush(timeout=2)
+                  await client.jetstream().account_info()
               finally:
                   await client.close()
 
