@@ -219,13 +219,11 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: |
-          # Create app_user role for RLS-enforced connections
+          # Match scripts/init-postgres.sql. Migrations grant access per table.
           psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d tod_test -c "
             CREATE ROLE app_user WITH LOGIN PASSWORD 'app_password' NOSUPERUSER NOCREATEDB NOCREATEROLE;
             GRANT CONNECT ON DATABASE tod_test TO app_user;
             GRANT USAGE ON SCHEMA public TO app_user;
-            ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO app_user;
-            ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO app_user;
           "
 
           # Create poller_user role

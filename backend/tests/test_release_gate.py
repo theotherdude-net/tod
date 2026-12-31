@@ -150,6 +150,16 @@ def test_backend_ci_provisions_jetstream_before_running_tests():
     )
 
 
+def test_ci_leaves_table_and_sequence_permissions_to_the_migrations():
+    steps = workflow("ci")["jobs"]["backend-test"]["steps"]
+    commands = "\n".join(step.get("run", "") for step in steps)
+    before_migrations = commands.split("python -m app.migrate", 1)[0].upper()
+    assert "CREATE ROLE APP_USER" in before_migrations
+    assert "GRANT USAGE ON SCHEMA PUBLIC TO APP_USER" in before_migrations
+    assert "ALTER DEFAULT PRIVILEGES" not in before_migrations
+    assert "GRANT ALL" not in before_migrations
+
+
 def test_backend_ci_isolates_cluster_wide_roles_and_collector_streams():
     steps = workflow("ci")["jobs"]["backend-test"]["steps"]
     scripts = [step.get("run", "") for step in steps]
