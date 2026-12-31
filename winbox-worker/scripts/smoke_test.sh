@@ -55,11 +55,28 @@ if [ "$UNAUTH_CODE" != "401" ]; then
 fi
 
 echo "creating a session against the baked-in WinBox binary"
-CREATE_RESPONSE="$(curl -fsS -X POST "http://127.0.0.1:${HOST_PORT}/sessions" \
+# No poller runs in this test. Supply a fresh, unused tunnel capability in the request body.
+smoke_request() {
+  python3 - <<'PY'
+import json
+import secrets
+
+print(json.dumps({
+    "session_id": "smoke-test",
+    "tunnel_host": "127.0.0.1",
+    "tunnel_port": 1,
+    "access_token": secrets.token_urlsafe(32),
+    "username": "smokeuser",
+    "password": "zq8-sentinel-pw",
+}))
+PY
+}
+
+CREATE_RESPONSE="$(smoke_request | curl -fsS -X POST "http://127.0.0.1:${HOST_PORT}/sessions" \
   -H 'Content-Type: application/json' \
   -H 'X-Internal-Service: smoke-test' \
   -H 'X-Worker-Token: smoke-test-token' \
-  -d '{"session_id":"smoke-test","tunnel_host":"127.0.0.1","tunnel_port":1,"username":"smokeuser","password":"zq8-sentinel-pw"}')"
+  --data-binary @-)"
 echo "create response: $CREATE_RESPONSE"
 
 STATUS="$(echo "$CREATE_RESPONSE" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("status", ""))')"
