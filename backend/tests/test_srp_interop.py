@@ -12,7 +12,9 @@ Or via pytest:
     cd backend && python -m pytest tests/test_srp_interop.py -v
 """
 
-from srptools import SRPContext, SRPClientSession, SRPServerSession
+from unittest.mock import patch
+
+from srptools import SRPClientSession, SRPContext, SRPServerSession
 from srptools.constants import PRIME_2048, PRIME_2048_GEN
 
 
@@ -110,19 +112,27 @@ def test_srp_bad_proof_rejected():
 
 
 def test_srp_deterministic_verifier():
-    """Verify that the same salt + identity produce consistent verifiers."""
-    context1 = SRPContext(EMAIL, password=PASSWORD, prime=PRIME_2048, generator=PRIME_2048_GEN)
-    _, v1, s1 = context1.get_user_data_triplet()
+    """Compare independent registrations with the same inputs at both observed widths."""
+    verifiers = []
+    for size in (7, 8):
+        # srptools encodes an integer, so independent draws can have different widths.
+        salt = bytes(range(1, size + 1))
+        with patch.object(SRPContext, "generate_salt", return_value=int.from_bytes(salt, "big")):
+            context1 = SRPContext(
+                EMAIL, password=PASSWORD, prime=PRIME_2048, generator=PRIME_2048_GEN
+            )
+            context2 = SRPContext(
+                EMAIL, password=PASSWORD, prime=PRIME_2048, generator=PRIME_2048_GEN
+            )
+            user1, v1, s1 = context1.get_user_data_triplet()
+            user2, v2, s2 = context2.get_user_data_triplet()
 
-    # Same email + password, new context
-    context2 = SRPContext(EMAIL, password=PASSWORD, prime=PRIME_2048, generator=PRIME_2048_GEN)
-    _, v2, s2 = context2.get_user_data_triplet()
-
-    # srptools generates random salt each time, so verifiers will differ.
-    # But the output format is consistent.
-    assert len(v1) > 0
-    assert len(v2) > 0
-    assert len(s1) == len(s2), "Salt lengths should be consistent"
+        assert user1 == user2 == EMAIL
+        assert len(s1) == len(s2) == 2 * size
+        assert s1 == s2 == salt.hex()
+        assert v1 and v2 and v1 == v2
+        verifiers.append(v1)
+    assert verifiers[0] != verifiers[1]
 
 
 if __name__ == "__main__":
