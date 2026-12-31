@@ -420,7 +420,7 @@
               "items": [
                 "At **Configure SMTP now?**, type `n`. Add outgoing mail later in **Settings → This installation → System email** for password resets.",
                 "For **Production domain**, enter just the hostname. Replace `tod.example.org` with yours.",
-                "At **Use HTTPS?**, enter `y` to encrypt browser traffic. Your web server needs a certificate for your domain. Choose **No** only for an isolated lab using plain HTTP.",
+                "At **Use HTTPS?**, enter `y` to encrypt browser traffic. You don’t need a certificate for your domain yet. Caddy can request one when you activate the site. Choose **No** only for an isolated lab using plain HTTP.",
                 "At **Operator terminal**, press **Enter** twice. The defaults (`127.0.0.1`, port `2222`) allow direct access to the text dashboard only from the TOD server."
               ]
             },
@@ -461,11 +461,11 @@
               "type": "image",
               "key": "proxy",
               "alt": "Choices for the web server and optional Caddy activation.",
-              "caption": "The example keeps a draft so you can review it first."
+              "caption": "Saving a draft doesn’t request a certificate."
             },
             {
               "type": "p",
-              "text": "If **Activate Caddy after installation?** appears, press **Enter** to follow the manual example."
+              "text": "If **Activate Caddy after installation?** appears, press **Enter**. You’ll review and apply the draft yourself after installation."
             },
             {
               "type": "details",
@@ -661,7 +661,7 @@
               "type": "image",
               "key": "caddy",
               "alt": "Draft, backup path, active Caddyfile and validation commands.",
-              "caption": "Keep other sites intact."
+              "caption": "On reload, Caddy can request a certificate for your domain."
             },
             {
               "type": "details",

@@ -7,7 +7,7 @@ Use a clean x86-64 Linux server and one test router. For a running system, follo
 1. [Add a router](#manual/devices). For a WireGuard connection, the guide shows where to [review, copy and paste the commands](#review-block).
 = Check the router’s last contact time and look for fresh CPU and memory readings.
 ++ Server requirements
-Use Docker Engine 24 or later, BuildKit, Buildx, Compose 2.17 or later, Git and Python 3.10 or later. Allow at least 4 GB of RAM, fast local storage, internet access for the first build and a trusted HTTPS name.
+Use Docker Engine 24 or later, BuildKit, Buildx, Compose 2.17 or later, Git and Python 3.10 or later. Allow at least 4 GB of RAM, fast local storage, internet access for the first build and a DNS name for TOD.
 ++ Where do I get the files?
 Get the V10 source archive (`.tar.gz`) and its trusted checksum file (`.tar.gz.sha256`) from the same build in the TOD release package. Use the named TOD archive. GitHub’s automatic source downloads have different checksums.
 !end
@@ -16,7 +16,7 @@ Get the V10 source archive (`.tar.gz`) and its trusted checksum file (`.tar.gz.s
 ## evaluate | Evaluate TOD for your network
 TOD is self-hosted. You run it on your own Linux server to monitor MikroTik routers, UniFi sites, Proxmox clusters and SNMP devices. In the [sample incident](#manual/incidents), six devices share a gateway and go offline together. Check the port that changed against planned work before sending a technician.
 ### What you’ll need
-- **A Linux server.** Use x86-64 and at least 4 GB of RAM. Check [software requirements](#manual/quickstart), [ports](#manual/deployment), trusted HTTPS and routes to the devices.
+- **A Linux server.** Use x86-64 and at least 4 GB of RAM. Check [software requirements](#manual/quickstart), [ports](#manual/deployment), DNS and routes to the devices. Plan for HTTPS before anyone signs in.
 - **An owner.** Assign someone to apply updates, check [backups](#manual/server-backup) and keep access to the server. Decide who responds when an alert arrives.
 - **A license.** [Check pricing](#manual/licensing) for your own equipment or for managing separate customer networks on one server.
 ### Run a pilot
@@ -1078,23 +1078,23 @@ As a super admin, open **Settings → System health**. Review the API, poller an
 @ configuration install-and-upgrade
 
 ## https | Put TOD behind HTTPS
-HTTPS encrypts the connection between your browser and the web server. Use one DNS name your computers and phones can reach. Your web server needs a certificate for that name.
+HTTPS encrypts the connection between your browser and the web server. Use a DNS name your computers and phones can reach. You can choose HTTPS before you have a certificate.
 % https
-1. During setup, enter the domain and select your web server. The example uses Caddy. Choose **Skip** if you manage the proxy yourself.
-1. Review the draft in `proxy-drafts/`. Back up the active configuration, keep the upstream ports private and validate the changes before reloading.
-1. Choose **Test HTTPS** at setup or run `python3 setup.py` and choose it later. Open the site in a browser before signing in.
+1. Enter your domain. **Recommended** enables HTTPS. In **Customize**, choose **Yes** for HTTPS. Then select your web server.
+1. If you saved a draft in `proxy-drafts/`, review it and back up your web server configuration. Add the site, validate and reload. Caddy can then request a certificate.
+1. Choose **Test HTTPS** at setup or run `python3 setup.py` and choose it later. Check that your browser trusts the certificate before signing in.
 = A super admin can repeat the check in **Settings → This installation → HTTPS → Test HTTPS**. Look for the certificate expiry date.
 +1 When can setup activate Caddy?
-On a fresh host with a running Caddy 2 service and an empty or stock Caddyfile, setup can validate, back up and reload the site. Check the hostname and upstream ports before answering **y**. If configuration succeeds, continue to the test.
+Point public DNS at the server and allow TCP 80 and 443 to reach Caddy. On a fresh host with a running Caddy 2 service and an empty or stock Caddyfile, setup can validate, back up and reload the site. Check the hostname and upstream ports before answering **y**. If configuration succeeds, continue to the test.
 ++ What does the HTTPS choice change?
-**Yes** sets TOD’s browser address to `https://` and lets you prepare the web server configuration. Your firewall controls who can reach it. If you already handle HTTPS, keep **Yes** and skip the draft.
+**Yes** sets TOD’s browser address to `https://` and lets you prepare the web server configuration. Your firewall controls who can reach it. If you already handle HTTPS, keep **Yes** and choose **Skip** for the draft.
 Use **No** only in an isolated lab. Plain HTTP skips the draft and the HTTPS test. Browser traffic is unencrypted and the first sign-in flow changes.
 ++ Already running a web server?
 Set `APP_BASE_URL` and `CORS_ORIGINS` to your HTTPS origin. Follow the [server settings](#manual/configuration) procedure. The button in Settings tests the existing address. It leaves the web server configuration alone.
 +3 What does the test check?
 Only an explicit test contacts the configured HTTPS host on port 443 from the server. It checks the certificate and TOD’s health response without following redirects. If the test fails, check DNS from the server, certificate trust and the path to `/api/health`. For other ports, test in your browser.
 +2 Default proxy destinations
-The draft assumes a proxy on the host. Inside a container, loopback points to that container.
+Keep the upstream ports private. The draft assumes a proxy on the host. Inside a container, loopback points to that container.
 | Traffic | Destination |
 | Web interface and `/ws/ssh` | Frontend on `3000` |
 | `/api/` including live events and WinBox WebSockets | API on `8001` |

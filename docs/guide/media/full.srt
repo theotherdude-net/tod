@@ -155,486 +155,489 @@ Skip outgoing mail.
 Enter just the domain name.
 
 36
-00:02:01,130 --> 00:02:03,790
+00:02:01,130 --> 00:02:03,720
 Choose yes for HTTPS.
 
 37
-00:02:03,850 --> 00:02:08,280
+00:02:03,780 --> 00:02:07,980
 That encrypts the connection between
 your browser and the web server.
 
 38
-00:02:08,340 --> 00:02:12,090
-The web server needs a certificate
-for your domain.
+00:02:08,040 --> 00:02:09,910
+You don’t need a certificate yet.
 
 39
-00:02:12,150 --> 00:02:15,270
-At Operator terminal, press Enter twice.
+00:02:09,970 --> 00:02:12,240
+Caddy can request one automatically.
 
 40
+00:02:12,300 --> 00:02:15,270
+At Operator terminal, press Enter twice.
+
+41
 00:02:15,330 --> 00:02:19,980
 That limits direct access to
 the text dashboard to the server itself.
 
-41
+42
 00:02:20,040 --> 00:02:23,970
 You can still use your browser
 from another computer.
 
-42
+43
 00:02:24,790 --> 00:02:27,170
 Request a reverse proxy draft.
 
-43
+44
 00:02:27,230 --> 00:02:31,150
 Choose the number for your
 web server or reverse proxy.
 
-44
+45
 00:02:31,210 --> 00:02:34,750
 For this example,
 I’ll enter one for Caddy.
 
-45
+46
 00:02:34,840 --> 00:02:37,920
 On a new server, setup can activate Caddy.
 
-46
+47
 00:02:37,980 --> 00:02:40,880
 I’ll keep the draft and review it first.
 
-47
+48
 00:02:41,810 --> 00:02:43,950
 Yes turns on the collector.
 
-48
+49
 00:02:44,010 --> 00:02:48,270
 Choose it to receive device logs,
 traps, or traffic flows.
 
-49
+50
 00:02:48,330 --> 00:02:51,600
 Enter this server’s private IP address.
 
-50
+51
 00:02:51,660 --> 00:02:54,250
 Use one your router can reach.
 
-51
+52
 00:02:54,340 --> 00:02:56,370
 For example, to receive logs,
 
-52
+53
 00:02:56,430 --> 00:03:01,170
 allow the router through the firewall
 on UDP port 514.
 
-53
+54
 00:03:01,240 --> 00:03:02,520
 On the router,
 
-54
+55
 00:03:02,580 --> 00:03:05,510
 send logs to that same address and port.
 
-55
+56
 00:03:07,250 --> 00:03:11,660
 For basic monitoring, I’ll press Enter
 to leave the collector off.
 
-56
+57
 00:03:11,720 --> 00:03:13,700
 I can add it later.
 
-57
+58
 00:03:14,010 --> 00:03:15,690
 Review your settings.
 
-58
+59
 00:03:15,750 --> 00:03:18,970
 Press E to edit,
 or Enter to install.
 
-59
+60
 00:03:19,140 --> 00:03:23,100
 Wait for setup.
 Leave the HTTPS test for later.
 
-60
+61
 00:03:23,750 --> 00:03:25,260
 Check the services.
 
-61
+62
 00:03:25,320 --> 00:03:27,870
 Look for a migration exit code of zero
 
-62
+63
 00:03:27,930 --> 00:03:29,860
 and a healthy response here.
 
-63
+64
 00:03:31,120 --> 00:03:33,500
 Caddy still needs the site block.
 
-64
+65
 00:03:33,580 --> 00:03:36,370
 Check the draft
 and back up the active file.
 
-65
+66
 00:03:36,510 --> 00:03:38,520
 Paste the whole block at the end.
 
-66
+67
 00:03:38,730 --> 00:03:40,410
 Save. Validate.
 
-67
+68
 00:03:40,470 --> 00:03:43,030
 If validation passes, reload Caddy.
 
-68
+69
 00:03:43,210 --> 00:03:45,800
 Open /api/health on your HTTPS site.
 
-69
+70
 00:03:45,860 --> 00:03:48,910
 Look for “ok.” Stop
 for certificate warnings.
 
-70
+71
 00:03:49,200 --> 00:03:52,340
 Open .env.prod in read-only mode.
 
-71
+72
 00:03:52,400 --> 00:03:55,670
 Save the value of FIRST_ADMIN_PASSWORD.
 
-72
+73
 00:03:55,960 --> 00:03:59,550
 Enter your email
 and the generated password.
 
-73
+74
 00:03:59,760 --> 00:04:03,390
 Choose “First time
 signing in,” then sign in.
 
-74
+75
 00:04:03,740 --> 00:04:07,220
 Your Secret Key is separate
 from your password.
 
-75
+76
 00:04:07,280 --> 00:04:11,520
 On a new browser, you’ll need both
 to open your vault.
 
-76
+77
 00:04:11,580 --> 00:04:15,110
 Only remember a device
 if it’s one you trust.
 
-77
+78
 00:04:15,170 --> 00:04:19,120
 Your browser creates the key
 and shows it just once.
 
-78
+79
 00:04:19,540 --> 00:04:21,590
 Download the Emergency Kit.
 
-79
+80
 00:04:21,650 --> 00:04:24,600
 Choose “Save as PDF”
 in the print window.
 
-80
+81
 00:04:24,660 --> 00:04:27,834
 Store it somewhere safe,
 separate from your password.
 
-81
+82
 00:04:28,410 --> 00:04:32,180
 Open the saved copy and check
 the key before you confirm.
 
-82
+83
 00:04:32,240 --> 00:04:36,210
 Check the email, sign-in address
 and full Secret Key.
 
-83
+84
 00:04:36,270 --> 00:04:39,890
 Return to TOD. Tick the box,
 then confirm.
 
-84
+85
 00:04:40,540 --> 00:04:43,530
 Name the organization
 that owns this router.
 
-85
+86
 00:04:43,610 --> 00:04:44,920
 Click Continue.
 
-86
+87
 00:04:45,390 --> 00:04:47,530
 Skip the first device for now.
 
-87
+88
 00:04:47,590 --> 00:04:49,640
 We’ll set up the tunnel first.
 
-88
+89
 00:04:50,330 --> 00:04:51,930
 Check your organization.
 
-89
+90
 00:04:52,026 --> 00:04:55,286
 Open the gear menu and choose VPN.
 
-90
+91
 00:04:55,790 --> 00:04:58,110
 Click Enable VPN.
 
-91
+92
 00:04:58,770 --> 00:05:01,320
 Can the router reach this address?
 
-92
+93
 00:05:01,380 --> 00:05:05,070
 If you need to change it,
 enter the new address and save.
 
-93
+94
 00:05:05,800 --> 00:05:08,640
 Allow the UDP port shown here.
 
-94
+95
 00:05:08,740 --> 00:05:11,560
 If there’s a gateway
 doing address translation,
 
-95
+96
 00:05:11,770 --> 00:05:13,760
 forward that port to the server.
 
-96
+97
 00:05:14,580 --> 00:05:16,150
 Return to Overview.
 
-97
+98
 00:05:16,210 --> 00:05:18,510
 Click Add a device.
 
-98
+99
 00:05:18,790 --> 00:05:21,280
 In WinBox, sign in to your router.
 
-99
+100
 00:05:21,340 --> 00:05:23,860
 Open IP, then Services.
 
-100
+101
 00:05:23,920 --> 00:05:29,160
 Check that api-ssl is enabled
 and has a certificate.
 
-101
+102
 00:05:29,220 --> 00:05:31,385
 Use a separate monitoring account.
 
-102
+103
 00:05:31,445 --> 00:05:34,430
 Check its group for read and api access.
 
-103
+104
 00:05:34,860 --> 00:05:38,570
 Back in The Other Dude,
 choose A device by address,
 
-104
+105
 00:05:38,630 --> 00:05:40,310
 then VPN.
 
-105
+106
 00:05:40,920 --> 00:05:42,230
 Name the router.
 
-106
+107
 00:05:42,500 --> 00:05:47,190
 Replace admin with the monitoring username
 and enter its password.
 
-107
+108
 00:05:47,290 --> 00:05:49,620
 Click Next to save the router.
 
-108
+109
 00:05:50,490 --> 00:05:53,230
 Keep the wizard open beside WinBox.
 
-109
+110
 00:05:53,290 --> 00:05:55,170
 These are sample values.
 
-110
+111
 00:05:55,690 --> 00:05:57,740
 Use your own three commands.
 
-111
+112
 00:05:57,800 --> 00:06:01,840
 They contain private keys,
 so keep them off shared screens.
 
-112
+113
 00:06:02,390 --> 00:06:05,890
 Back up the router and keep
 a second way to sign in.
 
-113
+114
 00:06:06,650 --> 00:06:09,300
 The first line creates the interface.
 
-114
+115
 00:06:09,360 --> 00:06:12,350
 Check that the name and port are free.
 
-115
+116
 00:06:12,820 --> 00:06:15,720
 Line two adds the server as a peer.
 
-116
+117
 00:06:15,780 --> 00:06:18,960
 Check the address,
 port and tunnel network.
 
-117
+118
 00:06:19,590 --> 00:06:23,050
 The third assigns
 the router’s tunnel address.
 
-118
+119
 00:06:24,050 --> 00:06:25,960
 Click Copy commands.
 
-119
+120
 00:06:26,040 --> 00:06:27,420
 Wait for “Copied.”
 
-120
+121
 00:06:28,170 --> 00:06:30,780
 In WinBox, open New Terminal.
 
-121
+122
 00:06:30,840 --> 00:06:33,610
 Check the router name at the prompt.
 
-122
+123
 00:06:34,180 --> 00:06:37,030
 Right-click. Choose Paste once.
 
-123
+124
 00:06:37,150 --> 00:06:40,100
 One paste sends all three commands.
 
-124
+125
 00:06:40,160 --> 00:06:43,460
 WinBox can hide the lines
 that contain keys.
 
-125
+126
 00:06:43,520 --> 00:06:47,650
 Here you see only line three.
 That’s the tunnel address.
 
-126
+127
 00:06:47,710 --> 00:06:49,700
 Don’t paste the block again.
 
-127
+128
 00:06:50,380 --> 00:06:53,680
 See the cursor after the address command?
 
-128
+129
 00:06:53,740 --> 00:06:56,100
 I still need to press Enter.
 
-129
+130
 00:06:56,180 --> 00:07:00,190
 If you already have a fresh prompt,
 skip that step.
 
-130
+131
 00:07:00,730 --> 00:07:05,670
 If there’s an error, stop and check
 what ran before you try again.
 
-131
+132
 00:07:06,420 --> 00:07:09,060
 Type this command and press Enter.
 
-132
+133
 00:07:09,300 --> 00:07:11,800
 Compare the address with line three.
 
-133
+134
 00:07:12,420 --> 00:07:16,150
 To check the first two lines,
 open WireGuard.
 
-134
+135
 00:07:16,210 --> 00:07:19,240
 Match the interface name to line one.
 
-135
+136
 00:07:19,450 --> 00:07:23,910
 Under Peers, compare the endpoint
 and port with line two.
 
-136
+137
 00:07:24,970 --> 00:07:29,570
 Return to The Other Dude and click
 “I’ve pasted the commands.”
 
-137
+138
 00:07:30,220 --> 00:07:34,730
 If it keeps waiting,
 check the server address and the UDP port.
 
-138
+139
 00:07:35,290 --> 00:07:37,290
 When the router connects,
 
-139
+140
 00:07:37,350 --> 00:07:38,660
 click Finish.
 
-140
+141
 00:07:39,540 --> 00:07:45,440
 Under VPN, Connected means the tunnel
 had a handshake in the last three minutes.
 
-141
+142
 00:07:46,070 --> 00:07:47,900
 Click the router’s name.
 
-142
+143
 00:07:48,670 --> 00:07:51,400
 Check Last seen and the readings here.
 
-143
+144
 00:07:51,460 --> 00:07:53,790
 Give it a minute, then refresh.
 
-144
+145
 00:07:54,240 --> 00:07:57,210
 When the time advances
 and the readings update,
 
-145
+146
 00:07:57,270 --> 00:07:59,480
 you’re monitoring your first router.
 

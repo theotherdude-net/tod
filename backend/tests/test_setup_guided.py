@@ -98,7 +98,8 @@ def test_recommended_defaults(wizard, monkeypatch, capsys, release, mode):
         ]
     )
     assert "HTTPS encrypts the connection" in out
-    assert "certificate for your domain" in out
+    assert "You don’t need a certificate for your domain yet." in out
+    assert "Caddy can request one when you activate the site." in out
     assert "text dashboard" in out and "only from the TOD server" in out
     assert "keep the terminal local" not in out
     assert "-rc." not in out
@@ -230,7 +231,8 @@ def test_custom_can_change_email_terminal_and_choose_later(wizard, monkeypatch, 
     assert "private LAN IPv4" in output
     assert "127.0.0.1" in output and "text dashboard" in output
     assert "browser access" in output and "this SSH session" in output
-    assert "certificate for your domain" in output
+    assert "You don’t need a certificate for your domain yet." in output
+    assert "Caddy can request one when you activate the site." in output
     assert config["proxy_type"] == "Caddy"
     assert wizard.COMPOSE_CMD.count(wizard.COMPOSE_BUILD_OVERRIDE) == 1
     assert raw not in output

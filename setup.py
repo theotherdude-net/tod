@@ -967,13 +967,14 @@ def wizard_domain(config: dict, args: argparse.Namespace) -> None:
 
     if not args.non_interactive:
         info("HTTPS encrypts the connection between your browser and the web server.")
-        info("Your web server needs a certificate for your domain.")
+        info("You don’t need a certificate for your domain yet.")
+        info("Caddy can request one when you activate the site.")
     if config.get("recommended"):
         use_https = True
     elif args.non_interactive:
         use_https = not getattr(args, "no_https", False)
     else:
-        info("Choose No only for an isolated lab without a certificate.")
+        info("Choose No only for an isolated lab using plain HTTP.")
         use_https = ask_yes_no("Use HTTPS?", default=True)
 
     protocol = "https" if use_https else "http"

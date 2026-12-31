@@ -4,7 +4,7 @@ For a fresh host, start with the [quick start](../../QUICKSTART.md). For a runni
 
 ## Install on a fresh host
 
-Run `python3 setup.py` from the verified source directory. **Recommended** generates database and administrator passwords, uses compact (512 MiB) and leaves diagnostics off. Enter an administrator email and a DNS name. HTTPS encrypts browser traffic. Your web server needs a certificate for that name. Choose HTTP only for an isolated test without a certificate.
+Run `python3 setup.py` from the verified source directory. **Recommended** generates database and administrator passwords, uses compact (512 MiB) and leaves diagnostics off. Enter an administrator email and a DNS name. Keep HTTPS enabled to encrypt browser traffic, even if you don’t have a certificate yet. Caddy can request a certificate when you activate the site. Choose HTTP only for an isolated lab.
 
 By default, the optional SSH text dashboard accepts direct connections only from the TOD server (`127.0.0.1`, port `2222`). This leaves browser access and your current Linux session unchanged. Choose your web server and decide whether to receive syslog, traps or flows. Select **Customize** to choose the build, enter passwords or configure email and the terminal.
 

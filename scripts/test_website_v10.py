@@ -214,14 +214,19 @@ class Publication(unittest.TestCase):
         for term in ("certificate for your domain", "isolated lab", "127.0.0.1", "2222",
                      "text dashboard", "only from the TOD server", "browser access"):
             self.assertIn(term, domain, term)
+        self.assertIn("You don’t need a certificate for your domain yet.", domain)
+        self.assertIn("Caddy can request one when you activate the site.", domain)
+        self.assertIn("Saving a draft doesn’t request a certificate.", self.step_text("confirm-install"))
         self.assertNotIn("a local terminal", start)
         self.assertNotIn("keeps the terminal local", self.html)
         for ext in ("srt", "vtt"):
             spoken = " ".join((self.site / f"media/TOD-V10-Install.{ext}").read_text().split())
             with self.subTest(format=ext):
                 for line in ("encrypts the connection between your browser and the web server",
-                             "certificate for your domain", "text dashboard", "from another computer"):
+                             "You don’t need a certificate yet.", "Caddy can request one automatically.",
+                             "text dashboard", "from another computer"):
                     self.assertIn(line, spoken, line)
+                self.assertNotIn("The web server needs a certificate for your domain.", spoken)
                 self.assertNotIn("keeps the terminal local", spoken)
 
     def test_proxy_selection_distinguishes_the_example(self):
@@ -233,6 +238,8 @@ class Publication(unittest.TestCase):
         caddy = self.step_text("caddy-site")
         self.assertIn("Caddy only", caddy)
         self.assertLess(caddy.index("HTTPS"), caddy.index("cat proxy-drafts"))
+        self.assertIn("On reload, Caddy can request a certificate for your domain.", caddy)
+        self.assertIn("Stop before signing in.", self.step_text("site-check"))
 
     def test_first_password_step_stays_direct_and_masked(self):
         step = self.step_text("first-password")
