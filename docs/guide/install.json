@@ -49,7 +49,7 @@
             {
               "type": "bullets",
               "items": [
-                "From the release package, put the **V10 source archive** and its **trusted SHA-256 file** in a new `tod-files` folder inside Downloads. Keep both filenames.",
+                "On GitHub, open **theotherdude-net/tod → Releases** and choose V10. From **Assets**, save the **V10 source archive** and its **trusted SHA-256 file** in `Downloads/tod-files`.",
                 "Use a fresh **Ubuntu Server 24.04 LTS** host with x86-64, at least 4 GB RAM, internet, Docker and a domain pointing to it.",
                 "Choose a web server to handle HTTPS. This example uses **Caddy 2** on the TOD host.",
                 "Get the SSH address, host fingerprint and an account with `sudo` and Docker access.",
@@ -74,7 +74,7 @@
               "blocks": [
                 {
                   "type": "p",
-                  "text": "Look for one `tod-*.tar.gz` archive and its matching `.tar.gz.sha256` file. The asterisk stands for the build number. If your browser unpacked the archive, download the compressed original again."
+                  "text": "Keep the original `tod-*.tar.gz` and `.tar.gz.sha256` filenames. The asterisk stands for the build number. Skip GitHub’s **Source code** links. If your browser unpacked the archive, download the compressed original again."
                 }
               ]
             }
@@ -258,7 +258,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Run this in the server window. The asterisk matches the build number automatically."
+              "text": "Compare the value in the checksum file with a SHA-256 you trust from a separate source. If they match, run this on the server. The asterisk matches the build number."
             },
             {
               "type": "code",

@@ -27,6 +27,18 @@ const cases = {
   'traceroute': 'manual/checks',
   'network checks': 'manual/checks',
   'free device limit': 'manual/licensing',
+  'Where do I download the archive?': 'gather',
+  'download TOD': 'gather',
+  'source archive': 'gather',
+  'GitHub releases': 'gather',
+  'checksum': 'verify-files',
+  sha256sum: 'verify-files',
+  'AI agent checklist': 'manual/agent-install',
+  'agent checklist': 'manual/agent-install',
+  'installation checklist': 'manual/agent-install',
+  '--collector-ip': 'manual/agent-install',
+  TOD_TAG: 'manual/agent-install',
+  FIRST_ADMIN_PASSWORD: 'first-password',
   'MSP': 'manual/licensing',
   'add to home screen': 'manual/phone',
   ports: 'manual/deployment',
@@ -196,7 +208,7 @@ async function go() {
     console.log(labels.total, 'exact title lookups,', labels.bad.length, 'misroutes', labels.bad.slice(0, 5))
     assert.equal(labels.total, 112)
     assert.deepEqual(labels.bad, [])
-    assert.equal(records.length, 130)
+    assert.equal(records.length, 142)
     assert.equal(
       records.filter((r) => !r.results).length,
       0,
@@ -214,13 +226,19 @@ async function go() {
       'pilot',
       'branches',
       'ISP license',
+      'Where do I download the archive?',
+      'AI agent checklist',
+      '--collector-ip',
       'multi-tenant',
     ]) {
       await p.fill('#query', q)
       const row = records.find((r) => r.q === q)
       await p.keyboard.press('Enter')
       await p.waitForURL('**#' + row.want)
-      assert(await p.isVisible('#topic-' + row.want.split('/')[1] + ' h1'))
+      const topic = row.want.startsWith('manual/') ? '#topic-' + row.want.split('/')[1] : '#' + row.want
+      assert(await p.isVisible(topic + ' h1'))
+      if (q === '--collector-ip')
+        assert(await p.isVisible('#topic-agent-install details[open] pre'))
       if (q === 'PWA')
         assert(await p.locator('#topic-phone details[open]').filter({ hasText: 'PWA' }).count())
       if (row.want === 'manual/account')

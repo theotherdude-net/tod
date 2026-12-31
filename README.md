@@ -65,7 +65,7 @@ The Go poller reads devices and sends results through NATS JetStream. The API sa
 
 For a new install, use a fresh x86-64 Linux host with Git, Python 3.10+, Docker Engine 24+, BuildKit and Compose 2.17 or later. Plan for internet access on the first build. You can [preload four dependency images](docs/DEPLOYMENT.md#dependency-images) for PostgreSQL, Redis, OpenBao and WireGuard. Setup still needs to build or pull five application images.
 
-Verify the [source archive](QUICKSTART.md#install) against its trusted SHA-256 checksum, extract it and run `python3 setup.py` from that directory. Choose **Customize → Build from source** to build the archive on your server. **Recommended** pulls the matching application images from GitHub Container Registry.
+Get the named archive and checksum from **Assets** on the matching [TOD release](https://github.com/theotherdude-net/tod/releases). Verify the [source archive](QUICKSTART.md#install) against its trusted SHA-256 checksum, extract it and run `python3 setup.py` from that directory. Choose **Customize → Build from source** to build the archive on your server. **Recommended** pulls the matching application images from GitHub Container Registry.
 
 If the V10 tag is available, you can use Git to get the same source.
 

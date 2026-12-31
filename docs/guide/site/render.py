@@ -10,7 +10,7 @@ import struct
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from web import AGENT_LINK, APPEARANCE, INSTALL_ON_PAPER, write_web
+from web import AGENT_LINK, APPEARANCE, INSTALL_ON_PAPER, operator_tasks, write_web
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -367,9 +367,6 @@ def handbook_body(lines, uid):
             return
         start, number = folded
         out.append("</div></details>")
-        if uid == "agent-install" and '<pre class="example-code">' in out[start:]:
-            out[start] = out[start].replace("<details", '<details class="site-only"', 1)
-            out.append(INSTALL_ON_PAPER)
         if number:
             # A +2 disclosure belongs directly under action 2, even when JavaScript is off.
             if number > len(steps):
@@ -444,6 +441,14 @@ def handbook_body(lines, uid):
             out.append(router_examples(uid))
         elif key == "@api" and uid == "api-key-routes":
             out.append(routes())
+        elif key == "@install-checklist" and uid == "agent-install":
+            prompt = operator_tasks(CHECKOUT)["install"][1].strip()
+            code = build_blocks([dict(type="code", label="V10 install checklist", copy=True, text=prompt)])
+            label = inline(line.partition(" ")[2])
+            out.append(
+                f'<details class="site-only"><summary>{label}</summary><div class="detail">{code}</div></details>'
+            )
+            out.append(INSTALL_ON_PAPER)
         elif key == "@prices" and uid == "licensing":
             out.append(
                 f'<div class="table"><table><thead><tr><th scope="col">Networks</th><th scope="col">License and price (USD)</th></tr></thead><tbody>{pricing()}</tbody></table></div>'
@@ -460,17 +465,7 @@ def handbook_body(lines, uid):
             out.append("<p>" + inline(line) + "</p>")
     close()
     close_detail()
-    markup = "\n".join(out)
-    if uid == "agent-install":
-        markup = re.sub(
-            r'<pre class="example-code">(.*?)</pre>',
-            lambda m: build_blocks(
-                [dict(type="code", label="V10 install checklist", copy=True, text=html.unescape(m[1].strip()))]
-            ),
-            markup,
-            flags=re.S,
-        )
-    return markup
+    return "\n".join(out)
 
 
 def manual():

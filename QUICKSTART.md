@@ -13,7 +13,9 @@ For a fresh server, you can [copy the install instructions for your AI agent](ht
 
 ## Install
 
-Use a fresh, isolated Linux host. Save the source archive and its matching checksum in an empty directory. Obtain the checksum from a trusted source. Run each step only if the previous one succeeded. If verification fails, stop.
+On a fresh, isolated Linux host, open [TOD releases](https://github.com/theotherdude-net/tod/releases) and select the matching V10 release. Under **Assets**, save `tod-10.0.0.tar.gz` and `tod-10.0.0.tar.gz.sha256` in an empty directory. Skip GitHub’s automatic **Source code** links.
+
+Check the digest in the checksum file against an independently trusted SHA-256 for this release. Run each step in that directory only if the previous one succeeded. If either file is missing or verification fails, stop.
 
 ```bash
 sha256sum -c tod-10.0.0.tar.gz.sha256

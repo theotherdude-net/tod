@@ -99,7 +99,8 @@
 <li><strong>Git</strong></li>
 </ul>
 <h2 id="install">Install</h2>
-<p>Use a fresh, isolated Linux host. Save the source archive and its matching checksum in an empty directory. Obtain the checksum from a trusted source. Run each step only if the previous one succeeded. If verification fails, stop.</p>
+<p>On a fresh, isolated Linux host, open <a href="https://github.com/theotherdude-net/tod/releases">TOD releases</a> and select the matching V10 release. Under <strong>Assets</strong>, save <code>tod-10.0.0.<wbr>tar.<wbr>gz</code> and <code>tod-10.0.0.<wbr>tar.<wbr>gz.<wbr>sha256</code> in an empty directory. Skip GitHub’s automatic <strong>Source code</strong> links.</p>
+<p>Check the digest in the checksum file against an independently trusted SHA-256 for this release. Run each step in that directory only if the previous one succeeded. If either file is missing or verification fails, stop.</p>
 <pre><code><span>sha256sum -c tod-10.0.0.tar.gz.sha256
 </span><span>tar -xzf tod-10.0.0.tar.gz
 </span><span>cd tod-10.0.0

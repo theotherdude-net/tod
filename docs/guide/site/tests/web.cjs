@@ -71,6 +71,14 @@ exercise(async (p, url, file) => {
   }
   await p.goto(new URL('agents/index.html#install', url).href)
   assert.ok(await p.locator('details#install[open] #install-prompt').isVisible())
+  await p.goto(url + '#manual/agent-install')
+  const install = p.locator('#topic-agent-install')
+  await install.locator('summary').click()
+  await install.locator('button.copy').click()
+  assert.equal(
+    (await p.evaluate(() => window.lastText)).trim(),
+    fs.readFileSync(path.resolve(path.dirname(file), 'agents/V10/install.md'), 'utf8').trim(),
+  )
   await p.goto(url + '#install')
   assert.ok(await p.isVisible('#instructions article.current h1'))
   await p.goto(url + '#pricing')

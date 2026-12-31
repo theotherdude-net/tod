@@ -448,7 +448,8 @@
   // Operators also look for protocol names and terms used on other platforms.
   // Index them locally without lengthening the labels in the manual.
   const terms={
-    goal:'install tod|install linux', gather:'download files|requirements',
+    goal:'install tod|install linux', gather:'download files|requirements|download archive|download tod|source archive|github releases',
+    'verify-files':'checksum|sha256sum', 'agent-install':'ai agent checklist|agent checklist|installation checklist',
     'caddy-site':'caddy|site block', readiness:'health/ready|docker compose',
     'build-mode':'recommended|customize setup',passwords:'compact|database profile|postgresql memory',
     'confirm-install':'web server|reverse proxy|nginx|apache|haproxy|traefik',
@@ -457,7 +458,7 @@
     checks:'service checks|check targets|check_targets|certificate expiry|tcp check',
     credentials:'snmp v3|snmp v2c|snmp credentials',
     'remote-telemetry':'remote syslog|remote collector|remote telemetry',
-    'first-password':'admin login', 'review-block':'routeros commands|wireguard commands',
+    'first-password':'admin login|first_admin_password', 'review-block':'routeros commands|wireguard commands',
     'copy-own':'copy commands', paste:'paste|winbox terminal',
     'sign-in':'login|log in|mfa|2fa|recovery codes|passkeys|emergency kit',
     phone:'pwa|pwa installation|mobile app|pair phone|phone login|use phone|qr code|iphone|android',
@@ -498,7 +499,7 @@
     .replace(/\bon[ ‑-]?prem(?:ises?)?\b/g,'on premises')
   function question(value){
     const text=normalize(value.slice(0,256)).replace(/\?+$/,'')
-      .replace(/^(?:please )?(?:can i|is|how (?:do i|can i|to)|where (?:is|are|can i find|do i find)|i want to) /,'')
+      .replace(/^(?:please )?(?:can i|is|how (?:do i|can i|to)|where (?:is|are|can i find|do i find|can i|do i)|i want to) /,'')
       .replace(/\buni[- ]fi\b/g,'unifi').replace(/\bwin box\b/g,'winbox')
       .replace(/\b(?:set up|configure|configuring)\b/g,'setup')
     return text.split(' ').filter(w=>!['a','an','the','my','your','for','to'].includes(w)).join(' ')||text
@@ -506,14 +507,16 @@
   const entries=[...reader,...topics].map((el,n)=>{
     const guide=n<reader.length
     const {id,title,chapter}=guide?steps[n]:{id:el.dataset.ref,title:$('h1',el).textContent,chapter:el.dataset.group+' · '+el.dataset.section}
+    // Keep checklist commands searchable without ranking them above a topic's own guidance.
+    const extra=$('details.site-only pre',el)
     const body=all('h1,h2,li,p,code,pre,summary,aside,.cap,figcaption,img,td,th',el)
-      .map(x=>x.alt||x.textContent).join(' ')
+      .filter(x=>!extra?.contains(x)).map(x=>x.alt||x.textContent).join(' ')
     const aliases=terms[id] ? terms[id].split('|').map(question) : []
     const label=question(title)
     const keywords=[label,id.replaceAll('-',' '),...aliases].join(' ')
     const text=normalize([guide?n+1:'',chapter,title,body,keywords].join(' '))
     const tokens=new Set(text.split(/[^\p{L}\p{N}_]+/u))
-    return {id,title,chapter,n,guide,aliases,label,keywords,text,tokens}
+    return {id,title,chapter,n,guide,aliases,label,keywords,text,tokens,extra:normalize(extra?.textContent||'')}
   })
   function revealMatch(q) {
     // Score individual paragraphs so a hit in folded troubleshooting leads straight to the answer.
@@ -567,6 +570,7 @@
       if(normalize(entry.title)===title)return -1
       if(!q || entry.aliases.includes(q))return 0
       if(entry.label===q)return 1
+      if(words.some(w=>!entry.text.includes(w)))return 12
       // Match whole words before fragments such as "ports" inside "reports".
       const partial=words.every(w=>entry.tokens.has(w))?0:5
       if(entry.label.includes(q))return partial+2
@@ -574,7 +578,7 @@
       if(words.every(w=>entry.keywords.includes(w)))return partial+4
       return partial+(entry.text.includes(q)?5:6)
     }
-    const rows=entries.filter(e=>(!stepOnly||e.guide)&&words.every(w=>e.text.includes(w)))
+    const rows=entries.filter(e=>(!stepOnly||e.guide)&&words.every(w=>e.text.includes(w)||e.extra.includes(w)))
     if(q) rows.sort((a,b)=>rank(a)-rank(b))
     let last=''
     results.innerHTML=rows.map(({id,title,chapter,n,guide})=>{

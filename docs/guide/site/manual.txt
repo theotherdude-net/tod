@@ -9,7 +9,7 @@ Use a clean x86-64 Linux server and one test router. For a running system, follo
 ++ Server requirements
 Use Docker Engine 24 or later, BuildKit, Buildx, Compose 2.17 or later, Git and Python 3.10 or later. Allow at least 4 GB of RAM, fast local storage, internet access for the first build and a DNS name for TOD.
 ++ Where do I get the files?
-Get the V10 source archive (`.tar.gz`) and its trusted checksum file (`.tar.gz.sha256`) from the same build in the TOD release package. Use the named TOD archive. GitHub’s automatic source downloads have different checksums.
+On GitHub, open **theotherdude-net/tod → Releases** and choose the approved V10 release. Under **Assets**, download the V10 source archive (`tod-*.tar.gz`) and checksum (`.tar.gz.sha256`) for the same build. Check the digest against a separately trusted SHA-256. Skip GitHub’s automatic **Source code** downloads.
 !end
 @ agent-install deployment
 
@@ -59,20 +59,12 @@ Select one organization first. Available pages depend on your role and the devic
 @ changes user-guide
 
 ## agent-install | Install TOD with an AI agent
-Use a trusted agent on a new Linux server. If it finds an existing installation, stop and follow the [upgrade guide](#manual/install-and-upgrade).
-1. Choose the server, administrator email, HTTPS name and who can reach TOD. Agree on a database profile, web server and whether to enable the collector.
-1. Review the checklist with the agent. Have it check the server requirements, available ports and archive checksum before it installs TOD.
-1. Ask for the test results. The account owner signs in first and saves the Emergency Kit. Keep passwords, keys and customer exports out of chat.
+Use a trusted agent on a fresh Linux server. Already running TOD? Follow the [upgrade guide](#manual/install-and-upgrade).
+1. Confirm the server, administrator email, HTTPS name and who can connect. Choose a database profile, web server and optional collector.
+1. The agent downloads the source archive and checksum from **theotherdude-net/tod → Releases → Assets** on GitHub. Supply a trusted SHA-256 for the same release from a separate source.
+1. Approve the plan and review the test results. Sign in yourself and save the Emergency Kit. Keep passwords and keys out of chat.
 = Check readiness and HTTPS yourself before entering the administrator password.
-+ Review and copy the installation checklist
-> Prepare The Other Dude V10 on the approved new host only. Confirm the host, network audience, administrator email, HTTPS name and proxy first.
->
-> Check for existing TOD services, volumes and environment files. If any exist, stop before installing. Check resources, port conflicts, Docker with Compose 2.17 or later and BuildKit, Git and Python.
->
-> Verify the supplied V10 source archive against a separately trusted SHA-256. Extract it in a new directory. Use Customize and Build from source. Confirm the database profile, web server and optional collector before installation. Keep credentials private.
->
-> Check service readiness and trusted HTTPS. Report what passed and what remains. Leave administrator sign-in, the Emergency Kit and connecting devices to the owner.
-!end
+@install-checklist Review and copy the installation checklist
 @ quickstart deployment
 
 ## sign-in | Save your Emergency Kit and add a passkey

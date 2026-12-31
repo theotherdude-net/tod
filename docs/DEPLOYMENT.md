@@ -55,7 +55,7 @@ TOD (The Other Dude) is a containerized fleet management platform for RouterOS d
 
 For a **new installation**, the setup wizard generates credentials, prepares local dependency images and initializes storage. Existing installations must follow [Updating](#updating) first. Budget time for the [local builds](#dependency-images) even with prebuilt application images.
 
-On a fresh host, check the supplied source archive against its trusted SHA-256 checksum, extract it and run `python3 setup.py` there. If the tag is available, you can instead use Git.
+For a fresh install, open [TOD releases](https://github.com/theotherdude-net/tod/releases) and select the approved V10 release. Under **Assets**, download the named `tod-*.tar.gz` archive and its `.tar.gz.sha256` file. Follow [Quick start](../QUICKSTART.md#install) to verify the checksum, extract the archive and run `python3 setup.py`. If the tag is available, you can instead use Git.
 
 ```bash
 git clone --branch v10.0.0 --depth 1 https://github.com/theotherdude-net/tod.git tod

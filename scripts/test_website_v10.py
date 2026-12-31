@@ -8,7 +8,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from html import unescape
 from pathlib import Path
+from string import Template
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILDER = ROOT / "scripts/build_website.py"
@@ -34,6 +36,74 @@ class Publication(unittest.TestCase):
         if run.returncode:
             raise AssertionError(run.stdout + run.stderr)
         cls.html = (cls.site / "index.html").read_text()
+
+    def test_install_checklist_follows_the_named_ci_package(self):
+        guide = (self.site / "agents/V10/install.md").read_text()
+        version = (ROOT / "RELEASE").read_text().strip()
+        release = f"https://github.com/theotherdude-net/tod/releases/tag/v{version}"
+        agents = (self.site / "agents/index.html").read_text()
+        link = re.search(r'<a href="([^"]+)">Release files on GitHub</a>', agents)
+        self.assertIsNotNone(link)
+        self.assertEqual(link[1], release)
+        tag = link[1].rsplit("/", 1)[1]
+        assignment = re.search(r"(?m)^tag=.+$", guide)
+        self.assertIsNotNone(assignment)
+        self.assertEqual(Template(assignment[0]).substitute(TOD_TAG=tag), f"tag=v{version}")
+        for part in (
+            "repo=theotherdude-net/tod",
+            "tag=$TOD_TAG",
+            "Release files on GitHub",
+            "https://theotherdude.net/agents/",
+            "version=${tag#v}",
+            'archive="tod-$version.tar.gz"',
+            'https://github.com/$repo/releases/download/$tag',
+            '"$base/$archive"',
+            '"$base/$archive.sha256"',
+            "sha256sum",
+            "tar -xzf",
+            "cat RELEASE",
+            "cat VERSION",
+            "QUICKSTART.md",
+            "docs/DEPLOYMENT.md",
+            "python3 setup.py",
+        ):
+            with self.subTest(part=part):
+                self.assertIn(part, guide)
+        self.assertLess(guide.index('sha256sum -c "$archive.sha256"'), guide.index("tar -xzf"))
+        self.assertLess(guide.index("cat RELEASE"), guide.index("python3 setup.py"))
+        self.assertNotIn("/actions/runs/", guide)
+        self.assertNotIn("/latest/", guide)
+        for name in ("index.html", "docs/quickstart.html", "docs/agent-install.html", "llms-full.txt"):
+            with self.subTest(name=name):
+                page = (self.site / name).read_text()
+                self.assertIn("theotherdude-net/tod", page)
+                self.assertIn("Assets", page)
+
+    def test_one_install_checklist_for_copy_print_fallback_and_download(self):
+        expected = (self.site / "agents/V10/install.md").read_text().strip()
+        for name in ("index.html", "docs/agent-install.html", "../Reader with spaces.html"):
+            with self.subTest(name=name), (self.site / name).open("rb") as stream:
+                with mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_READ) as content:
+                    start = content.find(b"V10 install checklist")
+                    self.assertGreaterEqual(start, 0)
+                    item = re.search(rb"<pre><code>(.*?)</code></pre>", content[start:start + 20000], re.S)
+                    self.assertIsNotNone(item)
+                    self.assertEqual(unescape(item[1].decode()).strip(), expected)
+
+    def test_install_agent_can_stop_or_handoff_using_local_information(self):
+        guide = (self.site / "agents/V10/install.md").read_text()
+        for part in (
+            "x86-64", "Docker Engine 24", "Compose 2.17", "Buildx", "Python 3.10",
+            ".env.prod", ".env.collector", "volumes", "51820", "127.0.0.1:2222",
+            "compact", "standard", "large", "Build from source", "--build-mode source",
+            "--database-profile", "--generate-postgres-password", "--no-telemetry",
+            "--collector-ip", "proxy-drafts/", "Caddy", "8001/health/ready",
+            "healthy", "/api/health", "FIRST_ADMIN_PASSWORD", "Emergency Kit",
+        ):
+            with self.subTest(part=part):
+                self.assertIn(part, guide)
+        self.assertNotIn("--admin-password", guide)
+        self.assertNotIn("--no-https", guide)
 
     def test_guides_and_home_share_the_same_reader(self):
         self.assertIn("The Other Dude V10", self.html)

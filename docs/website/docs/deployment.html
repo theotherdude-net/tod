@@ -135,7 +135,7 @@ missing Git objects. Configuration snapshots can provide nearby text versions on
 <h2 id="quick-start">Quick Start</h2>
 <h3 id="automated-setup-recommended">Automated Setup (Recommended)</h3>
 <p>For a <strong>new installation</strong>, the setup wizard generates credentials, prepares local dependency images and initializes storage. Existing installations must follow <a href="#updating">Updating</a> first. Budget time for the <a href="#dependency-images">local builds</a> even with prebuilt application images.</p>
-<p>On a fresh host, check the supplied source archive against its trusted SHA-256 checksum, extract it and run <code>python3 setup.<wbr>py</code> there. If the tag is available, you can instead use Git.</p>
+<p>For a fresh install, open <a href="https://github.com/theotherdude-net/tod/releases">TOD releases</a> and select the approved V10 release. Under <strong>Assets</strong>, download the named <code>tod-*.tar.gz</code> archive and its <code>.tar.<wbr>gz.<wbr>sha256</code> file. Follow <a href="quickstart.html#install">Quick start</a> to verify the checksum, extract the archive and run <code>python3 setup.<wbr>py</code>. If the tag is available, you can instead use Git.</p>
 <pre><code><span>git clone --branch v10.0.0 --depth 1 https://github.com/theotherdude-net/tod.git tod
 </span><span>cd tod
 </span><span>python3 setup.py

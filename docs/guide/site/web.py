@@ -72,6 +72,11 @@ def installed_links(checkout, topics):
     return aliases
 
 
+def release_url(checkout):
+    release = (checkout / "RELEASE").read_text().strip()
+    return f"https://github.com/theotherdude-net/tod/releases/tag/v{release}"
+
+
 def operator_tasks(checkout):
     """Carry over reviewed access boundaries and task steps from the checked-out operator pack."""
     release = (checkout / "RELEASE").read_text().strip()
@@ -86,21 +91,13 @@ def operator_tasks(checkout):
         title = first.removeprefix("The Other Dude " + release + " — ")
         if not title or title == first:
             raise ValueError(f"Review operator heading in {slug}")
-        # Use the package local to the operator. Never spell a placeholder tag as a clone command.
         if slug == "install":
-            body = re.sub(
-                r"^3\. Prefer the supplied .*?$",
-                "3. Use the supplied V10 source archive and its independent trusted SHA-256 checksum. Verify the archive before extracting it in a new directory. Check RELEASE and VERSION against the supplied build information. Stop on a mismatch. Read QUICKSTART.md and docs/DEPLOYMENT.md.",
-                body,
-                flags=re.M,
-            )
-            body = body.replace(
-                "Choose Customize (2) and then Build from source (2).",
-                "For the walkthrough use Customize (2) then Build from source (2). "
-                "Review the database profile and choose the operator’s web server. Caddy is the example. "
-                "Leave the collector off unless the operator approves the address, ports and restart. "
-                "Show the settings before installation.",
-            )
+            # Keep the exact package link beside the V10 checklist. Its commands
+            # use the approved tag from that link or from the offline operator.
+            link, body = body.split("\n", 1)
+            archive = f"tod-{release}.tar.gz"
+            if link != f"[Download {archive} and {archive}.sha256]({release_url(checkout)})":
+                raise ValueError("Install checklist and source release must match")
         elif slug == "maps":
             body = re.sub(
                 r"^1\. Confirm the authorized organization .*?\n2\. Run python3 scripts/dude_export\.py .*?$",
@@ -249,6 +246,8 @@ pre,.notice,.sample{padding:1em;white-space:pre-wrap;overflow-wrap:anywhere;back
 pre code{font:1rem/1.48 ui-monospace,monospace}
 .related a{display:block;padding:.5rem 0}
 details{border-bottom:1px solid var(--line)}
+.task-actions{display:flex;align-items:center;flex-wrap:wrap;column-gap:.8rem}
+.task-actions a{padding:.6rem 0}
 button{border:0;font:inherit;color:var(--link);background:transparent;cursor:pointer;padding:.6rem 1rem}
 .hidden{display:none}
 """
@@ -413,9 +412,13 @@ def write_web(checkout, target, tasks, steps, validate):
         title, prompt = prompts[slug]
         name = f"V10/{slug}.md"
         output["agents/" + name] = prompt
+        release = (
+            f'<a href="{ESC(release_url(checkout))}">Release files on GitHub</a>'
+            if slug == "install" else ""
+        )
         operator.append(
             f'<details id="{slug}"><summary>{ESC(title)}</summary>'
-            f'<div class="site-only"><a download href="{name}">Download checklist</a>'
+            f'<div class="site-only"><div class="task-actions"><a download href="{name}">Download checklist</a>{release}</div>'
             f'<pre><code id="{slug}-prompt">{ESC(prompt)}</code></pre></div></details>'
         )
         short.append(f"- [{title}]({ORIGIN}agents/{name})")
