@@ -2,6 +2,17 @@ use super::*;
 use std::ptr::null_mut;
 
 #[test]
+fn service_stop_requires_a_successful_agent_exit() {
+    assert!(service_result(Ok(ExitCode::SUCCESS)).is_ok());
+    assert!(service_result(Ok(ExitCode::FAILURE)).is_err());
+    let error = anyhow::anyhow!("agent startup failed");
+    assert_eq!(
+        service_result(Err(error)).unwrap_err().to_string(),
+        "agent startup failed"
+    );
+}
+
+#[test]
 fn only_accept_stop_when_running() {
     for state in [SERVICE_START_PENDING, SERVICE_STOP_PENDING, SERVICE_STOPPED] {
         assert_eq!(status(state, 0).dwControlsAccepted, 0);

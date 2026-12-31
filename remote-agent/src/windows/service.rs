@@ -100,6 +100,11 @@ unsafe fn request(argc: u32, argv: *mut *mut u16) -> Result<Option<String>> {
     anyhow::bail!("Invalid setup length")
 }
 
+fn service_result(result: Result<ExitCode>) -> Result<()> {
+    ensure!(result? == ExitCode::SUCCESS, "Agent exited unsuccessfully");
+    Ok(())
+}
+
 fn run(registration: Registration, arg: Option<String>) -> Result<()> {
     let boot = Boot {
         registration,
@@ -112,11 +117,8 @@ fn run(registration: Registration, arg: Option<String>) -> Result<()> {
         .build()?;
     let result = runtime.block_on(async {
         tokio::select! {
-            result=start(options, Some(boot)) => {
-                result?;
-                Ok(())
-            }
-            _=STOP.notified()=>registration.report(SERVICE_STOP_PENDING,0)
+            result = start(options, Some(boot)) => service_result(result),
+            _ = STOP.notified() => registration.report(SERVICE_STOP_PENDING, 0),
         }
     });
     runtime.shutdown_timeout(Duration::from_secs(3));
