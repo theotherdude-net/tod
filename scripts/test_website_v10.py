@@ -1,6 +1,7 @@
 """Exercise the same public artifact boundary used by Pages, with no external services."""
 
 import base64
+import json
 import mmap
 import re
 import subprocess
@@ -223,7 +224,7 @@ class Publication(unittest.TestCase):
             spoken = " ".join((self.site / f"media/TOD-V10-Install.{ext}").read_text().split())
             with self.subTest(format=ext):
                 for line in ("encrypts the connection between your browser and the web server",
-                             "You don’t need a certificate yet.", "Caddy can request one automatically.",
+                             "You don't need a certificate yet.", "Caddy can request one automatically.",
                              "text dashboard", "from another computer"):
                     self.assertIn(line, spoken, line)
                 self.assertNotIn("The web server needs a certificate for your domain.", spoken)
@@ -283,7 +284,7 @@ class Publication(unittest.TestCase):
             track = self.site / f"media/TOD-V10-Install.{ext}"
             spoken = " ".join(track.read_text().split())
             with self.subTest(format=ext):
-                actions = ("Yes turns on the collector", "private IP address", "your router can reach",
+                actions = ("Answering yes turns on the collector", "private IP address", "your router can reach",
                            "firewall on UDP port 514", "send logs to that same address and port",
                            "press Enter to leave the collector off", "Review your settings")
                 for action in actions:
@@ -332,7 +333,8 @@ class Publication(unittest.TestCase):
         self.assertEqual(positions, sorted(positions))
         self.assertIn('data-shot="kit-file"', self.html)
         captions = " ".join((self.site / "media/TOD-V10-Install.vtt").read_text().split())
-        for text in ("Secret Key is separate", "open your vault", "shows it just once", "Open the saved copy"):
+        for text in ("Secret Key is separate", "open your vault", "shows it only once",
+                     "Before you confirm, open the saved copy.", "the full Secret Key."):
             self.assertIn(text, captions)
 
     def test_winbox_explains_the_visible_line_and_checks_all_three(self):
@@ -347,9 +349,47 @@ class Publication(unittest.TestCase):
             self.assertIn(f'data-shot="{figure}"', self.html)
         for film in ("Install", "Router"):
             captions = " ".join((self.site / f"media/TOD-V10-{film}.vtt").read_text().split())
-            for text in ("One paste sends all three commands", "only line three", "open WireGuard",
+            visible = "you only see line three" if film == "Install" else "you see only line three"
+            for text in ("One paste sends all three commands", visible, "open WireGuard",
                          "interface name to line one", "Under Peers", "endpoint and port"):
                 self.assertIn(text, captions)
+
+    def test_tour_and_https_links_start_before_the_first_spoken_instruction(self):
+        data = self.html.split('id="guide">', 1)[1].split("</script>", 1)[0]
+        times = json.loads(data)["films"]["full"]["times"]
+        track = (self.site / "media/TOD-V10-Install.srt").read_text()
+        cues = {}
+        for block in track.strip().split("\n\n"):
+            _, clock, *words = block.splitlines()
+            hour, minute, second = clock.split(" --> ")[0].replace(",", ".").split(":")
+            cues[" ".join(words)] = 3600 * int(hour) + 60 * int(minute) + float(second)
+        for scene, instruction in (
+            ("versions", "Compare backups"),
+            ("remote", "Open SSH"),
+            ("secure", "Open /api/health"),
+            ("password", "Open .env.prod"),
+        ):
+            with self.subTest(scene=scene):
+                start, = [t for words, t in cues.items() if words.startswith(instruction)]
+                self.assertLessEqual(times[scene], start)
+                self.assertLess(start - times[scene], 0.5)
+
+    def test_caption_files_share_the_same_words_and_timing(self):
+        for film in ("Install", "Router"):
+            stem = self.site / f"media/TOD-V10-{film}"
+            srt = stem.with_suffix(".srt").read_text().strip().split("\n\n")
+            header, *vtt = stem.with_suffix(".vtt").read_text().strip().split("\n\n")
+            self.assertEqual(header, "WEBVTT")
+            self.assertEqual(len(srt), len(vtt))
+            self.assertGreater(len(srt), 0)
+            for number, (download, track) in enumerate(zip(srt, vtt), 1):
+                with self.subTest(film=film, cue=number):
+                    index, clock, *words = download.splitlines()
+                    timing, *caption = track.splitlines()
+                    self.assertEqual(index, str(number))
+                    self.assertEqual(clock.replace(",", "."), timing.split(" line:")[0])
+                    self.assertTrue(words)
+                    self.assertEqual(words, caption)
 
     def test_folder_uses_downloadable_caption_files(self):
         for film in ("Install", "Router"):
