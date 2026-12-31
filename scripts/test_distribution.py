@@ -46,6 +46,20 @@ class Distribution(unittest.TestCase):
             (guides / RELEASE / "install.md").read_text(),
         )
 
+    def test_help_links_use_the_bundled_manual_and_issue_forms(self):
+        repo = "https://github.com/theotherdude-net/tod"
+        home = (ROOT / "docs/website/index.html").read_text()
+        chooser = (ROOT / ".github/ISSUE_TEMPLATE/config.yml").read_text()
+        for page in (home, chooser):
+            self.assertNotIn(f"{repo}/discussions", page)
+        self.assertIn(f'href="{repo}/issues/new/choose"', home)
+        for path in ("docs/10/manual.md", "docs/SECURITY.md"):
+            self.assertTrue((ROOT / path).is_file())
+            self.assertIn(f"{repo}/blob/main/{path}", chooser)
+        self.assertIn(
+            "mailto:support@theotherdude.net", (ROOT / "docs/SECURITY.md").read_text()
+        )
+
     def test_go_modules_match_the_repository(self):
         for module in ("poller", "winbox-worker"):
             with self.subTest(module=module):

@@ -1,5 +1,9 @@
 # Security Model
 
+## Report a security issue
+
+Use the [private reporting form](https://github.com/theotherdude-net/tod/security/advisories/new) if it’s available. Otherwise, [email support](mailto:support@theotherdude.net) to ask for a private reporting channel. Leave sensitive details out of email and public issues.
+
 ## Overview
 
 The Other Dude stores fleet records on infrastructure you control. SRP login keeps the password on the client. Legacy bcrypt login and password recovery use separate flows. Diagnostics are opt-in. Features such as Fleet Map make external requests independently of that choice.
@@ -207,5 +211,3 @@ Operators can create and remove peers. Only a human tenant administrator or glob
 Thanks to the people who report security issues privately so they can be fixed before anyone else finds them.
 
 - **@arhuman (KwalitAI)** reported four issues in November 2026: exposed and unauthenticated internal services in the Compose files (GHSA-gwxf-45gh-5738), the sample JWT secret passing the production startup check (GHSA-jpvm-p3vj-qrxg), password changes without proof for SRP accounts (GHSA-6wr4-pqh3-cv9r) and API keys reaching routes outside their scopes (GHSA-j59f-65cr-73f5).
-
-To report a vulnerability, use [private vulnerability reporting](https://github.com/theotherdude-net/tod/security/advisories/new).
