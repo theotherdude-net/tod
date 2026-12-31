@@ -85,71 +85,34 @@ Preview and Restore decrypt Git exports before use. If OpenBao cannot encrypt bo
 - **Command Palette** -- `Cmd+K` / `Ctrl+K` quick navigation (cmdk).
 - **Keyboard Shortcuts** -- Vim-style sequence shortcuts (`g d` for dashboard, `g t` for topology, `[` to toggle sidebar).
 - **Dark / Light Mode** -- Class-based theming with flicker-free initialization.
-- **Page Transitions** -- Smooth route transitions with Framer Motion.
 - **Skeleton Loaders** -- Shimmer-gradient loading states throughout the UI.
 
 ---
 
 ## Architecture
 
-```
-                         +-----------+
-                         |  Frontend |
-                         | React/nginx|
-                         +-----+-----+
-                               |
-                          /api/ proxy
-                               |
-                         +-----v-----+
-                         |    API    |
-                         |  FastAPI  |
-                         +--+--+--+--+
-                            |  |  |
-              +-------------+  |  +--------------+
-              |                |                 |
-        +-----v------+  +-----v-----+   +-------v-------+
-        | PostgreSQL  |  |   Redis   |   |     NATS      |
-        | TimescaleDB |  |  (locks,  |   |  JetStream    |
-        |   (RLS)     |  |  caching) |   |  (pub/sub)    |
-        +-----^------+  +-----^-----+   +-------^-------+
-              |                |                 |
-        +-----+-------+-------+---------+-------+
-        |             Poller (Go)                |
-        |  Polls RouterOS devices via binary API |
-        |        port 8729 TLS                   |
-        +----------------------------------------+
-              |
-     +--------v---------+
-     |  RouterOS Fleet   |
-     |  (your devices)   |
-     +-------------------+
-```
-
-- **Frontend** serves the React SPA via nginx and proxies `/api/` to the backend.
-- **API** handles all business logic, authentication, and database access with RLS-enforced tenant isolation.
-- **Poller** is a Go microservice that polls RouterOS devices on a configurable interval using the RouterOS binary API, publishing results to NATS and persisting to PostgreSQL.
-- **PostgreSQL + TimescaleDB** stores all relational data with hypertables for time-series metrics (efficient timestamped data storage).
-- **Redis** provides distributed locks (one poller per device) and rate limiting.
-- **NATS JetStream** delivers real-time events from the poller to the API and browser.
-- **OpenBao** provides Transit secret engine for per-tenant envelope encryption (each organization's data encrypted under its own key).
+The Go poller reads devices and sends results through NATS JetStream. The API saves the readings in PostgreSQL and streams updates to the browser. [See how the services connect](ARCHITECTURE.md#system-overview), including remote access and the optional collector.
 
 ---
 
 ## Tech Stack
 
 | Layer | Technology |
-|-------|-----------|
-| Frontend | React 19, TanStack Router + Query, Tailwind CSS 3.4, Vite, Framer Motion |
-| Backend | Python 3.12, FastAPI 0.115, SQLAlchemy 2.0 async, asyncpg, Pydantic v2 |
-| Poller | Go 1.26, go-routeros/v3, pgx/v5, nats.go |
-| Database | PostgreSQL 17 + TimescaleDB 2.32, Row-Level Security |
-| Cache | Redis 7 |
-| Message Bus | NATS with JetStream |
-| KMS | OpenBao 2.7.3 (Transit secret engine) |
+|-------|------------|
+| Frontend | React 19, TypeScript, TanStack Router and Query, Tailwind CSS 3.4, Vite, nginx |
+| Backend | Python 3.12, FastAPI, Pydantic 2, SQLAlchemy 2.0 async, asyncpg, Gunicorn |
+| Poller and optional [collector](10/collector.md) | Go 1.26, go-routeros/v3, pgx/v5, nats.go |
+| [Browser WinBox](10/remote-access.md#remote-winbox-in-the-browser) | Go worker, MikroTik WinBox, Xpra |
+| [Operator terminal](10/remote-access.md#operator-terminal) | Rust, OpenSSH |
+| [Remote agent](10/remote-agent.md) | Rust, SQLite, Windows service or Linux systemd |
+| Database | PostgreSQL 17 with TimescaleDB and row-level security |
+| Cache and locks | Redis 7 |
+| Message bus | NATS JetStream |
+| Key management | OpenBao Transit |
 | VPN | WireGuard |
-| Auth | SRP-6a (zero-knowledge password auth), JWT session tokens |
-| Reports | Jinja2 + WeasyPrint (PDF generation) |
-| Containerization | Docker Compose (dev, staging, production profiles) |
+| Sign-in | SRP-6a, JWT, optional WebAuthn passkeys |
+| PDF reports | Jinja2 and WeasyPrint |
+| Deployment | Docker Compose or Kubernetes with Helm |
 
 ---
 

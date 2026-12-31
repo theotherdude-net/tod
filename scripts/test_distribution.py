@@ -1,5 +1,6 @@
 """Check the files an operator receives from a release build."""
 
+import json
 from pathlib import Path
 import unittest
 
@@ -9,6 +10,32 @@ RELEASE = (ROOT / "RELEASE").read_text().strip()
 
 
 class Distribution(unittest.TestCase):
+    def test_stack_overview_matches_the_frontend_runtime_and_agent_builds(self):
+        packages = json.loads((ROOT / "frontend/package-lock.json").read_text())[
+            "packages"
+        ]
+        react = packages["node_modules/react"]["version"]
+        self.assertEqual(packages["node_modules/react-dom"]["version"], react)
+
+        def table(name):
+            text = (ROOT / name).read_text()
+            return text.split("## Tech Stack\n", 1)[1].split("\n---\n", 1)[0]
+
+        overview = table("README.md")
+        self.assertEqual(table("docs/README.md"), overview.replace("](docs/", "]("))
+        go = (ROOT / "poller/go.mod").read_text().split("\ngo ", 1)[1].split()[0]
+        self.assertIn(f"Go {go.rsplit('.', 1)[0]}", overview)
+        architecture = (ROOT / "docs/ARCHITECTURE.md").read_text()
+        for page in (overview, architecture):
+            self.assertRegex(page, rf"\bReact {react.split('.')[0]}\b")
+            self.assertNotIn("Framer Motion", page)
+            self.assertIn("TypeScript", page)
+            self.assertIn("Rust", page)
+            self.assertIn("Xpra", page)
+        self.assertIn(
+            "| Poller WinBox tunnels | 49000–49100 | Internal only |", architecture
+        )
+
     def test_instructions_belong_to_this_release(self):
         guides = ROOT / "docs/website/agents"
         bundles = sorted(p.name for p in guides.iterdir() if p.is_dir())

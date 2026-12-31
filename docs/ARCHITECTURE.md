@@ -2,29 +2,18 @@
 
 ## System Overview
 
-TOD (The Other Dude) is a containerized MSP fleet management platform for MikroTik RouterOS devices. It uses a three-service architecture: a React frontend, a Python FastAPI backend, and a Go poller. All services communicate through PostgreSQL, Redis, and NATS JetStream. Multi-tenancy is enforced at the database level via PostgreSQL Row-Level Security (RLS).
+The Other Dude runs on your server. The browser talks to the API through nginx. The API stores configuration and readings in PostgreSQL with TimescaleDB. PostgreSQL row-level security limits application queries to the selected organization. The Go poller works across organizations using a separate database role.
 
-```
-┌─────────────┐     ┌─────────────────┐     ┌──────────────┐
-│   Frontend   │────▶│   Backend API   │◀───▶│   Go Poller  │
-│  React/nginx │     │    FastAPI       │     │  go-routeros │
-└─────────────┘     └────────┬────────┘     └──────┬───────┘
-                             │                      │
-              ┌──────────────┼──────────────────────┤
-              │              │                      │
-     ┌────────▼──┐    ┌──────▼──────┐    ┌──────────▼──┐
-     │   Redis    │    │ PostgreSQL  │    │    NATS      │
-     │  locks,    │    │ 17 + Timescale│   │  JetStream   │
-     │  cache     │    │ DB + RLS    │    │  pub/sub     │
-     └───────────┘    └─────────────┘    └─────────────┘
-                                                │
-                                         ┌──────▼──────┐
-                                         │  OpenBao     │
-                                         │  Transit KMS │
-                                         └─────────────┘
-```
+| Task | What handles it |
+| --- | --- |
+| Monitor a device | The Go poller queries the device and sends readings through NATS JetStream. The API stores the results and notifies connected browsers. |
+| Open [WinBox in the browser](10/remote-access.md#remote-winbox-in-the-browser) | The WinBox worker runs the client and streams its window with Xpra. The poller provides the connection to the router. |
+| Open [SSH in the browser](10/remote-access.md#ssh-in-the-browser) | The poller relays the browser session to the device over SSH. |
+| Check the fleet from an [SSH client](10/remote-access.md#operator-terminal) | The terminal gateway runs the Rust dashboard. It listens on the TOD host’s loopback address by default. |
+| Monitor a [remote site](10/remote-agent.md) | The optional Rust agent runs as a Windows or Linux service. It queues results in SQLite when the connection drops. |
+| Receive [logs, traps and flows](10/collector.md) | The optional Go collector runs from the poller image. It receives UDP traffic at the configured host address. |
 
-
+See the [tech stack](../README.md#tech-stack) for an overview. The [frontend lockfile](../frontend/package-lock.json) and [backend lockfile](../backend/uv.lock) list the exact package versions.
 
 ## Services
 
@@ -36,12 +25,12 @@ TOD (The Other Dude) is a containerized MSP fleet management platform for MikroT
 - **Design system**: Space Grotesk headings, IBM Plex Sans controls, IBM Plex Mono technical values and shared Beacon and Sonar color variables
 - **Real-time**: Server-Sent Events (SSE) for live device status updates, alerts, and operation progress
 - **Client-side encryption**: SRP-6a authentication flow with 2SKD key derivation; Emergency Kit PDF generation
-- **UX features**: Command palette (Cmd+K), Framer Motion page transitions, collapsible sidebar, skeleton loaders
+- **Navigation** includes global search, keyboard shortcuts and a command palette.
 - **Memory limit**: 64MB
 
 ### Backend API (FastAPI)
 
-- **Stack**: Python 3.12+, FastAPI 0.115+, SQLAlchemy 2.0 async, asyncpg, Gunicorn
+- **Stack**: Python 3.12, FastAPI, Pydantic 2, SQLAlchemy 2.0 async, asyncpg, Gunicorn
 - **Two database engines**:
   - `admin_engine` uses the dedicated `tod_service` login for authentication, bootstrap and shared jobs. The migration owner runs separately.
   - `app_engine` (non-superuser `app_user` role) -- used for all device/data routes, enforces RLS
@@ -121,7 +110,7 @@ The backend exposes 33 route groups under the `/api` prefix:
 - **Output**: Publishes poll results to NATS JetStream; the API's NATS subscribers process and persist them
 - **Database access**: Uses `poller_user` role which bypasses RLS (needs cross-tenant device access)
 - **VPN routing**: Adds static route to WireGuard gateway for reaching remote devices
-- **Tunnel manager**: On-demand TCP proxy for WinBox connections; allocates ports from a configurable range (default 49000–49100), bound to localhost only, with idle-timeout cleanup
+- **WinBox tunnels** use an on-demand TCP proxy with idle cleanup. The default port pool is 49000–49100 inside the container network. Production Compose does not publish these ports on the host.
 - **SSH relay**: WebSocket-to-SSH bridge serving browser-based terminal sessions; listens on port 8080, enforces per-user and per-device session limits
 - **Memory limit**: 512MB
 
@@ -129,7 +118,7 @@ The backend exposes 33 route groups under the `/api` prefix:
 
 ### PostgreSQL 17 + TimescaleDB
 
-- **Image**: `tod-local/postgres` (PostgreSQL 17 and TimescaleDB 2.32.3)`
+- **Image** `tod-local/postgres` includes PostgreSQL 17 and TimescaleDB 2.32.3.
 - **Row-Level Security (RLS)**: Enforces tenant isolation at the database level. All data tables have a `tenant_id` column; RLS policies filter by `current_setting('app.current_tenant')`
 - **Database roles**:
   - `postgres` (schema owner) runs the migration job
@@ -384,7 +373,7 @@ Production uses the `tod` bridge and a separate internal `tod_remote_worker` net
 | Service | Internal Port | External Port | Protocol |
 |---------|--------------|---------------|----------|
 | Frontend | 80 | 3000 | HTTP |
-| API | 8000 | 8001 | HTTP |
+| API | 8000 | 127.0.0.1:8001 | HTTP |
 | PostgreSQL | 5432 | Internal only | TCP |
 | Redis | 6379 | Internal only | TCP |
 | NATS | 4222 | Internal only | TCP |
@@ -392,7 +381,9 @@ Production uses the `tod` bridge and a separate internal `tod_remote_worker` net
 | OpenBao | 8200 | Internal only | HTTP |
 | WireGuard | 51820 | 51820 | UDP |
 | Poller SSH Relay | 8080 | Internal only | HTTP/WebSocket |
-| Poller WinBox Tunnels | 49000–49100 | 49000–49100 | TCP (localhost only) |
+| Poller WinBox tunnels | 49000–49100 | Internal only | TCP |
+| Operator terminal | 2222 | 127.0.0.1:2222 by default | SSH |
+| Optional collector | 5514, 5162, 2055, 6343 | 514, 162, 2055, 6343 on the selected address | UDP |
 
 ## File Structure
 
@@ -403,7 +394,7 @@ backend/                    FastAPI Python backend
     config.py               Pydantic Settings configuration
     database.py             SQLAlchemy engines (service + app_user)
     models/                 SQLAlchemy ORM models
-    routers/                FastAPI route handlers (33 modules)
+    routers/                FastAPI route handlers
     services/               Business logic, NATS subscribers, schedulers
     middleware/              Rate limiting, request ID, security headers
 frontend/                   React TypeScript frontend
@@ -412,11 +403,16 @@ frontend/                   React TypeScript frontend
     components/             Reusable UI components
     lib/                    API client, crypto, utilities
 poller/                     Go microservice for device polling
-  main.go                   Entry point
+  cmd/poller/               Poller entry point
+  cmd/collector/            Optional telemetry receiver
   Dockerfile                Multi-stage build
   internal/
     tunnel/                 WinBox TCP proxy and port pool manager
     sshrelay/               WebSocket-to-SSH bridge for browser terminals
+winbox-worker/              Browser WinBox session worker
+terminal/                   Rust dashboard and SSH gateway
+remote-agent/               Rust agent and Windows and Linux installers
+local-agent/                Optional Python companion
 infrastructure/             Deployment configuration
   docker/                   Dockerfiles for api, frontend
   helm/                     Kubernetes Helm charts
@@ -439,7 +435,7 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.
 
 | Service | Limit |
 |---------|-------|
-| PostgreSQL | 512MB |
+| PostgreSQL | 512 MiB compact, 1 GiB standard or 2 GiB large |
 | API | 512MB |
 | Go Poller | 512MB |
 | OpenBao | 256MB |
@@ -448,3 +444,4 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.
 | WinBox worker | 1GB |
 | WireGuard | 128MB |
 | Frontend (nginx) | 64MB |
+| Optional collector | 256 MiB |

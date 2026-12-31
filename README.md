@@ -34,17 +34,7 @@ If you used bundled Grafana, [stop the old container and back up its data before
 
 ## Architecture
 
-```
-Routers
-   ↓
-Pollers (Go)
-   ↓
-NATS Event Bus
-   ↓
-API + TimescaleDB
-   ↓
-Web UI
-```
+The Go poller reads devices and sends results through NATS JetStream. The API saves the readings in PostgreSQL and streams updates to the browser. [See how the services connect](docs/ARCHITECTURE.md#system-overview), including remote access and the optional collector.
 
 ---
 
@@ -52,16 +42,20 @@ Web UI
 
 | Layer | Technology |
 |-------|------------|
-| Frontend | React 19, TanStack Router + Query, Tailwind CSS, Vite |
-| Backend | Python 3.12, FastAPI, SQLAlchemy 2.0 async, asyncpg |
-| Poller | Go 1.26, go-routeros/v3, pgx/v5, nats.go |
-| Database | PostgreSQL 17 + TimescaleDB, Row-Level Security |
-| Cache / Locks | Redis 7 |
-| Message Bus | NATS with JetStream |
-| KMS | OpenBao (Transit secret engine) |
+| Frontend | React 19, TypeScript, TanStack Router and Query, Tailwind CSS 3.4, Vite, nginx |
+| Backend | Python 3.12, FastAPI, Pydantic 2, SQLAlchemy 2.0 async, asyncpg, Gunicorn |
+| Poller and optional [collector](docs/10/collector.md) | Go 1.26, go-routeros/v3, pgx/v5, nats.go |
+| [Browser WinBox](docs/10/remote-access.md#remote-winbox-in-the-browser) | Go worker, MikroTik WinBox, Xpra |
+| [Operator terminal](docs/10/remote-access.md#operator-terminal) | Rust, OpenSSH |
+| [Remote agent](docs/10/remote-agent.md) | Rust, SQLite, Windows service or Linux systemd |
+| Database | PostgreSQL 17 with TimescaleDB and row-level security |
+| Cache and locks | Redis 7 |
+| Message bus | NATS JetStream |
+| Key management | OpenBao Transit |
 | VPN | WireGuard |
-| Auth | SRP-6a (zero-knowledge), JWT |
-| Reports | Jinja2 + WeasyPrint |
+| Sign-in | SRP-6a, JWT, optional WebAuthn passkeys |
+| PDF reports | Jinja2 and WeasyPrint |
+| Deployment | Docker Compose or Kubernetes with Helm |
 
 ---
 
