@@ -33,8 +33,10 @@ def render(site, *, mode, manifest=None):
         args += ["--embed"]
     else:
         args += ["--copy-assets"]
-    if mode == "web":
+    if mode in ("web", "public"):
         args += ["--web-aliases", "--manifest", manifest]
+    if mode == "public":
+        args += ["--public-release"]
     python("site/render.py", "--output", dest, *args)
     return dest
 
@@ -153,7 +155,12 @@ def main():
     parser.add_argument(
         "--site-analytics", action="store_true", help="Include Crowbar for the official website only"
     )
+    parser.add_argument(
+        "--public-release", action="store_true", help="Link the published V10 archive and checksum on the website"
+    )
     args = parser.parse_args()
+    if args.public_release and args.refresh_books:
+        parser.error("--public-release does not apply to print editions")
     if args.site_analytics and args.refresh_books:
         parser.error("--site-analytics does not apply to print editions")
     if args.offline and not args.output:
@@ -172,11 +179,17 @@ def main():
     with tempfile.TemporaryDirectory(prefix=".reader-", dir=parent) as tmp:
         work = Path(tmp).resolve()
         site = assemble(work, refresh=args.refresh_books)
+        # The reviewed reader stays reproducible even before a release is public.
+        if args.public_release:
+            render(site, mode="public", manifest=work / "files.json")
         if args.site_analytics:
-            # The books pin the original reader. Check the published copy separately.
             add_site_analytics(site)
-            public = check_site(site, work / "files.json", extra=("analytics.js",))
-            print(f"Checked {len(public)} files with website statistics enabled.")
+        if args.public_release or args.site_analytics:
+            extra = ("analytics.js",) if args.site_analytics else ()
+            public = check_site(site, work / "files.json", extra=extra)
+            print(f"Checked {len(public)} files for publication.")
+        if args.public_release:
+            python("site/downloads.py", site)
         if output:
             if args.offline:
                 render(site, mode="offline").rename(offline)

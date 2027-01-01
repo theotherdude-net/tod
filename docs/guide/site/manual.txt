@@ -9,6 +9,7 @@ Use a clean x86-64 Linux server and one test router. For a running system, follo
 ++ Server requirements
 Use Docker Engine 24 or later, BuildKit, Buildx, Compose 2.17 or later, Git and Python 3.10 or later. Allow at least 4 GB of RAM, fast local storage, internet access for the first build and a DNS name for TOD.
 ++ Where do I get the files?
+%public Download the [V10 source archive](release:archive) and its [SHA-256 checksum](release:checksum) from the same [GitHub release](release:tag). Check the digest against a separately trusted SHA-256. Skip GitHub’s automatic **Source code** downloads.
 On GitHub, open **theotherdude-net/tod → Releases** and choose the approved V10 release. Under **Assets**, download the V10 source archive (`tod-*.tar.gz`) and checksum (`.tar.gz.sha256`) for the same build. Check the digest against a separately trusted SHA-256. Skip GitHub’s automatic **Source code** downloads.
 !end
 @ agent-install deployment
@@ -61,6 +62,7 @@ Select one organization first. Available pages depend on your role and the devic
 ## agent-install | Install TOD with an AI agent
 Use a trusted agent on a fresh Linux server. Already running TOD? Follow the [upgrade guide](#manual/install-and-upgrade).
 1. Confirm the server, administrator email, HTTPS name and who can connect. Choose a database profile, web server and optional collector.
+%public 1. The agent downloads the [V10 source archive](release:archive) and [SHA-256 checksum](release:checksum) from the [GitHub release](release:tag). Supply a trusted SHA-256 for the same release from a separate source.
 1. The agent downloads the source archive and checksum from **theotherdude-net/tod → Releases → Assets** on GitHub. Supply a trusted SHA-256 for the same release from a separate source.
 1. Approve the plan and review the test results. Sign in yourself and save the Emergency Kit. Keep passwords and keys out of chat.
 = Check readiness and HTTPS yourself before entering the administrator password.

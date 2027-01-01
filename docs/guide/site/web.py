@@ -89,9 +89,12 @@ def installed_links(checkout, topics):
     return aliases
 
 
+REPOSITORY = "https://github.com/theotherdude-net/tod"
+
+
 def release_url(checkout):
     release = (checkout / "RELEASE").read_text().strip()
-    return f"https://github.com/theotherdude-net/tod/releases/tag/v{release}"
+    return f"{REPOSITORY}/releases/tag/v{release}"
 
 
 def operator_tasks(checkout):
@@ -192,6 +195,7 @@ class Plain(HTMLParser):
         self.out = []
         self.lists = []
         self.note = False
+        self.release = ""
         self.skip = 0
 
     def handle_starttag(self, tag, attrs):
@@ -201,6 +205,11 @@ class Plain(HTMLParser):
             return
         if tag in ("summary", "h2", "p", "div", "pre", "tr", "figcaption", "aside"):
             self.out.append("\n")
+        if tag == "a":
+            link = dict(attrs)
+            href = link.get("href", "")
+            if href.startswith(REPOSITORY + "/releases/tag/") and "data-package" not in link:
+                self.release = href
         if tag == "strong" and dict(attrs).get("class") == "note-title":
             self.note = True
         if tag in ("ul", "ol"):
@@ -224,6 +233,9 @@ class Plain(HTMLParser):
             self.out.append("\n")
         if tag == "b":
             self.out.append(" ")
+        if tag == "a" and self.release:
+            self.out.append(f" ({self.release})")
+            self.release = ""
         if tag == "strong" and self.note:
             self.out.append(" ")
             self.note = False

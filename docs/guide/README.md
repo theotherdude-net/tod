@@ -11,6 +11,12 @@ Open `docs/guide/build/TOD-V10/index.html` to preview the site. The optional `--
 
 Only the new output folder goes to Pages. The build checks its contents, links, older bookmarks, local media and the reviewed books before it moves the folder into place. No command here contacts a server or publishes anything.
 
+## Public downloads
+
+Use `python3 scripts/build_website.py --output docs/guide/build/public --public-release` to preview the public site. The Pages workflow uses this option. Verify both named assets are available under the stable tag in `RELEASE` before publishing. Download V10 links directly to `tod-<version>.tar.gz`. The setup guide also links to the matching `.sha256` file and the GitHub release.
+
+The default build, offline reader and books keep the instructions for obtaining an approved copy. In `site/manual.txt`, a `%public` line replaces the following instruction on the public site. In an installation list, `publicFirst` replaces the first item. Use the link targets `release:archive`, `release:checksum` and `release:tag`. The builder checks the reader and links the files locally. Run `node docs/guide/site/tests/downloads.cjs docs/guide/build/public/index.html` to check the public navigation without contacting GitHub.
+
 ## Website statistics
 
 The Pages workflow adds `--site-analytics` for the official site. Ordinary builds, the standalone reader and the PDFs omit the script. Even in a Pages build it runs only on the reader and checklist pages at `https://theotherdude.net`. It respects Do Not Track and Global Privacy Control. Setup diagnostics have their own opt-in.

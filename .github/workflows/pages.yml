@@ -60,7 +60,7 @@ jobs:
       - name: Build and verify both editions
         run: |
           python3 -B scripts/test_site_analytics.py
-          python3 scripts/build_website.py --output "$RUNNER_TEMP/tod-v10" --offline --site-analytics
+          python3 scripts/build_website.py --output "$RUNNER_TEMP/tod-v10" --offline --site-analytics --public-release
           git diff --exit-code
       - name: Test navigation, playback, downloads, search and phone layouts
         working-directory: docs/guide
@@ -72,9 +72,20 @@ jobs:
           for check in assets appearance interaction geometry reference paper phone; do
             node "site/tests/$check.cjs" "$V10_DOWNLOADS/index.html" "$V10_DOWNLOADS.html"
           done
+          node site/tests/downloads.cjs "$V10_DOWNLOADS/index.html"
           node site/tests/web.cjs "$V10_DOWNLOADS/index.html"
           node site/tests/analytics.cjs "$V10_DOWNLOADS"
           node site/tests/findability.cjs "$V10_DOWNLOADS/index.html"
+      - name: Confirm the named files are public before deployment
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy
+        run: |
+          set -euo pipefail
+          version=$(cat RELEASE)
+          base="https://github.com/theotherdude-net/tod/releases/download/v$version"
+          for file in "tod-$version.tar.gz" "tod-$version.tar.gz.sha256"; do
+            curl --fail --silent --show-error --head --location --proto '=https' \
+              --max-time 30 --retry 2 --output /dev/null "$base/$file"
+          done
       - name: Save the tested website and both PDFs
         id: site
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f

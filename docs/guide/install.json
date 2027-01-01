@@ -48,6 +48,7 @@
           "blocks": [
             {
               "type": "bullets",
+              "publicFirst": "Save the [V10 source archive](release:archive) and its [SHA-256 checksum](release:checksum) from the [GitHub release](release:tag) in `Downloads/tod-files`.",
               "items": [
                 "On GitHub, open **theotherdude-net/tod → Releases** and choose V10. From **Assets**, save the **V10 source archive** and its **trusted SHA-256 file** in `Downloads/tod-files`.",
                 "Use a fresh **Ubuntu Server 24.04 LTS** host with x86-64, at least 4 GB RAM, internet, Docker and a domain pointing to it.",

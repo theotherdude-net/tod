@@ -10,7 +10,8 @@ import struct
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from web import AGENT_LINK, APPEARANCE, INSTALL_ON_PAPER, operator_tasks, write_web
+from downloads import destination
+from web import AGENT_LINK, APPEARANCE, INSTALL_ON_PAPER, REPOSITORY, operator_tasks, write_web
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -152,8 +153,10 @@ def build_blocks(blocks):
             out.append("<p>" + text(value) + "</p>")
         elif kind in ("steps", "bullets"):
             tag = "ol" if kind == "steps" else "ul"
-            items = "".join(f"<li>{text(s)}</li>" for s in block["items"])
-            out.append(f"<{tag}>{items}</{tag}>")
+            items = [text(item) for item in block["items"]]
+            if args.public_release and "publicFirst" in block:
+                items[0] = inline(block["publicFirst"])
+            out.append(f"<{tag}>" + "".join(f"<li>{item}</li>" for item in items) + f"</{tag}>")
         elif kind == "link":
             url = safe_link(block["url"])
             external = ' target="_blank" rel="noreferrer noopener"' if not url.startswith("#") else ""
@@ -349,6 +352,8 @@ def router_examples(kind):
 def inline(s):
     def link(match):
         title, url = match.groups()
+        if args.public_release and url.startswith("release:"):
+            return f'<a {destination(url.removeprefix("release:"))}>{title}</a>'
         external = ' target="_blank" rel="noreferrer noopener"' if url.startswith("https:") else ""
         return f'<a href="{safe_link(html.unescape(url))}"{external}>{title}</a>'
 
@@ -383,8 +388,14 @@ def handbook_body(lines, uid):
             out.append(f"</{group}>" if group != "table" else "</tbody></table></div>")
             group = ""
 
-    for line in lines:
+    source = iter(lines)
+    for line in source:
         line = line.strip()
+        if line.startswith("%public "):
+            fallback = next(source, "").strip()
+            if not fallback or fallback.startswith("%public "):
+                raise ValueError(f"Missing offline text in {uid}")
+            line = line.removeprefix("%public ") if args.public_release else fallback
         key = line.partition(" ")[0]
         tag = {"-": "ul", "1.": "ol", "|": "table", ">": "pre"}.get(key, "")
         if tag != group:
@@ -598,7 +609,7 @@ def render():
         )
     values = dict(
         MARK=mark,
-        CSS=style(),
+        CSS=style() + (read(HERE / "downloads.css") if args.public_release else ""),
         APPEARANCE=APPEARANCE,
         NOTICES=notices,
         SITE=reader_script(),
@@ -619,9 +630,20 @@ def render():
         FLEET=themed(
             "overview", "An example network with six active alerts and 30 devices online out of 36.", True
         ),
-        FAVICON=asset("favicon.svg", True, source=DOCS / "website/favicon.svg"),
-        TOUCH=asset("apple-touch-icon.png", True, source=DOCS / "website/apple-touch-icon.png"),
+        FAVICON=asset("favicon.svg", not args.public_release, source=DOCS / "website/favicon.svg"),
+        TOUCH=asset("apple-touch-icon.png", not args.public_release, source=DOCS / "website/apple-touch-icon.png"),
         INCIDENT=themed("incident", "One incident groups all six alerts behind Harbor Gateway."),
+        GITHUB=f'<a href="{REPOSITORY}">GitHub</a>' if args.public_release else "",
+        DOWNLOAD=(
+            f'<a class="primary action" {destination("archive")}>{icon("download")}Download V10</a>'
+            if args.public_release else ""
+        ),
+        SETUP="secondary" if args.public_release else "primary",
+        PLAY=(
+            'class="flat js play" aria-label="Watch setup"'
+            if args.public_release else 'class="action secondary js play"'
+        ),
+        WATCH="<span>Watch<span> setup</span></span>" if args.public_release else "Watch setup",
         AGENTS=AGENT_LINK if args.web_aliases else "",
         START=steps[0]["id"],
         ROUTER=next(s["id"] for s in steps if s["scene"] in films["router"]["times"]),
@@ -707,7 +729,10 @@ if __name__ == "__main__":
     p.add_argument(
         "--manifest", type=Path, help="Write the exact sorted package filename list as JSON outside the package"
     )
+    p.add_argument("--public-release", action="store_true", help="Prepare the public website download links")
     args = p.parse_args()
+    if args.public_release and not args.web_aliases:
+        p.error("--public-release requires --web-aliases")
     EMBED, TITLES, ASSETS = args.embed, {}, {}
     WEB_TASKS, WEB_STEPS = {}, []
     if args.web_aliases and (EMBED or args.output.name != "index.html"):
