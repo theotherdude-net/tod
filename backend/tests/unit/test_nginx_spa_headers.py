@@ -22,6 +22,15 @@ def _block(start: str) -> str:
     )
 
 
+def test_frame_ancestors_is_sent_as_a_response_header_only():
+    # Browsers ignore this directive in a meta element and report a console error.
+    html = (Path(__file__).resolve().parents[3] / "frontend/index.html").read_text()
+    (meta,) = re.findall(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)">', html)
+    assert "frame-ancestors" not in meta
+    assert "script-src 'self';" in meta
+    assert "frame-ancestors 'none';" in _block("map $tod_frame_options $tod_csp")
+
+
 def test_spa_and_api_inherit_the_same_security_headers():
     server = CONFIG.split("server {", 1)[1]
     defaults, locations = server.split("    location ", 1)
