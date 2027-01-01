@@ -15,7 +15,7 @@ import uuid
 
 import structlog
 from fastapi import HTTPException, status
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.credential_profile import CredentialProfile
@@ -28,7 +28,7 @@ from app.schemas.credential_profile import (
 )
 from app.services import audit_service
 from app.services.crypto import encrypt_credentials_transit
-from app.services.ssh_key import normalize_private_key
+from app.services.ssh_key import SSHKeyError, normalize_private_key
 
 logger = structlog.get_logger("credential_profile_service")
 
@@ -55,10 +55,15 @@ def _build_credential_json(
     if ct == "routeros":
         return {"type": "routeros", "username": data.username, "password": data.password}, None
     elif ct == "ssh_key":
-        normalized, fingerprint = normalize_private_key(
-            data.private_key.get_secret_value(),
-            data.key_passphrase.get_secret_value() if data.key_passphrase else None,
-        )
+        if not data.username or not data.username.strip() or not data.private_key:
+            raise HTTPException(422, "Enter the SSH username and private key together.")
+        try:
+            normalized, fingerprint = normalize_private_key(
+                data.private_key.get_secret_value(),
+                data.key_passphrase.get_secret_value() if data.key_passphrase else None,
+            )
+        except SSHKeyError as exc:
+            raise HTTPException(422, str(exc)) from None
         cred: dict = {
             "type": "ssh_key",
             "username": data.username,
@@ -109,15 +114,13 @@ def _profile_response(
 
 
 async def _get_profile_or_404(
-    db: AsyncSession, tenant_id: uuid.UUID, profile_id: uuid.UUID
+    db: AsyncSession, tenant_id: uuid.UUID, profile_id: uuid.UUID, *, lock: bool = False
 ) -> CredentialProfile:
     """Fetch a credential profile by id and tenant, or raise 404."""
-    result = await db.execute(
-        select(CredentialProfile).where(
-            CredentialProfile.id == profile_id,
-            CredentialProfile.tenant_id == tenant_id,
-        )
+    query = select(CredentialProfile).where(
+        CredentialProfile.id == profile_id, CredentialProfile.tenant_id == tenant_id
     )
+    result = await db.execute(query.with_for_update() if lock else query)
     profile = result.scalar_one_or_none()
     if not profile:
         raise HTTPException(
@@ -127,10 +130,16 @@ async def _get_profile_or_404(
     return profile
 
 
-async def _count_devices(db: AsyncSession, profile_id: uuid.UUID) -> int:
+def _uses_profile(tenant_id: uuid.UUID, profile_id: uuid.UUID):
+    return (Device.tenant_id == tenant_id) & or_(
+        Device.credential_profile_id == profile_id, Device.ssh_credential_profile_id == profile_id
+    )
+
+
+async def _count_devices(db: AsyncSession, tenant_id: uuid.UUID, profile_id: uuid.UUID) -> int:
     """Count devices linked to a credential profile."""
     result = await db.execute(
-        select(func.count(Device.id)).where(Device.credential_profile_id == profile_id)
+        select(func.count(Device.id)).where(_uses_profile(tenant_id, profile_id))
     )
     return result.scalar() or 0
 
@@ -158,20 +167,21 @@ async def get_profiles(
     result = await db.execute(query)
     profiles = list(result.scalars().all())
 
-    # Batch count devices per profile
-    profile_ids = [p.id for p in profiles]
-    device_counts: dict[uuid.UUID, int] = {}
-    if profile_ids:
-        count_result = await db.execute(
-            select(
-                Device.credential_profile_id,
-                func.count(Device.id).label("cnt"),
+    # Count both independent assignments in one query, including devices with inline logins.
+    device_counts = {}
+    if profiles:
+        links = union_all(
+            *(
+                select(column.label("profile_id")).where(
+                    Device.tenant_id == tenant_id, column.is_not(None)
+                )
+                for column in (Device.credential_profile_id, Device.ssh_credential_profile_id)
             )
-            .where(Device.credential_profile_id.in_(profile_ids))
-            .group_by(Device.credential_profile_id)
+        ).subquery()
+        counts = await db.execute(
+            select(links.c.profile_id, func.count()).group_by(links.c.profile_id)
         )
-        for row in count_result:
-            device_counts[row.credential_profile_id] = row.cnt
+        device_counts = dict(counts.all())
 
     responses = [_profile_response(p, device_count=device_counts.get(p.id, 0)) for p in profiles]
     return CredentialProfileListResponse(profiles=responses)
@@ -182,7 +192,7 @@ async def get_profile(
 ) -> CredentialProfileResponse:
     """Fetch a single credential profile."""
     profile = await _get_profile_or_404(db, tenant_id, profile_id)
-    dc = await _count_devices(db, profile_id)
+    dc = await _count_devices(db, tenant_id, profile_id)
     return _profile_response(profile, device_count=dc)
 
 
@@ -215,6 +225,8 @@ async def create_profile(
         tenant_id=tenant_id,
         user_id=user_id,
         action="credential_profile.create",
+        transactional=True,
+        required=profile.credential_type == "ssh_key",
         resource_type="credential_profile",
         resource_id=str(profile.id),
         details={"name": profile.name, "type": profile.credential_type},
@@ -231,7 +243,15 @@ async def update_profile(
     user_id: uuid.UUID,
 ) -> CredentialProfileResponse:
     """Update a credential profile. Re-encrypts credentials if changed."""
-    profile = await _get_profile_or_404(db, tenant_id, profile_id)
+    profile = await _get_profile_or_404(db, tenant_id, profile_id, lock=True)
+    if (
+        data.credential_type
+        and data.credential_type != profile.credential_type
+        and "ssh_key" in (data.credential_type, profile.credential_type)
+    ):
+        raise HTTPException(409, "Create a separate credential to change the SSH login type.")
+    if profile.credential_type != "ssh_key" and (data.private_key or data.key_passphrase):
+        raise HTTPException(422, "Private keys belong in an SSH key credential.")
 
     # Update name/description if provided
     if data.name is not None:
@@ -239,29 +259,13 @@ async def update_profile(
     if data.description is not None:
         profile.description = data.description
 
-    # Determine if credential re-encryption is needed
-    cred_fields = {
-        "username",
-        "password",
-        "community",
-        "security_level",
-        "auth_protocol",
-        "auth_passphrase",
-        "priv_protocol",
-        "priv_passphrase",
-    }
-    has_cred_changes = any(getattr(data, f) is not None for f in cred_fields)
-    type_changed = data.credential_type is not None
-
-    if type_changed or has_cred_changes:
-        # If type changed, use the new type; otherwise keep the existing one
-        if type_changed:
-            profile.credential_type = data.credential_type  # type: ignore[assignment]
-
-        # Rebuild and re-encrypt credentials
-        cred_json, key_fingerprint = _build_credential_json(
-            data if type_changed else _merge_update(data, profile)
-        )
+    # Metadata edits keep the sealed login and its fingerprint.
+    fields = data.model_fields_set - {"name", "description"}
+    if any(getattr(data, field) is not None for field in fields):
+        if data.credential_type is not None:
+            profile.credential_type = data.credential_type
+        credentials = data.model_copy(update={"credential_type": profile.credential_type})
+        cred_json, key_fingerprint = _build_credential_json(credentials)
         encrypted = await encrypt_credentials_transit(json.dumps(cred_json), str(tenant_id))
         profile.encrypted_credentials_transit = encrypted
         profile.encrypted_credentials = None  # Clear legacy
@@ -270,36 +274,24 @@ async def update_profile(
     await db.flush()
     await db.refresh(profile)
 
-    dc = await _count_devices(db, profile_id)
+    dc = await _count_devices(db, tenant_id, profile_id)
 
     await audit_service.log_action(
         db=db,
         tenant_id=tenant_id,
         user_id=user_id,
         action="credential_profile.update",
+        transactional=True,
+        required=profile.credential_type == "ssh_key",
         resource_type="credential_profile",
         resource_id=str(profile.id),
         details={
             "name": profile.name,
-            "updated_fields": list(data.model_dump(exclude_unset=True).keys()),
+            "updated_fields": sorted(data.model_fields_set),
         },
     )
 
     return _profile_response(profile, device_count=dc)
-
-
-def _merge_update(
-    data: CredentialProfileUpdate, profile: CredentialProfile
-) -> CredentialProfileUpdate:
-    """For partial credential updates, overlay data onto existing profile type.
-
-    When credential_type is not changing but individual credential fields are,
-    we need to use the existing credential_type to build the JSON.
-    """
-    # Create a new update object with the existing credential_type set
-    merged = data.model_copy()
-    object.__setattr__(merged, "credential_type", profile.credential_type)
-    return merged
 
 
 async def delete_profile(
@@ -309,8 +301,8 @@ async def delete_profile(
     user_id: uuid.UUID,
 ) -> None:
     """Delete a credential profile. Returns 409 if devices reference it."""
-    profile = await _get_profile_or_404(db, tenant_id, profile_id)
-    device_count = await _count_devices(db, profile_id)
+    profile = await _get_profile_or_404(db, tenant_id, profile_id, lock=True)
+    device_count = await _count_devices(db, tenant_id, profile_id)
 
     if device_count > 0:
         raise HTTPException(
@@ -330,6 +322,8 @@ async def delete_profile(
         tenant_id=tenant_id,
         user_id=user_id,
         action="credential_profile.delete",
+        transactional=True,
+        required=profile.credential_type == "ssh_key",
         resource_type="credential_profile",
         resource_id=str(profile_id),
         details={"name": profile_name},
@@ -349,7 +343,7 @@ async def get_profile_devices(
             Device.hostname,
             Device.ip_address,
             Device.status,
-        ).where(Device.credential_profile_id == profile_id)
+        ).where(_uses_profile(tenant_id, profile_id))
     )
     return [
         {

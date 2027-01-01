@@ -48,7 +48,7 @@ def normalize_private_key(private_key: str, passphrase: str | None) -> tuple[str
     """Validate a private key and return it unencrypted, with its fingerprint.
 
     Args:
-        private_key: PEM or OpenSSH private key text, optionally passphrase-protected.
+        private_key: OpenSSH private key text, optionally passphrase-protected.
         passphrase: the passphrase, if the key is protected. Used once and discarded.
 
     Returns:
@@ -82,8 +82,7 @@ def normalize_private_key(private_key: str, passphrase: str | None) -> tuple[str
                 "or the key is malformed."
             ) from None
         raise SSHKeyError(
-            "Could not parse the private key. Expected an OpenSSH or PEM private key "
-            "(the file without a .pub extension)."
+            "Choose an OpenSSH private key (the file without a .pub extension)."
         ) from None
     except Exception:
         raise SSHKeyError("Could not load the private key.") from None

@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel, SecretStr, field_validator, model_validator
+from pydantic import BaseModel, Field, SecretStr, field_validator, model_validator
 
 from .profile_name import validate_profile_name
 
@@ -29,7 +29,7 @@ class CredentialProfileCreate(BaseModel):
     # Both are SecretStr so an accidental repr() or log interpolation prints
     # "**********" rather than the value. The passphrase is used once at upload
     # to decrypt the key and is never persisted.
-    private_key: Optional[SecretStr] = None
+    private_key: Optional[SecretStr] = Field(None, max_length=65536)
     key_passphrase: Optional[SecretStr] = None
 
     # SNMP v1/v2c credential fields
@@ -75,7 +75,7 @@ class CredentialProfileUpdate(BaseModel):
     # Both are SecretStr so an accidental repr() or log interpolation prints
     # "**********" rather than the value. The passphrase is used once at upload
     # to decrypt the key and is never persisted.
-    private_key: Optional[SecretStr] = None
+    private_key: Optional[SecretStr] = Field(None, max_length=65536)
     key_passphrase: Optional[SecretStr] = None
 
     # SNMP v1/v2c credential fields
@@ -114,6 +114,8 @@ def _validate_credentials(
     profile: CredentialProfileCreate | CredentialProfileUpdate, *, creating: bool
 ) -> None:
     ct = profile.credential_type
+    if ct != "ssh_key" and (profile.private_key or profile.key_passphrase):
+        raise ValueError("Private keys belong in an SSH key credential.")
     if ct in ("snmp_v1", "snmp_v2c"):
         if not profile.community:
             raise ValueError(f"community is required for {ct} credentials")

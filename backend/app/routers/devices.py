@@ -141,6 +141,9 @@ async def create_device(
         data=data,
         encryption_key=settings.get_encryption_key_bytes(),
     )
+    details = {"hostname": result.hostname, "ip_address": data.ip_address}
+    if data.ssh_credential_profile_id:
+        details["ssh_credential_profile_id"] = str(data.ssh_credential_profile_id)
     try:
         await log_action(
             db,
@@ -149,10 +152,16 @@ async def create_device(
             "device_create",
             resource_type="device",
             resource_id=str(result.id),
-            details={"hostname": result.hostname, "ip_address": data.ip_address},
+            details=details,
+            transactional=True,
+            required=data.ssh_credential_profile_id is not None,
             ip_address=request.client.host if request.client else None,
         )
     except Exception as exc:
+        if data.ssh_credential_profile_id:
+            raise HTTPException(
+                503, "Could not record the SSH assignment. No changes saved."
+            ) from None
         logger.warning("Audit operation failed (%s)", type(exc).__name__)
     return result
 
@@ -247,6 +256,12 @@ async def update_device(
         raise HTTPException(
             status_code=503, detail="Credential update failed. No changes saved."
         ) from None
+    changes = data.model_dump(mode="json", exclude_unset=True)
+    if (
+        data.credential_profile_id
+        and data.credential_profile_id == result.ssh_credential_profile_id
+    ):
+        changes["ssh_credential_profile_id"] = changes.pop("credential_profile_id")
     try:
         await log_action(
             db,
@@ -257,10 +272,15 @@ async def update_device(
             resource_id=str(device_id),
             device_id=device_id,
             transactional=True,
-            details={"changes": data.model_dump(exclude_unset=True)},
+            details={"changes": changes},
+            required="ssh_credential_profile_id" in changes,
             ip_address=request.client.host if request.client else None,
         )
     except Exception as exc:
+        if "ssh_credential_profile_id" in changes:
+            raise HTTPException(
+                503, "Could not record the SSH assignment. No changes saved."
+            ) from None
         logger.warning("Audit operation failed (%s)", type(exc).__name__)
 
     # A weakening of transport security gets its own action name so it can be

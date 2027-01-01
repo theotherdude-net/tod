@@ -176,7 +176,7 @@ async def assignments(
     await _check_tenant_access(current_user, tenant_id, db)
     result = await db.execute(
         text("""SELECT d.id,d.hostname,d.device_type,d.snmp_version,
-        d.credential_profile_id, d.unifi_site_id IS NOT NULL AS integrated,
+        d.credential_profile_id, d.ssh_credential_profile_id, d.unifi_site_id IS NOT NULL AS integrated,
         d.encrypted_credentials_transit IS NOT NULL OR d.encrypted_credentials IS NOT NULL AS local
         FROM devices d WHERE d.tenant_id=:tenant ORDER BY d.hostname"""),
         {"tenant": tenant_id},

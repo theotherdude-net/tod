@@ -464,6 +464,7 @@ def _build_device_response(device: Device) -> DeviceResponse:
         snmp_version=device.snmp_version,
         snmp_profile_id=device.snmp_profile_id,
         credential_profile_id=device.credential_profile_id,
+        ssh_credential_profile_id=device.ssh_credential_profile_id,
         tags=tags,
         groups=groups,
         site_id=device.site_id,
@@ -503,20 +504,27 @@ _PROFILE_TYPES = {"routeros": ("routeros",), "snmp": ("snmp_v1", "snmp_v2c", "sn
 
 
 async def _require_credential_profile(
-    db: AsyncSession, tenant_id: uuid.UUID, profile_id: uuid.UUID, device_type: str | None = None
+    db: AsyncSession,
+    tenant_id: uuid.UUID,
+    profile_id: uuid.UUID,
+    device_type: str | None = None,
+    *,
+    allow_ssh_key: bool = False,
 ):
     """The organization's profile. Given the kind of device it is for, its type must suit it."""
     from fastapi import HTTPException
     from app.models.credential_profile import CredentialProfile
 
     result = await db.execute(
-        select(CredentialProfile).where(
-            CredentialProfile.id == profile_id, CredentialProfile.tenant_id == tenant_id
-        )
+        select(CredentialProfile)
+        .where(CredentialProfile.id == profile_id, CredentialProfile.tenant_id == tenant_id)
+        .with_for_update(read=True)
     )
     profile = result.scalar_one_or_none()
     if profile is None:
         raise HTTPException(status_code=404, detail="Credential profile not found")
+    if allow_ssh_key and device_type == "routeros" and profile.credential_type == "ssh_key":
+        return profile
     if device_type is not None and profile.credential_type not in _PROFILE_TYPES.get(
         device_type, ()
     ):
@@ -528,6 +536,20 @@ async def _require_credential_profile(
             ),
         )
     return profile
+
+
+async def _ssh_profile_id(
+    db: AsyncSession, tenant_id: uuid.UUID, profile_id: uuid.UUID | None, device_type: str
+) -> uuid.UUID | None:
+    """A separate SSH login never satisfies a device's polling requirement."""
+    from fastapi import HTTPException
+
+    if profile_id is None:
+        return None
+    profile = await _require_credential_profile(db, tenant_id, profile_id)
+    if device_type != "routeros" or profile.credential_type != "ssh_key":
+        raise HTTPException(400, "Choose an SSH key for a RouterOS device.")
+    return profile_id
 
 
 async def _require_snmp_profile(db: AsyncSession, tenant_id: uuid.UUID, profile_id: uuid.UUID):
@@ -720,6 +742,9 @@ async def create_device(
         await _require_credential_profile(
             db, tenant_id, data.credential_profile_id, data.device_type
         )
+    ssh_profile_id = await _ssh_profile_id(
+        db, tenant_id, data.ssh_credential_profile_id, data.device_type
+    )
     if data.interface_selection is not None:
         from app.services.interface_discovery import selected_profile
 
@@ -791,6 +816,7 @@ async def create_device(
         snmp_version=data.snmp_version if is_snmp else None,
         snmp_profile_id=data.snmp_profile_id,
         credential_profile_id=data.credential_profile_id,
+        ssh_credential_profile_id=ssh_profile_id,
         # A RouterOS device that completed a live handshake is known to be
         # online right now, so say so rather than leaving it "unknown" until
         # the next poll cycle -- up to 120s later. Anything not positively
@@ -1091,11 +1117,13 @@ async def update_device(
     encryption_key: bytes,
 ) -> DeviceResponse:
     """
-    Update device fields. Re-encrypts credentials only if password is provided.
+    Update device fields. SSH assignments do not change polling credentials.
     """
     from fastapi import HTTPException, status
 
-    result = await db.execute(_device_with_relations().where(Device.id == device_id))
+    result = await db.execute(
+        _device_with_relations().where(Device.id == device_id, Device.tenant_id == tenant_id)
+    )
     device = result.scalar_one_or_none()
     if not device:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Device not found")
@@ -1146,12 +1174,21 @@ async def update_device(
         await _require_snmp_profile(db, tenant_id, data.snmp_profile_id)
         device.snmp_profile_id = data.snmp_profile_id
 
-    # Assign credential profile if provided
     if data.credential_profile_id is not None:
-        await _require_credential_profile(
-            db, tenant_id, data.credential_profile_id, device.device_type
+        # The V10.0.0 firmware guide used the polling field to assign an SSH key.
+        profile = await _require_credential_profile(
+            db, tenant_id, data.credential_profile_id, device.device_type, allow_ssh_key=True
         )
-        device.credential_profile_id = data.credential_profile_id
+        if profile.credential_type == "ssh_key":
+            if "ssh_credential_profile_id" in data.model_fields_set:
+                raise HTTPException(400, "Specify the SSH key only once.")
+            device.ssh_credential_profile_id = profile.id
+        else:
+            device.credential_profile_id = data.credential_profile_id
+    if "ssh_credential_profile_id" in data.model_fields_set:
+        device.ssh_credential_profile_id = await _ssh_profile_id(
+            db, tenant_id, data.ssh_credential_profile_id, device.device_type
+        )
 
     # Re-encrypt credentials if new ones are provided
     credentials_changed = False

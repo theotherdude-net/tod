@@ -68,6 +68,7 @@ class DeviceCreate(BaseModel):
     snmp_version: Optional[str] = None  # "v1", "v2c", "v3"
     snmp_profile_id: Optional[uuid.UUID] = None
     credential_profile_id: Optional[uuid.UUID] = None
+    ssh_credential_profile_id: Optional[uuid.UUID] = None
     interface_selection: dict[str, str] | None = Field(None, max_length=1024)
     community: Optional[str] = None  # inline v2c community string
     # How the poller may reach this device. create_device reads this
@@ -130,6 +131,7 @@ class DeviceUpdate(BaseModel):
     longitude: Optional[float] = None
     tls_mode: Optional[str] = None
     credential_profile_id: Optional[uuid.UUID] = None
+    ssh_credential_profile_id: Optional[uuid.UUID] = None
     # SNMP fields
     snmp_port: Optional[int] = None
     snmp_version: Optional[str] = None
@@ -222,6 +224,7 @@ class DeviceResponse(BaseModel):
     snmp_version: Optional[str] = None
     snmp_profile_id: Optional[uuid.UUID] = None
     credential_profile_id: Optional[uuid.UUID] = None
+    ssh_credential_profile_id: Optional[uuid.UUID] = None
     tags: list[DeviceTagRef] = []
     groups: list[DeviceGroupRef] = []
     site_id: Optional[uuid.UUID] = None

@@ -144,6 +144,8 @@ class Device(Base):
         nullable=True,
         index=True,
     )
+    # Migration 088 enforces the same-organization reference on (tenant_id, id).
+    ssh_credential_profile_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     credential_profile: Mapped["CredentialProfile"] = relationship(  # type: ignore[name-defined]
         "CredentialProfile",
         back_populates="devices",
