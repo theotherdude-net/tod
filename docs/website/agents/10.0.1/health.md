@@ -1,4 +1,4 @@
-The Other Dude 10.0.0 — Diagnose system health
+The Other Dude 10.0.1 — Diagnose system health
 
 Use docs/DEPLOYMENT.md from the matching source. The online guide at https://theotherdude.net/docs/user-guide.html#system-health-915 applies only if its version matches. Confirm the intended host and organization where applicable. Ask for missing scope before making changes.
 

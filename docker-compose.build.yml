@@ -32,7 +32,7 @@ services:
       context: .
       dockerfile: infrastructure/docker/Dockerfile.frontend
       args:
-        VITE_BUILD_VERSION: ${TOD_VERSION:-10.0.0}
+        VITE_BUILD_VERSION: ${TOD_VERSION:-10.0.1}
 
   winbox-worker:
     build:

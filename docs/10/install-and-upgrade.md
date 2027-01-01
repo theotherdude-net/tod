@@ -236,7 +236,7 @@ If the request expires or you close the page, start again with a new code. If th
 
 `restore.sh` in version 10 says what it will not do before it changes anything.
 
-- Its first line of output names both versions: "This is the restore script of TOD 10.0.0. The release files in … are TOD …". Read that line and stop if it is not what you intend. The script does not stop on a mismatch itself.
+- Check the first line for the version of the restore script and the version of the release files in the target directory. Stop if either is unexpected. The script continues even if the versions differ.
 - Without `--force` it checks the whole target first. If anything is in the way it changes nothing and prints one list: "This target is not ready. Nothing was changed. Do the following in this order, then run the restore again." Each entry comes with the command to run. The entries are: running containers of this installation, an existing `.env.prod` or `.env`, a Git store that is unreadable or not empty, a key store destination that already holds data, and a database destination that already holds a database.
 - Without `--force` it no longer stops running containers itself. It lists them with the `docker compose … down` command to run. With `--force` it still stops them. If it cannot, it stops with "The stack could not be stopped. Nothing was changed." and names what is still running.
 - A key store volume that already exists, or a database directory that is not empty, can only be looked into with the database image. If that image is not on the host, the restore is refused: the destination "exists and cannot be looked into, because the image … is not on this host." A volume created empty in advance on a host without the image is therefore refused. Load or build the image first, or choose a volume name that does not exist yet. A destination that does not exist yet is not affected.
@@ -261,7 +261,7 @@ You need the backup archive taken with 9.16, its SHA-256 from your own record, t
    TOD_OPENBAO_DATA_VOLUME=tod_openbao_restored ./scripts/restore.sh --sha256 "$TRUSTED_BACKUP_SHA256" backups/tod-backup-YYYYmmdd-HHMMSS.tar.gz
    ```
 
-   The first line it prints is "This is the restore script of TOD 10.0.0. The release files in … are TOD 9.16.0." Read it. If it does not say 9.16.0 for the files, stop with Ctrl-C and check step 2. The script does not stop on its own.
+   Check the first line. The restore script should be from V10 and the release files should say **TOD 9.16.0**. If the files show another version, press Ctrl-C and check step 2. The script continues unless you stop it.
 7. Run the `docker compose … up -d` line the script prints at the end, exactly as printed. The volume name is in `.env.prod` now, so this start and every later one use the restored key store.
 8. Check as after any restore: sign in, look at device and alert history, and see a device being polled.
 

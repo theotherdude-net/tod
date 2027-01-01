@@ -1,4 +1,4 @@
-# The Other Dude 10.0.0
+# The Other Dude 10.0.1
 
 > Self-hosted monitoring and management for MikroTik and SNMP networks. Check the installed release and operator authorization before using a task.
 
@@ -46,19 +46,19 @@
 
 ## Agent tasks
 
-- [Install TOD](https://theotherdude.net/agents/10.0.0/install.md)
-- [Upgrade an existing installation](https://theotherdude.net/agents/10.0.0/upgrade.md)
-- [Review a Dude device list](https://theotherdude.net/agents/10.0.0/import.md)
-- [Review a Dude database](https://theotherdude.net/agents/10.0.0/maps.md)
-- [Monitor a downstream device](https://theotherdude.net/agents/10.0.0/wireguard.md)
-- [Enroll selected devices](https://theotherdude.net/agents/10.0.0/devices.md)
-- [Test alert delivery](https://theotherdude.net/agents/10.0.0/alerts.md)
-- [Diagnose system health](https://theotherdude.net/agents/10.0.0/health.md)
-- [Check backups and recovery](https://theotherdude.net/agents/10.0.0/backups.md)
-- [Configure key-only terminal access](https://theotherdude.net/agents/10.0.0/terminal.md)
-- [Review capacity](https://theotherdude.net/agents/10.0.0/forecast.md)
-- [Configure nginx HTTPS](https://theotherdude.net/agents/10.0.0/nginx.md)
-- [Configure Caddy HTTPS](https://theotherdude.net/agents/10.0.0/caddy.md)
-- [Configure Apache HTTPS](https://theotherdude.net/agents/10.0.0/apache.md)
-- [Configure HAProxy HTTPS](https://theotherdude.net/agents/10.0.0/haproxy.md)
-- [Configure Traefik HTTPS](https://theotherdude.net/agents/10.0.0/traefik.md)
+- [Install TOD](https://theotherdude.net/agents/10.0.1/install.md)
+- [Upgrade an existing installation](https://theotherdude.net/agents/10.0.1/upgrade.md)
+- [Review a Dude device list](https://theotherdude.net/agents/10.0.1/import.md)
+- [Review a Dude database](https://theotherdude.net/agents/10.0.1/maps.md)
+- [Monitor a downstream device](https://theotherdude.net/agents/10.0.1/wireguard.md)
+- [Enroll selected devices](https://theotherdude.net/agents/10.0.1/devices.md)
+- [Test alert delivery](https://theotherdude.net/agents/10.0.1/alerts.md)
+- [Diagnose system health](https://theotherdude.net/agents/10.0.1/health.md)
+- [Check backups and recovery](https://theotherdude.net/agents/10.0.1/backups.md)
+- [Configure key-only terminal access](https://theotherdude.net/agents/10.0.1/terminal.md)
+- [Review capacity](https://theotherdude.net/agents/10.0.1/forecast.md)
+- [Configure nginx HTTPS](https://theotherdude.net/agents/10.0.1/nginx.md)
+- [Configure Caddy HTTPS](https://theotherdude.net/agents/10.0.1/caddy.md)
+- [Configure Apache HTTPS](https://theotherdude.net/agents/10.0.1/apache.md)
+- [Configure HAProxy HTTPS](https://theotherdude.net/agents/10.0.1/haproxy.md)
+- [Configure Traefik HTTPS](https://theotherdude.net/agents/10.0.1/traefik.md)

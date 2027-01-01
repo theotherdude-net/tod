@@ -105,7 +105,7 @@
 <p>The three file-backed queues have a combined message limit of 1,280 MiB before storage overhead. Each subject holds at most 1,000 pending messages for up to 24 hours. The broker rejects new messages at capacity. Acknowledgment releases space. Restoring PostgreSQL does not restore pending deliveries.</p>
 <p>The API checks for missing heartbeats every 30 seconds. After 90 seconds of silence it records a gap with an unknown count. A restart or skipped report can also produce an unknown interval. These intervals describe missing evidence. They cannot measure UDP network loss. Unmatched diagnostics retain at most 4,096 address, listener and reason combinations for 24 hours while control is running.</p>
 <p>The existing API metrics endpoint exposes <code>tod_<wbr>collector_<wbr>dropped_<wbr>total</code> by source and reason after the first committed loss. Sum across workers. Retries of the same report do not increment it. Worker restarts reset counters. Use the database for historical gaps. Addresses and binding IDs never appear as labels.</p>
-<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/10/telemetry-recovery.md">Source of this page</a></p>
+<p class="source">TOD 10.0.1. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/10/telemetry-recovery.md">Source of this page</a></p>
 </article>
 </main>
 </body>

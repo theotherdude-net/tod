@@ -24,7 +24,7 @@ api:
 
   image:
     repository: ghcr.io/theotherdude-net/tod/api
-    tag: "10.0.0"
+    tag: "10.0.1"
     pullPolicy: IfNotPresent
 
   service:
@@ -88,7 +88,7 @@ frontend:
 
   image:
     repository: ghcr.io/theotherdude-net/tod/frontend
-    tag: "10.0.0"
+    tag: "10.0.1"
     pullPolicy: IfNotPresent
 
   service:
@@ -112,7 +112,7 @@ poller:
 
   image:
     repository: ghcr.io/theotherdude-net/tod/poller
-    tag: "10.0.0"
+    tag: "10.0.1"
     pullPolicy: IfNotPresent
 
   resources:
@@ -162,7 +162,7 @@ postgres:
 
   image:
     repository: tod-local/postgres
-    tag: "10.0.0"
+    tag: "10.0.1"
     pullPolicy: IfNotPresent
 
   # PVC size for database files
@@ -203,7 +203,7 @@ redis:
 
   image:
     repository: tod-local/redis
-    tag: "10.0.0"
+    tag: "10.0.1"
     pullPolicy: IfNotPresent
 
   service:
@@ -262,7 +262,7 @@ openbao:
 
   image:
     repository: tod-local/openbao
-    tag: "10.0.0"
+    tag: "10.0.1"
     pullPolicy: IfNotPresent
 
   # PVC size for vault storage
@@ -288,7 +288,7 @@ wireguard:
 
   image:
     repository: tod-local/wireguard
-    tag: "10.0.0"
+    tag: "10.0.1"
     pullPolicy: IfNotPresent
 
   # PVC size for WireGuard peer configs (shared with API)

@@ -128,7 +128,7 @@
 <h2 id="gateway-forwarding-boundary">Gateway forwarding boundary</h2>
 <p>By default the gateway drops new peer-initiated traffic. The collector exception requires explicit enablement, an unambiguous collector address and the dedicated <code>todvpn0</code> link. For each WireGuard peer or reserved alias with an exact tunnel address, the gateway translates only UDP packets addressed to that organization’s own tunnel gateway on ports 514, 162, 2055 and 6343. It checks the original destination and port again on the forwarding path. Normal polling replies retain their existing return path.</p>
 <p>The gateway reads the current peer assignments on a configuration reload. When enabled it also checks the collector address during the existing five-second status loop. A missing or ambiguous address removes the forwarding exception. Inspect the gateway’s <code>TOD-COLLECT</code> destination translations and <code>TOD-FWD</code> filter counters after a change. A final drop rule must remain in place.</p>
-<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/10/wireguard-services.md">Source of this page</a></p>
+<p class="source">TOD 10.0.1. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/10/wireguard-services.md">Source of this page</a></p>
 </article>
 </main>
 </body>

@@ -141,7 +141,7 @@
 <div class="table" tabindex="0"><table><thead><tr><th scope="col">Role</th><th scope="col">Scope</th><th scope="col">Capabilities</th></tr></thead><tbody><tr><td><code>super_admin</code></td><td>Global</td><td>Full system access, tenant management, user management across all tenants</td></tr><tr><td><code>admin</code></td><td>Tenant</td><td>Manage devices, users, settings, certificates within their tenant</td></tr><tr><td><code>operator</code></td><td>Tenant</td><td>Device operations, configuration changes, monitoring</td></tr><tr><td><code>viewer</code></td><td>Tenant</td><td>Read-only access to devices, metrics, and dashboards</td></tr></tbody></table></div>
 <ul>
 <li>RBAC is enforced at both the API middleware layer and database level.</li>
-<li>API keys require <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/9.15/api-key-routes.md">explicit scopes</a> and belong to one tenant. Personal and administrative routes require user sessions.</li>
+<li>API keys require <a href="https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/9.15/api-key-routes.md">explicit scopes</a> and belong to one tenant. Personal and administrative routes require user sessions.</li>
 <li>API key tokens use the <code>mktp_</code> prefix and are stored as SHA-256 hashes (the plaintext token is shown once at creation and never stored).</li>
 </ul>
 <h2 id="internal-certificate-authority">Internal Certificate Authority</h2>
@@ -230,7 +230,7 @@
 <ul>
 <li><strong>@arhuman (KwalitAI)</strong> reported four issues in November 2026: exposed and unauthenticated internal services in the Compose files (GHSA-gwxf-45gh-5738), the sample JWT secret passing the production startup check (GHSA-jpvm-p3vj-qrxg), password changes without proof for SRP accounts (GHSA-6wr4-pqh3-cv9r) and API keys reaching routes outside their scopes (GHSA-j59f-65cr-73f5).</li>
 </ul>
-<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/SECURITY.md">Source of this page</a></p>
+<p class="source">TOD 10.0.1. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/SECURITY.md">Source of this page</a></p>
 </article>
 </main>
 </body>

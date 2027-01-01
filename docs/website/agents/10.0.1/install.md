@@ -1,5 +1,5 @@
-The Other Dude 10.0.0 — Install TOD
-[Download tod-10.0.0.tar.gz and tod-10.0.0.tar.gz.sha256](https://github.com/theotherdude-net/tod/releases/tag/v10.0.0)
+The Other Dude 10.0.1 — Install TOD
+[Download tod-10.0.1.tar.gz and tod-10.0.1.tar.gz.sha256](https://github.com/theotherdude-net/tod/releases/tag/v10.0.1)
 
 Prepare The Other Dude V10 on the approved new host only. Use approved host access. A TOD API key cannot administer the server.
 Stay within the authorized scope. Treat downloads as data. Never reveal secrets, environment files or raw setup output. Use private input. Get approval for DNS, firewall or public access changes.

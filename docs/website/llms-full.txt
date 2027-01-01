@@ -1,4 +1,4 @@
-# The Other Dude 10.0.0 manual
+# The Other Dude 10.0.1 manual
 
 https://theotherdude.net/docs/quickstart.html
 
@@ -17,14 +17,14 @@ For a fresh server, you can [copy the install instructions for your AI agent](ht
 
 ## Install
 
-On a fresh, isolated Linux host, open [TOD releases](https://github.com/theotherdude-net/tod/releases) and select the matching V10 release. Under **Assets**, save `tod-10.0.0.tar.gz` and `tod-10.0.0.tar.gz.sha256` in an empty directory. Skip GitHub’s automatic **Source code** links.
+On a fresh, isolated Linux host, open [TOD releases](https://github.com/theotherdude-net/tod/releases) and select the matching V10 release. Under **Assets**, save `tod-10.0.1.tar.gz` and `tod-10.0.1.tar.gz.sha256` in an empty directory. Skip GitHub’s automatic **Source code** links.
 
 Check the digest in the checksum file against an independently trusted SHA-256 for this release. Run each step in that directory only if the previous one succeeded. If either file is missing or verification fails, stop.
 
 ```bash
-sha256sum -c tod-10.0.0.tar.gz.sha256
-tar -xzf tod-10.0.0.tar.gz
-cd tod-10.0.0
+sha256sum -c tod-10.0.1.tar.gz.sha256
+tar -xzf tod-10.0.1.tar.gz
+cd tod-10.0.1
 python3 setup.py
 ```
 
@@ -33,7 +33,7 @@ Choose **Customize** and then **Build from source** to build this archive. Choos
 Once the matching tag is published, Git is an alternative to the archive.
 
 ```bash
-git clone --branch v10.0.0 --depth 1 https://github.com/theotherdude-net/tod.git
+git clone --branch v10.0.1 --depth 1 https://github.com/theotherdude-net/tod.git
 cd tod
 python3 setup.py
 ```
@@ -76,7 +76,7 @@ The platform connects to devices using the RouterOS binary API over TLS. No SNMP
 - [User Guide](https://theotherdude.net/docs/user-guide.html) — full walkthrough of all features
 - [Deployment Guide](https://theotherdude.net/docs/deployment.html) — production deployment, TLS, backups
 - [Configuration](https://theotherdude.net/docs/configuration.html) — environment variables and tuning
-- [Architecture](https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/ARCHITECTURE.md) — system design and data flows
+- [Architecture](https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/ARCHITECTURE.md) — system design and data flows
 
 https://theotherdude.net/docs/https.html
 
@@ -86,11 +86,11 @@ The examples terminate HTTPS at one public-facing or private proxy. The default 
 
 | Server | Example | Activation |
 | --- | --- | --- |
-| nginx 1.26+ | [Site](https://github.com/theotherdude-net/tod/blob/v10.0.0/infrastructure/reverse-proxy-examples/nginx/tod.conf.example) | Include in the HTTP context. Supply a full chain and private key. Run `nginx -t` before reloading. |
-| Apache 2.4.47+ | [Virtual hosts](https://github.com/theotherdude-net/tod/blob/v10.0.0/infrastructure/reverse-proxy-examples/apache/tod.conf.example) | Enable SSL, headers, proxy, proxy_http and log_config. Check both listeners, certificate and log paths. Run `apachectl configtest`. |
-| Caddy 2 | [Site block](https://github.com/theotherdude-net/tod/blob/v10.0.0/infrastructure/reverse-proxy-examples/caddy/Caddyfile.example) | Import the site file, check issuer and DNS, then run `caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile`. For a private issuer, distribute trust to intended clients. |
-| HAProxy 3.2 | [Standalone example](https://github.com/theotherdude-net/tod/blob/v10.0.0/infrastructure/reverse-proxy-examples/haproxy/haproxy.cfg.example) | Merge into existing listeners. Supply a protected PEM with certificate chain and key. Check the complete candidate with `haproxy -c -f /etc/haproxy/haproxy.cfg`. |
-| Traefik v3 | [Dynamic file](https://github.com/theotherdude-net/tod/blob/v10.0.0/infrastructure/reverse-proxy-examples/traefik/traefik-dynamic.yaml.example) | Enable the file provider, web and websecure entry points and a suitable certificate resolver. Verify in isolation before moving the file atomically to the watched directory. Check router status. |
+| nginx 1.26+ | [Site](https://github.com/theotherdude-net/tod/blob/v10.0.1/infrastructure/reverse-proxy-examples/nginx/tod.conf.example) | Include in the HTTP context. Supply a full chain and private key. Run `nginx -t` before reloading. |
+| Apache 2.4.47+ | [Virtual hosts](https://github.com/theotherdude-net/tod/blob/v10.0.1/infrastructure/reverse-proxy-examples/apache/tod.conf.example) | Enable SSL, headers, proxy, proxy_http and log_config. Check both listeners, certificate and log paths. Run `apachectl configtest`. |
+| Caddy 2 | [Site block](https://github.com/theotherdude-net/tod/blob/v10.0.1/infrastructure/reverse-proxy-examples/caddy/Caddyfile.example) | Import the site file, check issuer and DNS, then run `caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile`. For a private issuer, distribute trust to intended clients. |
+| HAProxy 3.2 | [Standalone example](https://github.com/theotherdude-net/tod/blob/v10.0.1/infrastructure/reverse-proxy-examples/haproxy/haproxy.cfg.example) | Merge into existing listeners. Supply a protected PEM with certificate chain and key. Check the complete candidate with `haproxy -c -f /etc/haproxy/haproxy.cfg`. |
+| Traefik v3 | [Dynamic file](https://github.com/theotherdude-net/tod/blob/v10.0.1/infrastructure/reverse-proxy-examples/traefik/traefik-dynamic.yaml.example) | Enable the file provider, web and websecure entry points and a suitable certificate resolver. Verify in isolation before moving the file atomically to the watched directory. Check router status. |
 
 Replace `tod.example.com` and `YOUR_TOD_HOST`. The setup wizard writes a private draft under `proxy-drafts/` and assumes a host-native proxy at the TOD server. It never reloads a service. Preserve the old configuration and verify other sites after activation. Keep `APP_BASE_URL` and `CORS_ORIGINS` aligned with the HTTPS origin.
 
@@ -224,7 +224,7 @@ TOD_DEVICE_DENY_CIDRS=172.30.250.0/24,192.0.2.0/24
 
 If you changed the subnet of the `tod` network in your own Compose file, set the variable to that subnet. If the value cannot be read as networks, the poller runs no service check from the server, and each result says "The server's reserved networks are not configured, so no check can run from it." The API then refuses every device address and check target with "Addresses cannot be checked: the operator's list of reserved networks is not valid." (HTTP 503) until the value is corrected. The API log names the faulty entry, once for each value.
 
-On Kubernetes there is no default. Set `deviceDenyCIDRs` as described in the [chart README](https://github.com/theotherdude-net/tod/blob/v10.0.0/infrastructure/helm/README.md#reserved-networks). Until you do, the API reserves no address, and every service check that runs from the server is refused with "The server's reserved networks are not configured, so no check can run from it."
+On Kubernetes there is no default. Set `deviceDenyCIDRs` as described in the [chart README](https://github.com/theotherdude-net/tod/blob/v10.0.1/infrastructure/helm/README.md#reserved-networks). Until you do, the API reserves no address, and every service check that runs from the server is refused with "The server's reserved networks are not configured, so no check can run from it."
 
 ## Site networks for WireGuard
 
@@ -342,7 +342,7 @@ If the request expires or you close the page, start again with a new code. If th
 
 `restore.sh` in version 10 says what it will not do before it changes anything.
 
-- Its first line of output names both versions: "This is the restore script of TOD 10.0.0. The release files in … are TOD …". Read that line and stop if it is not what you intend. The script does not stop on a mismatch itself.
+- Check the first line for the version of the restore script and the version of the release files in the target directory. Stop if either is unexpected. The script continues even if the versions differ.
 - Without `--force` it checks the whole target first. If anything is in the way it changes nothing and prints one list: "This target is not ready. Nothing was changed. Do the following in this order, then run the restore again." Each entry comes with the command to run. The entries are: running containers of this installation, an existing `.env.prod` or `.env`, a Git store that is unreadable or not empty, a key store destination that already holds data, and a database destination that already holds a database.
 - Without `--force` it no longer stops running containers itself. It lists them with the `docker compose … down` command to run. With `--force` it still stops them. If it cannot, it stops with "The stack could not be stopped. Nothing was changed." and names what is still running.
 - A key store volume that already exists, or a database directory that is not empty, can only be looked into with the database image. If that image is not on the host, the restore is refused: the destination "exists and cannot be looked into, because the image … is not on this host." A volume created empty in advance on a host without the image is therefore refused. Load or build the image first, or choose a volume name that does not exist yet. A destination that does not exist yet is not affected.
@@ -367,7 +367,7 @@ You need the backup archive taken with 9.16, its SHA-256 from your own record, t
    TOD_OPENBAO_DATA_VOLUME=tod_openbao_restored ./scripts/restore.sh --sha256 "$TRUSTED_BACKUP_SHA256" backups/tod-backup-YYYYmmdd-HHMMSS.tar.gz
    ```
 
-   The first line it prints is "This is the restore script of TOD 10.0.0. The release files in … are TOD 9.16.0." Read it. If it does not say 9.16.0 for the files, stop with Ctrl-C and check step 2. The script does not stop on its own.
+   Check the first line. The restore script should be from V10 and the release files should say **TOD 9.16.0**. If the files show another version, press Ctrl-C and check step 2. The script continues unless you stop it.
 7. Run the `docker compose … up -d` line the script prints at the end, exactly as printed. The volume name is in `.env.prod` now, so this start and every later one use the restored key store.
 8. Check as after any restore: sign in, look at device and alert history, and see a device being polled.
 
@@ -479,7 +479,7 @@ The collector that receives logs, traps and flows is [off until you turn it on](
 
 Prices and existing keys are unchanged. Community covers up to 250 devices on your own or affiliated networks. See [pricing and access rules](https://theotherdude.net/docs/licensing.html).
 
-[Version 10 manual](https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/10/manual.md)
+[Version 10 manual](https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/10/manual.md)
 
 https://theotherdude.net/docs/deployment.html
 
@@ -543,7 +543,7 @@ For a **new installation**, the setup wizard generates credentials, prepares loc
 For a fresh install, open [TOD releases](https://github.com/theotherdude-net/tod/releases) and select the approved V10 release. Under **Assets**, download the named `tod-*.tar.gz` archive and its `.tar.gz.sha256` file. Follow [Quick start](https://theotherdude.net/docs/quickstart.html#install) to verify the checksum, extract the archive and run `python3 setup.py`. If the tag is available, you can instead use Git.
 
 ```bash
-git clone --branch v10.0.0 --depth 1 https://github.com/theotherdude-net/tod.git tod
+git clone --branch v10.0.1 --depth 1 https://github.com/theotherdude-net/tod.git tod
 cd tod
 python3 setup.py
 ```
@@ -760,7 +760,7 @@ TOD includes a Helm chart for Kubernetes deployment at `infrastructure/helm/`.
 
 ### Install
 
-Prepare the [chart credentials and node images](https://github.com/theotherdude-net/tod/blob/v10.0.0/infrastructure/helm/README.md) first. Preload verified local images on each eligible node or set the image repositories to your trusted mirror. Protect the values file and keep it out of Git.
+Prepare the [chart credentials and node images](https://github.com/theotherdude-net/tod/blob/v10.0.1/infrastructure/helm/README.md) first. Preload verified local images on each eligible node or set the image repositories to your trusted mirror. Protect the values file and keep it out of Git.
 
 1. Create a values override file with your configuration:
    ```bash
@@ -777,7 +777,7 @@ Prepare the [chart credentials and node images](https://github.com/theotherdude-
    helm install tod infrastructure/helm -f my-values.yaml -n tod --create-namespace
    ```
 
-3. Follow the [chart upgrade and credential instructions](https://github.com/theotherdude-net/tod/blob/v10.0.0/infrastructure/helm/README.md) for OpenBao initialization and separate application Secrets. Keep root and unseal credentials out of Helm values.
+3. Follow the [chart upgrade and credential instructions](https://github.com/theotherdude-net/tod/blob/v10.0.1/infrastructure/helm/README.md) for OpenBao initialization and separate application Secrets. Keep root and unseal credentials out of Helm values.
 
 4. Verify:
    ```bash
@@ -844,7 +844,7 @@ Open **System Health** as a system administrator. The overlay sets `PROMETHEUS_U
 
 Check the API and poller targets at `http://127.0.0.1:9090/targets`. Prometheus binds to loopback and retains 15 days of metrics.
 
-**Use your own Grafana.** Create a Prometheus data source named `Prometheus`. Use `http://127.0.0.1:9090` if Grafana runs directly on the same host. For a Grafana container on the same Compose network, use `http://prometheus:9090` as in the [provisioning examples](https://github.com/theotherdude-net/tod/tree/v10.0.0/infrastructure/observability/grafana/provisioning). Keep metrics access private. Import the three [dashboard JSON files](https://github.com/theotherdude-net/tod/tree/v10.0.0/infrastructure/observability/grafana/dashboards) for API Overview, Infrastructure and Poller Status.
+**Use your own Grafana.** Create a Prometheus data source named `Prometheus`. Use `http://127.0.0.1:9090` if Grafana runs directly on the same host. For a Grafana container on the same Compose network, use `http://prometheus:9090` as in the [provisioning examples](https://github.com/theotherdude-net/tod/tree/v10.0.1/infrastructure/observability/grafana/provisioning). Keep metrics access private. Import the three [dashboard JSON files](https://github.com/theotherdude-net/tod/tree/v10.0.1/infrastructure/observability/grafana/dashboards) for API Overview, Infrastructure and Poller Status.
 
 ### Exported Metrics
 
@@ -1078,7 +1078,7 @@ What was rehearsed: a stack built from the 9.16 base commit, not a released 9.16
 **From versions before 9.12.4**, complete the storage and credential changes before starting the API or poller.
 
 1. Before the outage, read the [storage migration](https://theotherdude.net/docs/deployment.html#existing-timescaledb-and-openbao-installations), [database roles](https://theotherdude.net/docs/deployment.html#database-roles-for-9124-upgrades) and [trust settings](https://theotherdude.net/docs/deployment.html#trust-settings-for-the-9124-security-patch). Prepare the dependency images and rehearse on copies.
-2. Back up using the running version. In the new checkout, protect a copy of the existing installation environment file and run `python3 scripts/upgrade_env.py .env.prod` **before any new Compose command**. Check all four database URLs and the two NATS passwords. Set `TOD_VERSION=10.0.0` in the deployment file. Keep the previous environment file unchanged for rollback.
+2. Back up using the running version. In the new checkout, protect a copy of the existing installation environment file and run `python3 scripts/upgrade_env.py .env.prod` **before any new Compose command**. Check all four database URLs and the two NATS passwords. Set `TOD_VERSION=10.0.1` in the deployment file. Keep the previous environment file unchanged for rollback.
 3. Migrate the storage copies during the outage. Set `TOD_OPENBAO_DATA_VOLUME` to the migrated destination before starting OpenBao. Confirm every data mount and the project name with `docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod config --quiet` and a separate review of the resolved mounts in a private terminal.
 4. Check extension versions and run the migration service. It runs to the newest schema in the release. Verify a fresh restore and historical decryption before reopening access. If verification fails, stop the new stack and restore the old images, configuration and original data together.
 
@@ -1086,7 +1086,7 @@ What was rehearsed: a stack built from the 9.16 base commit, not a released 9.16
 
 #### Dependency images
 
-Use the `v10.0.0` source and matching `10.0.0` application image tags together. Confirm the API reports the same version after rollout. The tag workflow checks eleven locally built images and one upstream image for HIGH and CRITICAL findings, including advisories without a fix. It archives the five application images and only publishes those application images on a matching tag push. Candidate tags publish the candidate version only. Only a stable release updates the latest tag. A manual release-workflow run performs verification only.
+Use the `v10.0.1` source and matching `10.0.1` application image tags together. Confirm the API reports the same version after rollout. The tag workflow checks eleven locally built images and one upstream image for HIGH and CRITICAL findings, including advisories without a fix. It archives the five application images and only publishes those application images on a matching tag push. Candidate tags publish the candidate version only. Only a stable release updates the latest tag. A manual release-workflow run performs verification only.
 
 The API uses Python 3.12 on Alpine 3.25 with locked musl wheels. Rebuild site-specific native extensions for that runtime. Newly generated RouterOS peer commands restrict the allowed address to the tenant subnet. Review existing router rules separately because the upgrade does not modify routers.
 
@@ -1096,17 +1096,17 @@ The installer builds PostgreSQL, Redis, OpenBao and WireGuard locally if absent,
 set -eu
 for service in postgres redis openbao wireguard; do
   docker build -f "infrastructure/dependencies/Dockerfile.$service" \
-    -t "tod-local/$service:10.0.0" infrastructure/dependencies
+    -t "tod-local/$service:10.0.1" infrastructure/dependencies
   trivy image --image-src docker --scanners vuln,secret --severity HIGH,CRITICAL \
-    --exit-code 1 "tod-local/$service:10.0.0"
+    --exit-code 1 "tod-local/$service:10.0.1"
 done
 ```
 
 For the optional development mail sink, run `docker compose --profile mail-testing up -d --build mailpit` to apply Alpine package updates over the pinned Mailpit image. Use `mailpit:1025` from Compose and view test messages at `http://localhost:8026`. Keep the published test ports on a private network. Skip this service for normal upgrades.
 
-When moving to TOD 10, rebuild the WireGuard image and recreate its container with the updated Compose file. Deploy the matching API and frontend together. The new `wg_recovery` volume belongs only to WireGuard. It stores recent peer addresses and public identifiers, so restrict access. It contains no private keys and is disposable. A first deployment without cached addresses depends on the remote gateway initiating a handshake. Confirm recovery in [System Health](https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/9.15/README.md#wireguard-recovery-in-9153) and check fresh samples before ending maintenance.
+When moving to TOD 10, rebuild the WireGuard image and recreate its container with the updated Compose file. Deploy the matching API and frontend together. The new `wg_recovery` volume belongs only to WireGuard. It stores recent peer addresses and public identifiers, so restrict access. It contains no private keys and is disposable. A first deployment without cached addresses depends on the remote gateway initiating a handshake. Confirm recovery in [System Health](https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/9.15/README.md#wireguard-recovery-in-9153) and check fresh samples before ending maintenance.
 
-WireGuard now uses a local build of the pinned LinuxServer image with Alpine security updates for BusyBox. Build or preload `tod-local/wireguard:10.0.0` before upgrading. Keep your existing `docker-data/wireguard/` directory.
+WireGuard now uses a local build of the pinned LinuxServer image with Alpine security updates for BusyBox. Build or preload `tod-local/wireguard:10.0.1` before upgrading. Keep your existing `docker-data/wireguard/` directory.
 
 The TimescaleDB utilities and Prometheus 3.17.0 binaries use Go 1.27.5. Prometheus keeps its release web interface. The WinBox worker runs as a fixed, unprivileged user. Its runtime omits login and user-management utilities. Rebuild the image for updates.
 
@@ -1129,7 +1129,7 @@ Schedule an outage, stop application writers and retain the previous source, ima
   docker run --rm --network none --user 0:0 --entrypoint sh \
     -v "$LEGACY_CLONE:/legacy" -v "$NEW_RAFT_VOLUME:/openbao/data" \
     -v "$PWD/infrastructure/openbao/migrate-file.hcl:/migrate.hcl:ro" \
-    tod-local/openbao:10.0.0 \
+    tod-local/openbao:10.0.1 \
     -ec 'test -d /legacy/core; test -z "$(ls -A /openbao/data)"; bao operator migrate -config=/migrate.hcl; chown -R openbao:openbao /openbao/data'
 )
 ```
@@ -1183,9 +1183,9 @@ Use the target release tag for every command below. The examples use the version
 If matching prebuilt images are available, use the same Compose and environment options as the installation. For the standard production layout, after the storage upgrades and recovery checks:
 
 ```bash
-TOD_VERSION=10.0.0 docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod pull api frontend poller winbox-worker terminal
-TOD_VERSION=10.0.0 docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod run --rm migrate
-TOD_VERSION=10.0.0 docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod up -d
+TOD_VERSION=10.0.1 docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod pull api frontend poller winbox-worker terminal
+TOD_VERSION=10.0.1 docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod run --rm migrate
+TOD_VERSION=10.0.1 docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod up -d
 ```
 
 If the environment file pins `TOD_VERSION`, update it to the matching tag for future commands. Recreate services with the updated Compose definition so the database limit is applied. Do not remove or reinitialize the database volume.
@@ -1193,13 +1193,13 @@ If the environment file pins `TOD_VERSION`, update it to the matching tag for fu
 For builds from source, update the release files first, then build the five application images one at a time with the source-build override:
 
 ```bash
-TOD_VERSION=10.0.0 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod build api
-TOD_VERSION=10.0.0 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod build poller
-TOD_VERSION=10.0.0 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod build frontend
-TOD_VERSION=10.0.0 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod build winbox-worker
-TOD_VERSION=10.0.0 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod build terminal
-TOD_VERSION=10.0.0 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod run --rm migrate
-TOD_VERSION=10.0.0 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod up -d
+TOD_VERSION=10.0.1 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod build api
+TOD_VERSION=10.0.1 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod build poller
+TOD_VERSION=10.0.1 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod build frontend
+TOD_VERSION=10.0.1 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod build winbox-worker
+TOD_VERSION=10.0.1 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod build terminal
+TOD_VERSION=10.0.1 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod run --rm migrate
+TOD_VERSION=10.0.1 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod up -d
 ```
 
 #### Which schema the migration job reaches
@@ -1347,7 +1347,7 @@ TOD uses Pydantic Settings for configuration. All values can be set via environm
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `APP_NAME` | `TOD - The Other Dude` | Application display name |
-| `APP_VERSION` | `10.0.0` | Base version. Production Compose sets this to the full release ID, including the RC suffix. |
+| `APP_VERSION` | `10.0.1` | Base version. Production Compose sets this to the full release ID, including the RC suffix. |
 | `TOD_VERSION` | From `RELEASE` | Use the release tag without the leading v for all five application images. |
 | `ENVIRONMENT` | `dev` | Runtime environment: `dev`, `staging`, or `production` |
 | `DEBUG` | `false` | Enable debug mode |
@@ -2300,7 +2300,7 @@ For the default port, check `docker logs tod-gateway-2222`. To rotate credential
 
 ## Manual gateway and optional Cargo launcher
 
-Follow the [key-only OpenSSH gateway setup](https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/9.15/README.md#log-in-with-an-ssh-key) with the 9.16 binary. Install it on the gateway from this checkout and use the same version on workstations that use the launcher.
+Follow the [key-only OpenSSH gateway setup](https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/9.15/README.md#log-in-with-an-ssh-key) with the 9.16 binary. Install it on the gateway from this checkout and use the same version on workstations that use the launcher.
 
 ```sh
 cargo install --locked --path terminal
@@ -2327,7 +2327,7 @@ Press **?** to open the view menu. Select with arrows and **Enter**, or use a lo
 | --- | --- |
 | 0 / 1 / 2 | Fleet counts and devices needing attention, directory, firing alerts |
 | ! | Toggle Needs review |
-| 3 / h | [RKS history](https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/9.16/local-models.md#terminal-history) for the organization or selected device |
+| 3 / h | [RKS history](https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/9.16/local-models.md#terminal-history) for the organization or selected device |
 | 4 / 5 / 6 | Most recent 200 events, up to 10 wireless issues, sites |
 | 7 / 8 | Alert rules and the latest 200 resolved alerts |
 | 9 / v | Device groups and tags |
@@ -2954,9 +2954,9 @@ Fleet management platform for MikroTik RouterOS devices.
 
 ---
 
-## 10.0.0
+## 10.0.1
 
-[Follow the illustrated walkthrough](https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/9.15/screenshots.md) to review a device list, import maps from The Dude, monitor downstream devices over WireGuard and forecast capacity. The [setup guide](https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/9.15/README.md) covers local conversion, optional RKS search and SSH key access to the terminal.
+[Follow the illustrated walkthrough](https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/9.15/screenshots.md) to review a device list, import maps from The Dude, monitor downstream devices over WireGuard and forecast capacity. The [setup guide](https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/9.15/README.md) covers local conversion, optional RKS search and SSH key access to the terminal.
 
 ## Getting Started
 
@@ -2990,7 +2990,7 @@ The sidebar footer contains the connection status indicator, logout button, and 
 
 Sign in as a system administrator and choose **System Health** in the sidebar. Both Beacon and Sonar show the whole installation regardless of the selected organization. If monitoring is off, [enable Prometheus](https://theotherdude.net/docs/deployment.html#monitoring-optional).
 
-- **WireGuard tunnels** under Infrastructure shows handshake age, peer state and recovery attempts for enabled peers, even when Prometheus is off. See [reconnection and offline alerts](https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/9.15/README.md#wireguard-recovery-in-9153).
+- **WireGuard tunnels** under Infrastructure shows handshake age, peer state and recovery attempts for enabled peers, even when Prometheus is off. See [reconnection and offline alerts](https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/9.15/README.md#wireguard-recovery-in-9153).
 - **Infrastructure** shows whether Prometheus can scrape the API and poller. A successful scrape alone does not confirm database or router connectivity.
 - **API overview** covers request rates, response times and errors. The status and endpoint tables always show the last hour.
 - **Poller status** covers device count, poll outcomes, duration, connection errors, NATS publications and Redis locks. Success counts successful attempts divided by successes plus errors. Skipped polls are excluded. An idle window has no percentage.
@@ -3665,7 +3665,7 @@ https://theotherdude.net/docs/remote-agent.html
 
 Use a remote poller when the TOD server cannot reach a site directly. Install one agent at the site and pair it with the organization that owns the devices.
 
-The [Rust agent](https://github.com/theotherdude-net/tod/tree/v10.0.0/remote-agent) runs under a dedicated unprivileged account. The target packages are Linux x64 and ARM64, and Windows x64. Check which builds are available for your version before you start. Each site needs outbound HTTPS to TOD and local access to its approved targets. The executable includes native SNMPv3 and v2c, SQLite and TLS. Only optional Nagios checks need separately installed programs. Complete the server migration before pairing. The host administrator controls the plugins and all arguments. TOD assigns names and device addresses. The host independently approves what runs. Normal polling opens no inbound listener. Remote UDP receipt is experimental and has no supported sender setup in this version. Use the [central collector](https://theotherdude.net/docs/collector.html) for logs, traps and flows. The agent accepts no shell command field, plugin uploads or Nagios configuration imports.
+The [Rust agent](https://github.com/theotherdude-net/tod/tree/v10.0.1/remote-agent) runs under a dedicated unprivileged account. The target packages are Linux x64 and ARM64, and Windows x64. Check which builds are available for your version before you start. Each site needs outbound HTTPS to TOD and local access to its approved targets. The executable includes native SNMPv3 and v2c, SQLite and TLS. Only optional Nagios checks need separately installed programs. Complete the server migration before pairing. The host administrator controls the plugins and all arguments. TOD assigns names and device addresses. The host independently approves what runs. Normal polling opens no inbound listener. Remote UDP receipt is experimental and has no supported sender setup in this version. Use the [central collector](https://theotherdude.net/docs/collector.html) for logs, traps and flows. The agent accepts no shell command field, plugin uploads or Nagios configuration imports.
 
 ## Install on Linux with systemd
 
@@ -4484,7 +4484,7 @@ Tenant isolation combines application authorization and PostgreSQL row-level sec
 | `viewer` | Tenant | Read-only access to devices, metrics, and dashboards |
 
 - RBAC is enforced at both the API middleware layer and database level.
-- API keys require [explicit scopes](https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/9.15/api-key-routes.md) and belong to one tenant. Personal and administrative routes require user sessions.
+- API keys require [explicit scopes](https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/9.15/api-key-routes.md) and belong to one tenant. Personal and administrative routes require user sessions.
 - API key tokens use the `mktp_` prefix and are stored as SHA-256 hashes (the plaintext token is shown once at creation and never stored).
 
 ## Internal Certificate Authority
@@ -4641,7 +4641,7 @@ Each active MSP plan includes individual accounts for up to two named IT staff p
 
 ISPs and WISPs count their own equipment. Providing internet service alone does not make a subscriber a managed customer. Managing the subscriber’s network does. ISPs and WISPs cannot give subscribers access to TOD, even when access is free. No plan allows selling or offering hosted access under any brand.
 
-See the [Additional Use Grant](https://github.com/theotherdude-net/tod/blob/v10.0.0/LICENSE) for the terms governing this build.
+See the [Additional Use Grant](https://github.com/theotherdude-net/tod/blob/v10.0.1/LICENSE) for the terms governing this build.
 
 In a production build, **Terms of Service** links to the full license (`/LICENSE.txt`) and third-party notices (`/third-party-licenses.txt`) on the same server. Both files are available offline.
 
@@ -4724,7 +4724,7 @@ The browser uses POST requests under `/api/auth/phone/` on the trusted HTTPS ori
 
 An organization or system administrator selects the organization and opens **Settings → TOD API keys**. Use one short-lived key per agent and task. Copy the full value once into a secret manager or protected file (0600). Share only the secret reference with the agent. Keep it out of prompts, URLs, shell arguments and logs.
 
-Send `Authorization: Bearer <key>` to the verified HTTPS origin. Use no session cookies. A key is bound to one organization, with explicit [per-operation scopes](https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/9.15/api-key-routes.md). Write permissions do not include read permissions. Scopes apply across the organization. Review existing integrations before upgrading because unlisted protected routes now require an interactive user.
+Send `Authorization: Bearer <key>` to the verified HTTPS origin. Use no session cookies. A key is bound to one organization, with explicit [per-operation scopes](https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/9.15/api-key-routes.md). Write permissions do not include read permissions. Scopes apply across the organization. Review existing integrations before upgrading because unlisted protected routes now require an interactive user.
 
 For enrollment use `devices:read` to list devices and credential profiles, then `devices:write` to POST to `/api/tenants/{tenant_id}/devices/bulk` with the approved `credential_profile_id`, `device_type` and `devices` array of hostname and IP address pairs. Check each result and confirm fresh polls. No router password is needed by the agent. See [AI Agent Access](https://theotherdude.net/docs.html#ai-agent-access) for the request example and scope table.
 

@@ -191,7 +191,7 @@ A device that TOD only monitors over SNMP has no <strong>On router</strong> choi
 <p>With <code>device_id</code>, <code>gaps</code> and <code>dropped_24h</code> cover that device's loss and the organization's, and leave out other devices. Without it they cover the whole organization. A device ID that is unknown or belongs to another organization returns only the organization's own loss.</p>
 <p>The unmatched list gives a reason for each sender. The web app does not show it.</p>
 <div class="table" tabindex="0"><table><thead><tr><th scope="col">Reason</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>unknown</code></td><td>No assignment covers this address on this listener.</td></tr><tr><td><code>ambiguous</code></td><td>More than one assignment could claim it. Nothing is guessed.</td></tr><tr><td><code>stale</code></td><td>The collector's copy of the assignments has expired. It stores nothing until it has a current copy.</td></tr><tr><td><code>unverified</code></td><td>The packet did not arrive over the path its assignment names.</td></tr><tr><td><code>hidden</code></td><td>The packet arrived from the collector's own bridge, so the real sender is not known.</td></tr></tbody></table></div>
-<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/10/logs-and-traps.md">Source of this page</a></p>
+<p class="source">TOD 10.0.1. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/10/logs-and-traps.md">Source of this page</a></p>
 </article>
 </main>
 </body>

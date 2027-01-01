@@ -9,7 +9,7 @@ TOD uses Pydantic Settings for configuration. All values can be set via environm
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `APP_NAME` | `TOD - The Other Dude` | Application display name |
-| `APP_VERSION` | `10.0.0` | Base version. Production Compose sets this to the full release ID, including the RC suffix. |
+| `APP_VERSION` | `10.0.1` | Base version. Production Compose sets this to the full release ID, including the RC suffix. |
 | `TOD_VERSION` | From `RELEASE` | Use the release tag without the leading v for all five application images. |
 | `ENVIRONMENT` | `dev` | Runtime environment: `dev`, `staging`, or `production` |
 | `DEBUG` | `false` | Enable debug mode |

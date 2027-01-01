@@ -136,7 +136,7 @@ missing Git objects. Configuration snapshots can provide nearby text versions on
 <h3 id="automated-setup-recommended">Automated Setup (Recommended)</h3>
 <p>For a <strong>new installation</strong>, the setup wizard generates credentials, prepares local dependency images and initializes storage. Existing installations must follow <a href="#updating">Updating</a> first. Budget time for the <a href="#dependency-images">local builds</a> even with prebuilt application images.</p>
 <p>For a fresh install, open <a href="https://github.com/theotherdude-net/tod/releases">TOD releases</a> and select the approved V10 release. Under <strong>Assets</strong>, download the named <code>tod-*.tar.gz</code> archive and its <code>.tar.<wbr>gz.<wbr>sha256</code> file. Follow <a href="quickstart.html#install">Quick start</a> to verify the checksum, extract the archive and run <code>python3 setup.<wbr>py</code>. If the tag is available, you can instead use Git.</p>
-<pre><code><span>git clone --branch v10.0.0 --depth 1 https://github.com/theotherdude-net/tod.git tod
+<pre><code><span>git clone --branch v10.0.1 --depth 1 https://github.com/theotherdude-net/tod.git tod
 </span><span>cd tod
 </span><span>python3 setup.py
 </span></code></pre>
@@ -247,7 +247,7 @@ git store fully intact on disk and permanently unreadable. See
 <li>A StorageClass that supports ReadWriteOnce PersistentVolumeClaims</li>
 </ul>
 <h3 id="install">Install</h3>
-<p>Prepare the <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/infrastructure/helm/README.md">chart credentials and node images</a> first. Preload verified local images on each eligible node or set the image repositories to your trusted mirror. Protect the values file and keep it out of Git.</p>
+<p>Prepare the <a href="https://github.com/theotherdude-net/tod/blob/v10.0.1/infrastructure/helm/README.md">chart credentials and node images</a> first. Preload verified local images on each eligible node or set the image repositories to your trusted mirror. Protect the values file and keep it out of Git.</p>
 <ol>
 <li><p>Create a values override file with your configuration:</p>
 <pre><code><span>cp infrastructure/helm/values.yaml my-values.yaml
@@ -260,7 +260,7 @@ git store fully intact on disk and permanently unreadable. See
 <li><p>Install the chart:</p>
 <pre><code><span>helm install tod infrastructure/helm -f my-values.yaml -n tod --create-namespace
 </span></code></pre></li>
-<li><p>Follow the <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/infrastructure/helm/README.md">chart upgrade and credential instructions</a> for OpenBao initialization and separate application Secrets. Keep root and unseal credentials out of Helm values.</p></li>
+<li><p>Follow the <a href="https://github.com/theotherdude-net/tod/blob/v10.0.1/infrastructure/helm/README.md">chart upgrade and credential instructions</a> for OpenBao initialization and separate application Secrets. Keep root and unseal credentials out of Helm values.</p></li>
 <li><p>Verify:</p>
 <pre><code><span>kubectl get pods -n tod
 </span><span>kubectl port-forward -n tod svc/tod-api 8000:8000
@@ -297,7 +297,7 @@ git store fully intact on disk and permanently unreadable. See
 </span></code></pre>
 <p>Open <strong>System Health</strong> as a system administrator. The overlay sets <code>PROMETHEUS_<wbr>URL=<wbr>http://prometheus:9090</code> on the API. Without the overlay, you can set this variable on the API to a trusted private Prometheus base URL with the same scrape jobs and metrics. Use a dedicated instance for TOD. The queries aggregate across the installation. Leave the variable unset to disable monitoring.</p>
 <p>Check the API and poller targets at <code>http://127.0.0.1:9090/<wbr>targets</code>. Prometheus binds to loopback and retains 15 days of metrics.</p>
-<p><strong>Use your own Grafana.</strong> Create a Prometheus data source named <code>Prometheus</code>. Use <code>http://127.0.0.1:9090</code> if Grafana runs directly on the same host. For a Grafana container on the same Compose network, use <code>http://prometheus:9090</code> as in the <a href="https://github.com/theotherdude-net/tod/tree/v10.0.0/infrastructure/observability/grafana/provisioning">provisioning examples</a>. Keep metrics access private. Import the three <a href="https://github.com/theotherdude-net/tod/tree/v10.0.0/infrastructure/observability/grafana/dashboards">dashboard JSON files</a> for API Overview, Infrastructure and Poller Status.</p>
+<p><strong>Use your own Grafana.</strong> Create a Prometheus data source named <code>Prometheus</code>. Use <code>http://127.0.0.1:9090</code> if Grafana runs directly on the same host. For a Grafana container on the same Compose network, use <code>http://prometheus:9090</code> as in the <a href="https://github.com/theotherdude-net/tod/tree/v10.0.1/infrastructure/observability/grafana/provisioning">provisioning examples</a>. Keep metrics access private. Import the three <a href="https://github.com/theotherdude-net/tod/tree/v10.0.1/infrastructure/observability/grafana/dashboards">dashboard JSON files</a> for API Overview, Infrastructure and Poller Status.</p>
 <h3 id="exported-metrics">Exported Metrics</h3>
 <p>The API and poller export Prometheus metrics:</p>
 <div class="table" tabindex="0"><table><thead><tr><th scope="col">Metric</th><th scope="col">Source</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>http_<wbr>requests_<wbr>total</code></td><td>API</td><td>HTTP request count by method, path, status</td></tr><tr><td><code>http_<wbr>request_<wbr>duration_<wbr>seconds</code></td><td>API</td><td>Request latency histogram</td></tr><tr><td><code>mikrotik_<wbr>poll_<wbr>total</code></td><td>Poller</td><td>Poll cycles by status (success/error/skipped)</td></tr><tr><td><code>mikrotik_<wbr>poll_<wbr>duration_<wbr>seconds</code></td><td>Poller</td><td>Poll cycle duration histogram</td></tr><tr><td><code>mikrotik_<wbr>devices_<wbr>active</code></td><td>Poller</td><td>Number of devices being polled</td></tr><tr><td><code>mikrotik_<wbr>circuit_<wbr>breaker_<wbr>skips_<wbr>total</code></td><td>Poller</td><td>Polls skipped due to backoff</td></tr><tr><td><code>mikrotik_<wbr>nats_<wbr>publish_<wbr>total</code></td><td>Poller</td><td>NATS publishes by subject and status</td></tr></tbody></table></div>
@@ -452,26 +452,26 @@ Neither returns a fixed value.</p>
 <p><strong>From versions before 9.12.4</strong>, complete the storage and credential changes before starting the API or poller.</p>
 <ol>
 <li>Before the outage, read the <a href="#existing-timescaledb-and-openbao-installations">storage migration</a>, <a href="#database-roles-for-9124-upgrades">database roles</a> and <a href="#trust-settings-for-the-9124-security-patch">trust settings</a>. Prepare the dependency images and rehearse on copies.</li>
-<li>Back up using the running version. In the new checkout, protect a copy of the existing installation environment file and run <code>python3 scripts/<wbr>upgrade_<wbr>env.<wbr>py .env.<wbr>prod</code> <strong>before any new Compose command</strong>. Check all four database URLs and the two NATS passwords. Set <code>TOD_<wbr>VERSION=10.0.0</code> in the deployment file. Keep the previous environment file unchanged for rollback.</li>
+<li>Back up using the running version. In the new checkout, protect a copy of the existing installation environment file and run <code>python3 scripts/<wbr>upgrade_<wbr>env.<wbr>py .env.<wbr>prod</code> <strong>before any new Compose command</strong>. Check all four database URLs and the two NATS passwords. Set <code>TOD_<wbr>VERSION=10.0.1</code> in the deployment file. Keep the previous environment file unchanged for rollback.</li>
 <li>Migrate the storage copies during the outage. Set <code>TOD_<wbr>OPENBAO_<wbr>DATA_<wbr>VOLUME</code> to the migrated destination before starting OpenBao. Confirm every data mount and the project name with <code>docker compose -f docker-compose.<wbr>yml -f docker-compose.<wbr>prod.<wbr>yml --env-file .env.<wbr>prod config --quiet</code> and a separate review of the resolved mounts in a private terminal.</li>
 <li>Check extension versions and run the migration service. It runs to the newest schema in the release. Verify a fresh restore and historical decryption before reopening access. If verification fails, stop the new stack and restore the old images, configuration and original data together.</li>
 </ol>
 <span id="9124-security-rebuild"></span>
 <h4 id="dependency-images">Dependency images</h4>
-<p>Use the <code>v10.0.0</code> source and matching <code>10.0.0</code> application image tags together. Confirm the API reports the same version after rollout. The tag workflow checks eleven locally built images and one upstream image for HIGH and CRITICAL findings, including advisories without a fix. It archives the five application images and only publishes those application images on a matching tag push. Candidate tags publish the candidate version only. Only a stable release updates the latest tag. A manual release-workflow run performs verification only.</p>
+<p>Use the <code>v10.0.1</code> source and matching <code>10.0.1</code> application image tags together. Confirm the API reports the same version after rollout. The tag workflow checks eleven locally built images and one upstream image for HIGH and CRITICAL findings, including advisories without a fix. It archives the five application images and only publishes those application images on a matching tag push. Candidate tags publish the candidate version only. Only a stable release updates the latest tag. A manual release-workflow run performs verification only.</p>
 <p>The API uses Python 3.12 on Alpine 3.25 with locked musl wheels. Rebuild site-specific native extensions for that runtime. Newly generated RouterOS peer commands restrict the allowed address to the tenant subnet. Review existing router rules separately because the upgrade does not modify routers.</p>
 <p>The installer builds PostgreSQL, Redis, OpenBao and WireGuard locally if absent, including when using prebuilt application images. These images use the <code>tod-local</code> namespace with registry pulls disabled. Build them before the outage. The OpenBao compile requires BuildKit, a Go module download and enough disk and memory for the build. Use a separate build host of the same architecture and transfer the verified images with <code>docker save</code> and <code>docker load</code> on smaller or disconnected systems. Preserve the archive and its trusted digest with the rollback materials.</p>
 <pre><code><span>set -eu
 </span><span>for service in postgres redis openbao wireguard; do
 </span><span>  docker build -f "infrastructure/dependencies/Dockerfile.$service" \
-</span><span>    -t "tod-local/$service:10.0.0" infrastructure/dependencies
+</span><span>    -t "tod-local/$service:10.0.1" infrastructure/dependencies
 </span><span>  trivy image --image-src docker --scanners vuln,secret --severity HIGH,CRITICAL \
-</span><span>    --exit-code 1 "tod-local/$service:10.0.0"
+</span><span>    --exit-code 1 "tod-local/$service:10.0.1"
 </span><span>done
 </span></code></pre>
 <p>For the optional development mail sink, run <code>docker compose --profile mail-testing up -d --build mailpit</code> to apply Alpine package updates over the pinned Mailpit image. Use <code>mailpit:1025</code> from Compose and view test messages at <code>http://localhost:8026</code>. Keep the published test ports on a private network. Skip this service for normal upgrades.</p>
-<p>When moving to TOD 10, rebuild the WireGuard image and recreate its container with the updated Compose file. Deploy the matching API and frontend together. The new <code>wg_recovery</code> volume belongs only to WireGuard. It stores recent peer addresses and public identifiers, so restrict access. It contains no private keys and is disposable. A first deployment without cached addresses depends on the remote gateway initiating a handshake. Confirm recovery in <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/9.15/README.md#wireguard-recovery-in-9153">System Health</a> and check fresh samples before ending maintenance.</p>
-<p>WireGuard now uses a local build of the pinned LinuxServer image with Alpine security updates for BusyBox. Build or preload <code>tod-local/<wbr>wireguard:10.0.0</code> before upgrading. Keep your existing <code>docker-data/<wbr>wireguard/</code> directory.</p>
+<p>When moving to TOD 10, rebuild the WireGuard image and recreate its container with the updated Compose file. Deploy the matching API and frontend together. The new <code>wg_recovery</code> volume belongs only to WireGuard. It stores recent peer addresses and public identifiers, so restrict access. It contains no private keys and is disposable. A first deployment without cached addresses depends on the remote gateway initiating a handshake. Confirm recovery in <a href="https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/9.15/README.md#wireguard-recovery-in-9153">System Health</a> and check fresh samples before ending maintenance.</p>
+<p>WireGuard now uses a local build of the pinned LinuxServer image with Alpine security updates for BusyBox. Build or preload <code>tod-local/<wbr>wireguard:10.0.1</code> before upgrading. Keep your existing <code>docker-data/<wbr>wireguard/</code> directory.</p>
 <p>The TimescaleDB utilities and Prometheus 3.17.0 binaries use Go 1.27.5. Prometheus keeps its release web interface. The WinBox worker runs as a fixed, unprivileged user. Its runtime omits login and user-management utilities. Rebuild the image for updates.</p>
 <p>The patched OpenBao server provides the OpenBao CLI and Transit API. The build excludes the optional web UI. Include <code>prometheus</code> in the build loop for <a href="#monitoring-optional">optional monitoring</a>. Keep the old data volumes and restart against copies during the rehearsal. The Alpine package repositories can change between builds. Scan each build and reuse the verified local image IDs for rollout.</p>
 <h4 id="existing-timescaledb-and-openbao-installations">Existing TimescaleDB and OpenBao installations</h4>
@@ -487,7 +487,7 @@ Neither returns a fixed value.</p>
 </span><span>  docker run --rm --network none --user 0:0 --entrypoint sh \
 </span><span>    -v "$LEGACY_CLONE:/legacy" -v "$NEW_RAFT_VOLUME:/openbao/data" \
 </span><span>    -v "$PWD/infrastructure/openbao/migrate-file.hcl:/migrate.hcl:ro" \
-</span><span>    tod-local/openbao:10.0.0 \
+</span><span>    tod-local/openbao:10.0.1 \
 </span><span>    -ec 'test -d /legacy/core; test -z "$(ls -A /openbao/data)"; bao operator migrate -config=/migrate.hcl; chown -R openbao:openbao /openbao/data'
 </span><span>)
 </span></code></pre>
@@ -520,19 +520,19 @@ Neither returns a fixed value.</p>
 <p>During the maintenance window, stop the old API and poller after backing up. After pulling or building the images, run the migration service and confirm it exits successfully before bringing up the stack. Enable downstream polling only after completing the <a href="downstream-monitoring.html#deployment">WireGuard deployment steps</a>.</p>
 <p>Use the target release tag for every command below. The examples use the version packaged with this guide. The V10.0.0 migration image stops at schema 087.</p>
 <p>If matching prebuilt images are available, use the same Compose and environment options as the installation. For the standard production layout, after the storage upgrades and recovery checks:</p>
-<pre><code><span>TOD_VERSION=10.0.0 docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod pull api frontend poller winbox-worker terminal
-</span><span>TOD_VERSION=10.0.0 docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod run --rm migrate
-</span><span>TOD_VERSION=10.0.0 docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod up -d
+<pre><code><span>TOD_VERSION=10.0.1 docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod pull api frontend poller winbox-worker terminal
+</span><span>TOD_VERSION=10.0.1 docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod run --rm migrate
+</span><span>TOD_VERSION=10.0.1 docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod up -d
 </span></code></pre>
 <p>If the environment file pins <code>TOD_VERSION</code>, update it to the matching tag for future commands. Recreate services with the updated Compose definition so the database limit is applied. Do not remove or reinitialize the database volume.</p>
 <p>For builds from source, update the release files first, then build the five application images one at a time with the source-build override:</p>
-<pre><code><span>TOD_VERSION=10.0.0 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod build api
-</span><span>TOD_VERSION=10.0.0 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod build poller
-</span><span>TOD_VERSION=10.0.0 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod build frontend
-</span><span>TOD_VERSION=10.0.0 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod build winbox-worker
-</span><span>TOD_VERSION=10.0.0 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod build terminal
-</span><span>TOD_VERSION=10.0.0 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod run --rm migrate
-</span><span>TOD_VERSION=10.0.0 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod up -d
+<pre><code><span>TOD_VERSION=10.0.1 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod build api
+</span><span>TOD_VERSION=10.0.1 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod build poller
+</span><span>TOD_VERSION=10.0.1 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod build frontend
+</span><span>TOD_VERSION=10.0.1 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod build winbox-worker
+</span><span>TOD_VERSION=10.0.1 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod build terminal
+</span><span>TOD_VERSION=10.0.1 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod run --rm migrate
+</span><span>TOD_VERSION=10.0.1 docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env.prod up -d
 </span></code></pre>
 <h4 id="which-schema-the-migration-job-reaches">Which schema the migration job reaches</h4>
 <p>The migration job always runs to the newest schema in the release it was built from. Check the target release before rollout. V10.0.0 ends at schema 087 and V10.0.1 ends at schema 088.</p>
@@ -619,7 +619,7 @@ Do not remove or reinitialize the database volume. The pool setting itself needs
 <p>Open <strong>System Health → Checks &amp; diagnostics</strong> as a system administrator. These checks also work without Prometheus. Review PostgreSQL, Redis, NATS, OpenBao health, the latest poller heartbeat (180 seconds), and Prometheus when configured. Database compatibility compares the installation to the bundled PostgreSQL 17, TimescaleDB 2.32.3 and the newest migration in the running release. A difference requires review. The check cannot certify an arbitrary future target.</p>
 <p>The API measures the Git backup filesystem and flags free space below 2 GiB or 10%. Check container build space, the database volume and other hosts separately. The backup check flags RouterOS devices without a Transit-protected backup within 48 hours or with a more recent failure. Verify the files separately in Fleet Health. These checks never perform an upgrade or take an installation backup.</p>
 <p>The diagnostic ZIP contains only aggregate checks, timings, version and timestamp. It excludes configuration, credentials, logs and device identities. Review it before sharing. No upload occurs automatically.</p>
-<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/DEPLOYMENT.md">Source of this page</a></p>
+<p class="source">TOD 10.0.1. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/DEPLOYMENT.md">Source of this page</a></p>
 </article>
 </main>
 </body>

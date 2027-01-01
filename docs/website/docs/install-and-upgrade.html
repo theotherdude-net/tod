@@ -149,7 +149,7 @@
 <pre><code><span>TOD_DEVICE_DENY_CIDRS=172.30.250.0/24,192.0.2.0/24
 </span></code></pre>
 <p>If you changed the subnet of the <code>tod</code> network in your own Compose file, set the variable to that subnet. If the value cannot be read as networks, the poller runs no service check from the server, and each result says "The server's reserved networks are not configured, so no check can run from it." The API then refuses every device address and check target with "Addresses cannot be checked: the operator's list of reserved networks is not valid." (HTTP 503) until the value is corrected. The API log names the faulty entry, once for each value.</p>
-<p>On Kubernetes there is no default. Set <code>deviceDenyCIDRs</code> as described in the <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/infrastructure/helm/README.md#reserved-networks">chart README</a>. Until you do, the API reserves no address, and every service check that runs from the server is refused with "The server's reserved networks are not configured, so no check can run from it."</p>
+<p>On Kubernetes there is no default. Set <code>deviceDenyCIDRs</code> as described in the <a href="https://github.com/theotherdude-net/tod/blob/v10.0.1/infrastructure/helm/README.md#reserved-networks">chart README</a>. Until you do, the API reserves no address, and every service check that runs from the server is refused with "The server's reserved networks are not configured, so no check can run from it."</p>
 <h2 id="site-networks-for-wireguard">Site networks for WireGuard</h2>
 <p><code>TOD_<wbr>VPN_<wbr>SITE_<wbr>ROUTES</code> is the table of site networks each organization may reach through its tunnel. Version 10 reads it in two places: the API, as before, and the poller, which uses it to keep a service check out of another organization's site networks.</p>
 <ul>
@@ -216,7 +216,7 @@
 <h2 id="what-changed-in-the-restore-script">What changed in the restore script</h2>
 <p><code>restore.sh</code> in version 10 says what it will not do before it changes anything.</p>
 <ul>
-<li>Its first line of output names both versions: "This is the restore script of TOD 10.0.0. The release files in … are TOD …". Read that line and stop if it is not what you intend. The script does not stop on a mismatch itself.</li>
+<li>Check the first line for the version of the restore script and the version of the release files in the target directory. Stop if either is unexpected. The script continues even if the versions differ.</li>
 <li>Without <code>--force</code> it checks the whole target first. If anything is in the way it changes nothing and prints one list: "This target is not ready. Nothing was changed. Do the following in this order, then run the restore again." Each entry comes with the command to run. The entries are: running containers of this installation, an existing <code>.env.prod</code> or <code>.env</code>, a Git store that is unreadable or not empty, a key store destination that already holds data, and a database destination that already holds a database.</li>
 <li>Without <code>--force</code> it no longer stops running containers itself. It lists them with the <code>docker compose … down</code> command to run. With <code>--force</code> it still stops them. If it cannot, it stops with "The stack could not be stopped. Nothing was changed." and names what is still running.</li>
 <li>A key store volume that already exists, or a database directory that is not empty, can only be looked into with the database image. If that image is not on the host, the restore is refused: the destination "exists and cannot be looked into, because the image … is not on this host." A volume created empty in advance on a host without the image is therefore refused. Load or build the image first, or choose a volume name that does not exist yet. A destination that does not exist yet is not affected.</li>
@@ -235,7 +235,7 @@
 <li>Choose a name for a new key store volume, one that is not in use, and run the restore with it:
 <pre><code><span>TOD_OPENBAO_DATA_VOLUME=tod_openbao_restored ./scripts/restore.sh --sha256 "$TRUSTED_BACKUP_SHA256" backups/tod-backup-YYYYmmdd-HHMMSS.tar.gz
 </span></code></pre>
-The first line it prints is "This is the restore script of TOD 10.0.0. The release files in … are TOD 9.16.0." Read it. If it does not say 9.16.0 for the files, stop with Ctrl-C and check step 2. The script does not stop on its own.</li>
+Check the first line. The restore script should be from V10 and the release files should say <strong>TOD 9.16.0</strong>. If the files show another version, press Ctrl-C and check step 2. The script continues unless you stop it.</li>
 <li>Run the <code>docker compose … up -d</code> line the script prints at the end, exactly as printed. The volume name is in <code>.env.prod</code> now, so this start and every later one use the restored key store.</li>
 <li>Check as after any restore: sign in, look at device and alert history, and see a device being polled.</li>
 </ol>
@@ -267,7 +267,7 @@ The first line it prints is "This is the restore script of TOD 10.0.0. The relea
 <li>Check that devices show fresh readings, not only that they are listed.</li>
 <li>If the collector was on, check that each source row under <strong>Connected services</strong> returns to <strong>Receiving</strong>. See <a href="logs-and-traps.html#check-source-health">check source health</a>.</li>
 </ul>
-<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/10/install-and-upgrade.md">Source of this page</a></p>
+<p class="source">TOD 10.0.1. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/10/install-and-upgrade.md">Source of this page</a></p>
 </article>
 </main>
 </body>

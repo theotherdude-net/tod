@@ -136,7 +136,7 @@
 <h2 id="verification-in-9110">Verification in 9.11.0</h2>
 <p>Tests cover archive selection, corrupt or incomplete downloads, package inventories, transfer failures and post-reboot version checks. A real arm64 hAP ax³ was downgraded from 7.20.6 to 7.20.5 with <code>routeros</code>, <code>container</code> and <code>wifi-qcom</code>. The released TOD backend service then ran a PostgreSQL-backed upgrade job to 7.20.6: mandatory configuration backup, complete-package transfer, reboot, reconnect and exact package verification. The job reached <code>completed</code> in 74.33 seconds. Configuration commands matched the pre-test export; the backhaul reconnected and the body radio reported running with zero clients. Temporary test credentials were removed.</p>
 <p>This exercised the backend job rather than the browser workflow. The harness used legacy encrypted credentials and the backup service's plaintext fallback with OpenBao unavailable; backups were kept in a restricted local directory. RouterOS 6 archive extraction was tested against the official 6.49.19/mipsbe archive; there was no live RouterOS 6 hardware test.</p>
-<p class="source">TOD 10.0.0. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.0/docs/FIRMWARE.md">Source of this page</a></p>
+<p class="source">TOD 10.0.1. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/FIRMWARE.md">Source of this page</a></p>
 </article>
 </main>
 </body>
