@@ -28,14 +28,16 @@ import logging
 from datetime import datetime, timezone
 
 import asyncssh
-from sqlalchemy import select
+from sqlalchemy import SQLColumnExpression, Select, and_, bindparam, case, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.models.credential_profile import CredentialProfile
 
 from app.config import settings
 from app.database import AdminAsyncSessionLocal, set_tenant_context
 from app.models.config_backup import ConfigBackupRun
+from app.models.config_template import TemplatePushJob
+from app.models.credential_profile import CredentialProfile
 from app.models.device import Device
+from app.models.firmware import FirmwareUpgradeJob
 from app.services import device_ssh, git_store
 from app.services.crypto import decrypt_credentials_hybrid
 
@@ -46,15 +48,32 @@ logger = logging.getLogger(__name__)
 _BACKUP_NAME = "portal-backup"
 
 
-# Workers use an admin connection. Match both the job and its chosen login
-# to the device's organization, even when a job was queued before a change.
-SSH_JOB_DEVICE_JOIN = """
-    JOIN devices d ON d.id = j.device_id AND d.tenant_id = j.tenant_id
-    LEFT JOIN credential_profiles cp
-      ON cp.id = COALESCE(d.ssh_credential_profile_id, d.credential_profile_id)
-     AND cp.tenant_id = d.tenant_id
-     AND (d.ssh_credential_profile_id IS NULL OR cp.credential_type = 'ssh_key')
-"""
+# A dedicated key must never fall back to the device's polling credentials.
+_use_local = Device.ssh_credential_profile_id.is_(None)
+SSH_JOB_LEGACY = case((_use_local, Device.encrypted_credentials))
+SSH_JOB_TRANSIT = case((_use_local, Device.encrypted_credentials_transit))
+
+
+def ssh_job_query(
+    job: type[TemplatePushJob] | type[FirmwareUpgradeJob], *columns: SQLColumnExpression
+) -> Select:
+    """Scope both joins to the job's organization even on an admin connection."""
+    profile = CredentialProfile
+    chosen = func.coalesce(Device.ssh_credential_profile_id, Device.credential_profile_id)
+    return (
+        select(job.id, job.device_id, job.tenant_id, *columns)
+        .select_from(job)
+        .join(Device, and_(Device.id == job.device_id, Device.tenant_id == job.tenant_id))
+        .outerjoin(
+            profile,
+            and_(
+                profile.id == chosen,
+                profile.tenant_id == Device.tenant_id,
+                or_(_use_local, profile.credential_type == "ssh_key"),
+            ),
+        )
+        .where(job.id == bindparam("job_id"))
+    )
 
 
 class BackupInputError(ValueError):

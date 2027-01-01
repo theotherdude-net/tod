@@ -104,3 +104,18 @@ async def test_device_ssh_profile_is_used_by_restore_template_and_firmware(
         private_key=private,
         device_id=str(device.id),
     )
+
+    # A queued job must re-read the device's current choices. Once the
+    # dedicated key is removed both workers may use the original login.
+    device.ssh_credential_profile_id = None
+    await admin_session.commit()
+    resolve = AsyncMock(side_effect=RuntimeError("stop before decryption"))
+    for module in (backup_service, upgrade_service):
+        monkeypatch.setattr(module, "_resolve_ssh_credentials", resolve)
+    await template_service._run_single_push(str(template.id))
+    await upgrade_service._run_upgrade(str(firmware.id))
+    assert [call.args for call in resolve.await_args_list] == [
+        ("local", None, "shared", None, str(tenant.id)),
+    ] * 2
+    connect.assert_called_once()
+    inspect.assert_awaited_once()

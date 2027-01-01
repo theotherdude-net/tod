@@ -22,10 +22,13 @@ from datetime import datetime, timezone
 
 from jinja2 import meta
 from jinja2.sandbox import SandboxedEnvironment
-from sqlalchemy import text
+from sqlalchemy import func, text
 
 from app.services import backup_service, device_ssh
 from app.database import AdminAsyncSessionLocal
+from app.models.config_template import TemplatePushJob
+from app.models.credential_profile import CredentialProfile
+from app.models.device import Device
 from app.services.safe_mode import (
     SAFE_MODE_USERNAME_SUFFIX,
     UNDO_SECONDS,
@@ -389,25 +392,25 @@ async def push_single_device(job_id: str) -> None:
         )
 
 
+_TEMPLATE_JOB = backup_service.ssh_job_query(
+    TemplatePushJob,
+    TemplatePushJob.rendered_content,
+    Device.ip_address,
+    Device.hostname,
+    backup_service.SSH_JOB_LEGACY,
+    backup_service.SSH_JOB_TRANSIT,
+    CredentialProfile.encrypted_credentials,
+    CredentialProfile.encrypted_credentials_transit,
+    func.coalesce(Device.ssh_port, 22),
+)
+
+
 async def _run_single_push(job_id: str) -> None:
     """Internal single-device push implementation."""
 
     # Step 1: Load job and device info
     async with AdminAsyncSessionLocal() as session:
-        result = await session.execute(
-            text(f"""
-                SELECT j.id, j.device_id, j.tenant_id, j.rendered_content,
-                       d.ip_address, d.hostname,
-                       CASE WHEN d.ssh_credential_profile_id IS NULL THEN d.encrypted_credentials END,
-                       CASE WHEN d.ssh_credential_profile_id IS NULL THEN d.encrypted_credentials_transit END,
-                       cp.encrypted_credentials, cp.encrypted_credentials_transit,
-                       COALESCE(d.ssh_port, 22)
-                FROM template_push_jobs j
-                {backup_service.SSH_JOB_DEVICE_JOIN}
-                WHERE j.id = CAST(:job_id AS uuid)
-            """),
-            {"job_id": job_id},
-        )
+        result = await session.execute(_TEMPLATE_JOB, {"job_id": job_id})
         row = result.fetchone()
 
     if not row:

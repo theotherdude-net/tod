@@ -23,13 +23,18 @@ from pathlib import Path
 import asyncssh
 from app.services import device_ssh
 from app.services.backup_service import (
-    SSH_JOB_DEVICE_JOIN,
+    SSH_JOB_LEGACY,
+    SSH_JOB_TRANSIT,
     _resolve_ssh_credentials,
     ssh_auth_options,
+    ssh_job_query,
 )
-from sqlalchemy import text
+from sqlalchemy import func, text
 
 from app.database import AdminAsyncSessionLocal
+from app.models.credential_profile import CredentialProfile
+from app.models.device import Device
+from app.models.firmware import FirmwareUpgradeJob
 from app.services.event_publisher import publish_event
 from app.services.firmware_service import FirmwareInputError, normalize_routeros_version
 
@@ -94,27 +99,30 @@ async def _publish_upgrade_progress(
     await publish_event(f"firmware.progress.{tenant_id}.{device_id}", payload)
 
 
+_FIRMWARE_JOB = ssh_job_query(
+    FirmwareUpgradeJob,
+    FirmwareUpgradeJob.target_version,
+    FirmwareUpgradeJob.architecture,
+    FirmwareUpgradeJob.channel,
+    FirmwareUpgradeJob.status,
+    FirmwareUpgradeJob.confirmed_major_upgrade,
+    Device.ip_address,
+    Device.hostname,
+    SSH_JOB_LEGACY,
+    Device.routeros_version,
+    SSH_JOB_TRANSIT,
+    func.coalesce(Device.ssh_port, 22),
+    CredentialProfile.encrypted_credentials,
+    CredentialProfile.encrypted_credentials_transit,
+)
+
+
 async def _run_upgrade(job_id: str) -> None:
     """Internal upgrade implementation."""
 
     # Step 1: Load job
     async with AdminAsyncSessionLocal() as session:
-        result = await session.execute(
-            text(f"""
-                SELECT j.id, j.device_id, j.tenant_id, j.target_version,
-                       j.architecture, j.channel, j.status, j.confirmed_major_upgrade,
-                       d.ip_address, d.hostname,
-                       CASE WHEN d.ssh_credential_profile_id IS NULL THEN d.encrypted_credentials END,
-                       d.routeros_version,
-                       CASE WHEN d.ssh_credential_profile_id IS NULL THEN d.encrypted_credentials_transit END,
-                       COALESCE(d.ssh_port, 22), cp.encrypted_credentials,
-                       cp.encrypted_credentials_transit
-                FROM firmware_upgrade_jobs j
-                {SSH_JOB_DEVICE_JOIN}
-                WHERE j.id = CAST(:job_id AS uuid)
-            """),
-            {"job_id": job_id},
-        )
+        result = await session.execute(_FIRMWARE_JOB, {"job_id": job_id})
         row = result.fetchone()
 
     if not row:
