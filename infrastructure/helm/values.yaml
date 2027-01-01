@@ -423,5 +423,5 @@ collector:
   enabled: false
   bindAddress: ""
   sourceCIDRs: []
-  password: ""
+  # When enabled, supply a distinct collector.password in your protected values file.
   grants: []

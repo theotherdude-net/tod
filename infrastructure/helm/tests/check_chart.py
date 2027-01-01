@@ -61,6 +61,8 @@ def refs(container):
 
 
 def check_collector():
+    defaults = yaml.safe_load((CHART / "values.yaml").read_text())["collector"]
+    assert "password" not in defaults
     off = render({})
     assert not any("collector" in name for _, name in off)
     assert "NATS_COLLECTOR_PASSWORD" not in off["Secret", "tod-secrets"]["stringData"]
@@ -71,6 +73,7 @@ def check_collector():
         "bindAddress": "192.0.2.5",
         "sourceCIDRs": ["198.51.100.0/24"],
     }
+    render({"collector": {k: v for k, v in options.items() if k != "password"}}, "collector.password")
     for field, invalid in (
         ("password", ""),
         ("password", "synthetic-api"),
