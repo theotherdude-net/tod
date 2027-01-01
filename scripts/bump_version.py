@@ -33,8 +33,11 @@ RELEASE_PATTERN = r"(\d+\.\d+\.\d+(?:-rc\.[1-9][0-9]*)?)"
 class Location:
     """One place in the repo that hard-codes the version string."""
 
-    def __init__(self, path: str, pattern: str, description: str):
+    def __init__(
+        self, path: str, pattern: str, description: str, *, separator: str = "."
+    ):
         self.path = REPO_ROOT / path
+        self.separator = separator
         # `pattern` must contain exactly one capture group around the version.
         self.regex = re.compile(pattern)
         self.description = description
@@ -48,13 +51,15 @@ class Location:
                 f"{self.description!r}, found {len(matches)} — the file format may "
                 f"have changed; update the pattern in scripts/bump_version.py"
             )
-        return matches[0]
+        return matches[0].replace(self.separator, ".")
 
     def bump(self, new_version: str) -> tuple[str, str]:
         text = self.path.read_text()
         old = self.current()
+        source = old.replace(".", self.separator)
+        target = new_version.replace(".", self.separator)
         new_text, count = self.regex.subn(
-            lambda m: m.group(0).replace(old, new_version), text
+            lambda m: m.group(0).replace(source, target), text
         )
         if count != 1:
             raise SystemExit(
@@ -141,6 +146,33 @@ LOCATIONS = [
         "BSL license header",
     ),
 ]
+
+# Explorer reads both the numeric resource and its display strings.
+# Keep the fourth Windows component at zero, including in the assembly manifest.
+WINDOWS_SETUP = "remote-agent/installer/windows"
+LOCATIONS.append(
+    Location(
+        f"{WINDOWS_SETUP}/setup.manifest",
+        r'<assemblyIdentity [^>]*name="TheOtherDude\.AgentSetup" [^>]*version="(\d+\.\d+\.\d+)\.0"',
+        "Windows installer assembly version",
+    )
+)
+for field in ("File", "Product"):
+    LOCATIONS.extend(
+        [
+            Location(
+                f"{WINDOWS_SETUP}/setup.rc",
+                rf"(?m)^{field.upper()}VERSION (\d+,\d+,\d+),0$",
+                f"Windows installer numeric {field}Version",
+                separator=",",
+            ),
+            Location(
+                f"{WINDOWS_SETUP}/setup.rc",
+                rf'VALUE "{field}Version", "(\d+\.\d+\.\d+)\\0"',
+                f"Windows installer {field}Version string",
+            ),
+        ]
+    )
 
 # Check the status table independently of the JSON-LD version.
 LOCATIONS.append(
