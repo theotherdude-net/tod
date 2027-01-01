@@ -29,15 +29,27 @@ Upgrades run over SSH and verify the router against the host key pinned for it o
 
 RouterOS 7.25 accepts about ten SSH logins a minute, counted for the whole router, and answers any more with "permission denied" even when the password is right (measured on 7.25.3). TOD therefore tries a refused login again after 10 seconds and after another 20. A scheduled backup whose login is refused tries again an hour later. If a router reports refused logins while its password is correct, look in its log for other programs or a password scan reaching SSH.
 
-Backups and firmware operations use the device's configured **SSH Port** (default 22). A device that disables SSH password authentication needs a stored private key with its matching public key installed on the RouterOS account.
+Backups and firmware jobs use the device’s **SSH Port** (default `22`). Keep the RouterOS API login for polling. Check that the SSH account can export configuration, create and download a binary backup, read the package inventory, upload over SFTP and reboot.
 
-SSH key profiles are currently configured through the authenticated API:
+### Set up an SSH key in V10.0.1
 
-1. Create a profile with `POST /api/tenants/{tenant_id}/credential-profiles`: set `name`, `credential_type: "ssh_key"`, `username` and `private_key`. The key must be in OpenSSH format. Supply `key_passphrase` if it is encrypted. A `password` is optional and provides a fallback if the key is rejected; omit it for key-only authentication.
-2. Attach the returned profile ID using `PUT /api/tenants/{tenant_id}/devices/{device_id}` with `{"credential_profile_id": "<profile-id>"}`. The profile must belong to the same organization. Leave existing inline RouterOS API credentials in place; the binary API does not authenticate with SSH keys.
-3. Ensure that account can export configuration, create/download a binary backup, read package inventory, upload over SFTP and reboot. Then start the upgrade from Firmware.
+1. Install the public key on the router for the SSH user. See [Set up a RouterOS SSH key](10/devices.md#set-up-a-routeros-ssh-key).
+2. As an administrator, open **Settings → Device credentials → New device credential** and set **Type** to **SSH key**. Operators can choose **New SSH key** in **Edit device**. Enter the SSH username and import the OpenSSH private key. Enter the key passphrase if needed. Verify the saved fingerprint against your public key.
+3. On the device, open **More actions → Edit device**. Select the key under **SSH key** and choose **Save Changes**.
+4. Choose **Configure → Backups and restore → Back up now**. Verify a new successful backup before scheduling an upgrade. A failed mandatory pre-upgrade backup stops the job.
 
-For SSH, TOD prefers an explicit device key, then the attached profile's key, then device/profile password credentials. Each username and its key/password remain together. The API host's SSH agent and default keys are not used. Keys are encrypted at rest with OpenBao Transit; an upload passphrase is used to decrypt the key and is not retained. Mandatory pre-upgrade backup failure stops the job; SSH errors identify the port/credential configuration to check.
+The key fingerprint identifies the login. **Pinned identity** identifies the router. Changing the login leaves the host key check in place.
+
+### Manage keys through the API
+
+Use an authenticated operator or administrator session in the device’s organization. These assignment fields require V10.0.1. V10.0.0 does not have a separate SSH selector.
+
+- **Create.** Send `POST /api/tenants/{tenant_id}/credential-profiles` with `name`, `credential_type` set to `ssh_key`, `username` and `private_key` in OpenSSH format. Supply `key_passphrase` for a protected key. Omit `password` for key-only login. The response includes `id` and `ssh_public_key_fingerprint`.
+- **Assign.** Send `PUT /api/tenants/{tenant_id}/devices/{device_id}` with `{"ssh_credential_profile_id": "<profile-id>"}`. Keep `credential_profile_id` for the polling login. On creation, include the normal RouterOS login or polling profile alongside the SSH key.
+- **Detach.** Send `{"ssh_credential_profile_id": null}` to the same device endpoint to use the RouterOS login again. Omitting this field leaves the assignment unchanged.
+- **Replace.** Send `PUT /api/tenants/{tenant_id}/credential-profiles/{profile_id}` with the new SSH username, private key and any passphrase or fallback password. Send just `name`, `description` or both to edit the label without replacing the login.
+
+TOD encrypts the private key with OpenBao Transit and discards the import passphrase. An assigned key can fall back only to a password saved with that SSH user, and only if the [router’s SSH policy](https://manual.mikrotik.com/docs/management-tools/ssh/) allows it. The API host’s default keys and SSH agent are never used.
 
 ## Production cache mount
 

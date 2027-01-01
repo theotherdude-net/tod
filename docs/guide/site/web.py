@@ -44,6 +44,19 @@ SECTIONS = {
         "updating": "install-and-upgrade",
         "monitoring-optional": "system-health",
     },
+    "devices": {
+        "before-you-add-a-credential-profile": "credentials",
+        "save-a-device-login": "credentials",
+        "set-up-a-routeros-ssh-key": "credentials",
+        "prepare-the-router": "credentials",
+        "save-and-assign-the-key": "credentials",
+        "replace-or-detach-a-key": "credentials",
+    },
+    "firmware": {
+        "ssh-authentication": "credentials",
+        "set-up-an-ssh-key-in-v1001": "credentials",
+        "manage-keys-through-the-api": "credentials",
+    },
     "dude-import": {"import-a-full-the-dude-database": "dude-import"},
     "user-guide": {
         "first-login": "sign-in",
@@ -53,7 +66,10 @@ SECTIONS = {
         "system-health-915": "system-health",
         "fleet-health": "fleet-health",
     },
-    "configuration": {"adaptive-polling-in-916": "fleet-health"},
+    "configuration": {
+        "adaptive-polling-in-916": "fleet-health",
+        "ssh-authentication-and-ports": "credentials",
+    },
 }
 DIRECT = {
     "authentication": "sign-in",
@@ -136,12 +152,7 @@ def operator_tasks(checkout):
                 "or use Open Dude export in The Dude import for a supported database.",
             ).replace("2. Build the terminal tool", "2. For CSV only, build the terminal tool")
         elif slug == "upgrade":
-            body = re.sub(
-                r"^3\. Rehearse on an isolated copy\..*?$",
-                "3. Rehearse on an isolated copy with the verified V10 source and matching images. Follow the storage migration for older installations. Confirm the current database revision. For an installation at schema 086, stop old writers and run the documented migration through schema 087 before starting the API and poller. Preserve volumes and identity.",
-                body,
-                flags=re.M,
-            )
+            body = body.replace(f"verified v{release} sources", "verified V10 sources")
         elif slug in ("nginx", "caddy", "traefik", "apache", "haproxy"):
             prefix = "https://github.com/theotherdude-net/tod/blob/v" + release + "/"
             example = re.search(re.escape(prefix) + r"(infrastructure/reverse-proxy-examples/\S+)", body)

@@ -456,7 +456,7 @@
     'review-install':'edit setup|cancel installation',https:'https|test https|https certificate',
     deployment:'check services|verify server|ports|firewall ports|network ports|requirements for deployment|retry setup',
     checks:'service checks|check targets|check_targets|certificate expiry|tcp check',
-    credentials:'snmp v3|snmp v2c|snmp credentials',
+    credentials:'snmp v3|snmp v2c|snmp credentials|device credentials|ssh key|ssh keys|ssh key profile|ssh key profiles|private key|import private key|replace ssh key|ssh key for backups|routeros ssh key|openssh',
     'remote-telemetry':'remote syslog|remote collector|remote telemetry',
     'first-password':'admin login|first_admin_password', 'review-block':'routeros commands|wireguard commands',
     'copy-own':'copy commands', paste:'paste|winbox terminal',

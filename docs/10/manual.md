@@ -15,7 +15,7 @@ Both need the optional collector. It is off by default.
 
 | Page | For | Covers |
 | --- | --- | --- |
-| [Add and organize devices](devices.md) | Operators and organization administrators | Device credentials, adding one RouterOS or SNMP device, adding many, sites, deleting a device |
+| [Add and organize devices](devices.md) | Operators and organization administrators | Device credentials, [RouterOS SSH keys](devices.md#set-up-a-routeros-ssh-key), adding devices, sites and deletion |
 | [Get alerted](alerts.md) | Operators | Notification channels, alert rules, working through alerts, maintenance windows |
 | [Work through an incident](incidents.md) | Everyone who answers alerts | What happened, who is affected, what changed and what helped before |
 | [Link health](link-health.md) | Operators | Which interfaces of a device are flapping, collecting errors or running slow, and the alert rules for them |
@@ -28,12 +28,12 @@ Version 10 renamed five things on screen. The API, its paths and its field names
 | On screen | In the API |
 | --- | --- |
 | TOD API keys | `api-keys` |
-| Device credentials | `credential-profiles`, `credential_profile_id` |
+| Device credentials | `credential-profiles`, `credential_profile_id` for polling and `ssh_credential_profile_id` for SSH in V10.0.1 |
 | SNMP collection templates | `snmp-profiles` |
 | Remote pollers | `agents`. The program you install is still called the agent, and so are its command and files. |
 | Connected services | The page's address is still `/integrations` |
 
-Some forms, such as **Add Device**, still say "credential profile" and "SNMP profile" for the same things.
+In **Add Device**, choose **Use a device credential** for polling. The optional **SSH key** selects the login used by the browser SSH terminal and device jobs.
 
 ## For the system administrator
 

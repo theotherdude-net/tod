@@ -88,8 +88,11 @@
 <main id="main">
 <article class="prose">
 <h1 id="the-other-dude-v10">The Other Dude V10</h1>
-<details class="toc"><summary>On this page</summary><ul><li><a href="#sign-in-and-recovery">Sign-in and recovery</a></li><li><a href="#devices-and-operations">Devices and operations</a></li><li><a href="#before-you-upgrade">Before you upgrade</a></li><li><a href="#what-is-new">What is new</a></li><li><a href="#what-changed">What changed</a></li><li><a href="#known-limits">Known limits</a></li><li><a href="#licensing">Licensing</a></li></ul></details>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#v1001-device-ssh-keys">V10.0.1 device SSH keys</a></li><li><a href="#sign-in-and-recovery">Sign-in and recovery</a></li><li><a href="#devices-and-operations">Devices and operations</a></li><li><a href="#before-you-upgrade">Before you upgrade</a></li><li><a href="#what-is-new">What is new</a></li><li><a href="#what-changed">What changed</a></li><li><a href="#known-limits">Known limits</a></li><li><a href="#licensing">Licensing</a></li></ul></details>
 <p>For a new installation, <a href="quickstart.html#install">verify the source archive</a>, extract it and run <code>python3 setup.<wbr>py</code>. Choose <strong>Customize → Build from source</strong> to build locally. After setup, check the version under <strong>Account → About</strong>. For an existing installation, start with <a href="#before-you-upgrade">Before you upgrade</a>.</p>
+<h2 id="v1001-device-ssh-keys">V10.0.1 device SSH keys</h2>
+<p>Import an OpenSSH key under <strong>Settings → Device credentials</strong> or choose <strong>New SSH key</strong> while adding or editing a RouterOS device. Verify its fingerprint and choose which routers use it. Polling and WinBox keep their existing login. <a href="devices.html#set-up-a-routeros-ssh-key">Set up and rotate a key</a>.</p>
+<p>An existing V10.0.0 installation <a href="install-and-upgrade.html#update-v1000-in-place">updates in place</a>. Take a complete backup and allow a maintenance window for schema 088.</p>
 <h2 id="sign-in-and-recovery">Sign-in and recovery</h2>
 <ul>
 <li><strong>Optional MFA.</strong> Add a passkey under <strong>Settings → Your account → Manage passkeys</strong>. Administrators can require one for administrators and operators, or for everyone in their organization. <a href="install-and-upgrade.html#passkeys-and-recovery">Check HTTPS and recovery requirements</a> before enforcing a policy.</li>
@@ -109,7 +112,7 @@
 <p>Use an isolated copy for upgrade testing. Keep the original host and its volumes intact.</p>
 <ol>
 <li>Take a <a href="deployment.html#backup-and-restore">complete system backup</a> with your current release. Record the SHA-256 and test recovery.</li>
-<li>Follow <a href="deployment.html#updating">Updating</a> for your starting version. A fully migrated 9.15.4 installation can keep its storage. You do not need to install 9.16 first. A 9.16 test build at schema 067 uses the same migration job. Build the dependency images before the outage and verify schema <strong>087</strong> before starting the API and poller.</li>
+<li>Follow <a href="deployment.html#updating">Updating</a> for your starting version. A fully migrated 9.15.4 installation can keep its storage. You do not need to install 9.16 first. A 9.16 test build at schema 067 uses the same migration job. Build the dependency images before the outage. Verify the target schema before starting the API and poller. V10.0.0 uses <strong>087</strong> and V10.0.1 uses <strong>088</strong>.</li>
 <li>Look for devices with an address in <code>172.30.250.0/24</code>. TOD now <a href="install-and-upgrade.html#addresses-tod-now-refuses">reserves that network</a>.</li>
 <li>Tell people who never finished security setup. On an HTTPS installation they are asked to <a href="install-and-upgrade.html#sign-in-after-the-upgrade">finish it at sign-in</a> before they can do anything else.</li>
 <li>To roll back, restore your original version and its matching backup together. Changes since the backup will be lost. The <a href="install-and-upgrade.html#return-to-916-on-the-same-host">9.16 rollback procedure</a> applies only to a 9.16 source installation.</li>

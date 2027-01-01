@@ -152,13 +152,23 @@ Choose **Test HTTPS** to check the server’s view of that address. TOD verifies
 
 If the test fails, check the name and certificate chain, DNS from the API container, port 443, and the proxy route to the API. A login page, redirect or a different version of TOD will fail the check. There is no scheduled test, saved credential or background retry.
 
+## Update V10.0.0 in place
+
+V10.0.1 keeps your installation. You do not need to rerun `setup.py`, recreate organizations or add devices again.
+
+1. Verify a complete [server backup](https://theotherdude.net/docs/deployment.html#backup-and-restore) and rehearse recovery on a copy. Save the previous images, environment, volume locations and Compose project name.
+2. Follow [Updating](https://theotherdude.net/docs/deployment.html#updating) using the V10.0.1 source and matching images. Stop old writers in a maintenance window. Run the migration service and confirm it completes at schema 088 before starting the updated API, poller and frontend.
+3. Check sign-in, existing devices, history and a fresh polling result. If you use [device SSH keys](https://theotherdude.net/docs/devices.html#set-up-a-routeros-ssh-key), verify one by taking a new backup.
+
+The upgrade preserves existing RouterOS logins. New keys are optional. To roll back, restore the previous images, configuration and their matching backup together. Schema 087 cannot keep separate shared logins for polling and SSH on the same device.
+
 ## Upgrading from schema 086
 
-Back up the current installation, keep its volumes and follow [Updating](https://theotherdude.net/docs/deployment.html#updating). Stop the old writers and run the migration job through schema 087 before starting V10. Sign-in settings stay optional until someone enrolls or an administrator sets a policy. Check [passkeys and recovery](https://theotherdude.net/docs/install-and-upgrade.html#passkeys-and-recovery) before requiring enrollment.
+Back up the current installation, keep its volumes and follow [Updating](https://theotherdude.net/docs/deployment.html#updating). Stop the old writers. Run the migration job to the target schema before starting services. V10.0.0 uses schema 087 and V10.0.1 uses schema 088. Sign-in settings stay optional until someone enrolls or an administrator sets a policy. Check [passkeys and recovery](https://theotherdude.net/docs/install-and-upgrade.html#passkeys-and-recovery) before requiring enrollment.
 
 ## Upgrading from 9.15.4
 
-Rehearse on a copy first. Take a backup with 9.15.4, save its checksum and retain the original images and configuration. A fully migrated 9.15.4 installation can go directly to the TOD 10 migration job. Preserve the Compose project name, storage and credentials. Verify schema 087 before starting the new API and poller. Check device history and fresh readings after startup.
+Rehearse on a copy first. Take a backup with 9.15.4, save its checksum and retain the original images and configuration. A fully migrated 9.15.4 installation can go directly to the TOD 10 migration job. Preserve the Compose project name, storage and credentials. Verify the target schema before starting the new API and poller. Check device history and fresh readings after startup.
 
 If recovery is necessary, restore 9.15.4 and its own data together. The 9.16 example below uses a different backup and applies only to that version.
 
@@ -403,6 +413,12 @@ https://theotherdude.net/docs/release-notes.html
 
 For a new installation, [verify the source archive](https://theotherdude.net/docs/quickstart.html#install), extract it and run `python3 setup.py`. Choose **Customize → Build from source** to build locally. After setup, check the version under **Account → About**. For an existing installation, start with [Before you upgrade](https://theotherdude.net/docs/release-notes.html#before-you-upgrade).
 
+## V10.0.1 device SSH keys
+
+Import an OpenSSH key under **Settings → Device credentials** or choose **New SSH key** while adding or editing a RouterOS device. Verify its fingerprint and choose which routers use it. Polling and WinBox keep their existing login. [Set up and rotate a key](https://theotherdude.net/docs/devices.html#set-up-a-routeros-ssh-key).
+
+An existing V10.0.0 installation [updates in place](https://theotherdude.net/docs/install-and-upgrade.html#update-v1000-in-place). Take a complete backup and allow a maintenance window for schema 088.
+
 ## Sign-in and recovery
 
 - **Optional MFA.** Add a passkey under **Settings → Your account → Manage passkeys**. Administrators can require one for administrators and operators, or for everyone in their organization. [Check HTTPS and recovery requirements](https://theotherdude.net/docs/install-and-upgrade.html#passkeys-and-recovery) before enforcing a policy.
@@ -424,7 +440,7 @@ Version 10 shows what happened on a network, not only what is up or down. Router
 Use an isolated copy for upgrade testing. Keep the original host and its volumes intact.
 
 1. Take a [complete system backup](https://theotherdude.net/docs/deployment.html#backup-and-restore) with your current release. Record the SHA-256 and test recovery.
-2. Follow [Updating](https://theotherdude.net/docs/deployment.html#updating) for your starting version. A fully migrated 9.15.4 installation can keep its storage. You do not need to install 9.16 first. A 9.16 test build at schema 067 uses the same migration job. Build the dependency images before the outage and verify schema **087** before starting the API and poller.
+2. Follow [Updating](https://theotherdude.net/docs/deployment.html#updating) for your starting version. A fully migrated 9.15.4 installation can keep its storage. You do not need to install 9.16 first. A 9.16 test build at schema 067 uses the same migration job. Build the dependency images before the outage. Verify the target schema before starting the API and poller. V10.0.0 uses **087** and V10.0.1 uses **088**.
 3. Look for devices with an address in `172.30.250.0/24`. TOD now [reserves that network](https://theotherdude.net/docs/install-and-upgrade.html#addresses-tod-now-refuses).
 4. Tell people who never finished security setup. On an HTTPS installation they are asked to [finish it at sign-in](https://theotherdude.net/docs/install-and-upgrade.html#sign-in-after-the-upgrade) before they can do anything else.
 5. To roll back, restore your original version and its matching backup together. Changes since the backup will be lost. The [9.16 rollback procedure](https://theotherdude.net/docs/install-and-upgrade.html#return-to-916-on-the-same-host) applies only to a 9.16 source installation.
@@ -1021,7 +1037,22 @@ Neither returns a fixed value.
 
 ### Updating
 
-For a site at schema 086, take a full backup and keep the existing volumes and images. Stop the old application writers before running the V10 migration job. Verify schema 087 before starting the new services. Migration 087 adds passkeys, recovery codes and organization policy with enrollment optional by default. Once any of these tables contain records, downgrading is blocked to protect account access. See [passkeys and recovery](https://theotherdude.net/docs/install-and-upgrade.html#passkeys-and-recovery) before enabling MFA.
+#### V10.0.0 to V10.0.1
+
+Update in place during a maintenance window. Skip the new installation wizard. Keep your Compose project name, environment, secrets and existing volumes.
+
+1. Take a [complete backup](https://theotherdude.net/docs/deployment.html#backup-and-restore), verify its checksum and test recovery on an isolated copy. Keep the old images and configuration until verification is complete.
+2. Prepare matching V10.0.1 source, Compose files and images. Follow [application rollout](https://theotherdude.net/docs/deployment.html#application-rollout) using the target release tag throughout. Stop old application writers before migration.
+3. Run the migration service once. Confirm exit status zero and schema 088 before starting the updated API, poller and frontend. Schema 087 is the V10.0.0 starting point.
+4. Check **Settings → System health → Checks & diagnostics**, then verify sign-in, existing device history and fresh polling. Test one [RouterOS SSH key](https://theotherdude.net/docs/devices.html#set-up-a-routeros-ssh-key) with **Back up now**.
+
+Migration 088 separates SSH assignments from the polling login. A RouterOS device that previously referenced an SSH key in the polling field keeps that key for SSH. Check that it also has a working RouterOS API login. The migration preserves existing inline credentials.
+
+For rollback, restore the previous release with its own configuration and backup. A schema downgrade cannot preserve two distinct shared logins on one device and stops if both are assigned.
+
+#### Earlier installations
+
+For a site at schema 086, take a full backup and keep the existing volumes and images. Stop the old application writers before running the V10 migration job. Verify the target release’s schema before starting the new services. Migration 087 adds passkeys, recovery codes and organization policy with enrollment optional by default. Once any of these tables contain records, downgrading is blocked to protect account access. See [passkeys and recovery](https://theotherdude.net/docs/install-and-upgrade.html#passkeys-and-recovery) before enabling MFA.
 
 If you enabled the bundled Grafana service, [stop it and back up its data](https://theotherdude.net/docs/deployment.html#monitoring-optional) before replacing the old Compose files.
 
@@ -1029,7 +1060,7 @@ TOD requires working OpenBao Transit for every new Git-backed backup, including 
 
 Older Git history may contain plaintext if encryption previously failed. Upgrading does not rewrite it. Restrict access to the repository and its copies, encrypt their storage and review who had access. Rotate exposed credentials if needed. Rehearse recovery on an isolated router before depending on a backup.
 
-**From 9.12.4 through 9.15.4 with migrations complete**, back up the running installation and retain the old images and settings. Prepare the [matching dependency images](https://theotherdude.net/docs/deployment.html#dependency-images), update the source and Compose files, and check any image overrides. Keep the existing data volumes and credentials. A 9.15.4 installation does not need an intermediate 9.16 upgrade. Skip the storage migration and go directly to [application rollout](https://theotherdude.net/docs/deployment.html#application-rollout). The Compose migration service must complete, at the newest schema in the release, before the API and poller start. Confirm schema 087 and check the timeline of a known device. After rollout, check that the API and poller schedule only RouterOS devices and that SNMP metrics still arrive.
+**From 9.12.4 through 9.15.4 with migrations complete**, back up the running installation and retain the old images and settings. Prepare the [matching dependency images](https://theotherdude.net/docs/deployment.html#dependency-images), update the source and Compose files, and check any image overrides. Keep the existing data volumes and credentials. A 9.15.4 installation does not need an intermediate 9.16 upgrade. Skip the storage migration and go directly to [application rollout](https://theotherdude.net/docs/deployment.html#application-rollout). The Compose migration service must complete, at the newest schema in the release, before the API and poller start. Confirm the target schema and check the timeline of a known device. After rollout, check that the API and poller schedule only RouterOS devices and that SNMP metrics still arrive.
 
 Before upgrading to TOD 10, check that you have set `APP_BASE_URL` to the public frontend URL. The installer uses a built-in write-only token for optional diagnostics. No separate setup token is required.
 
@@ -1147,6 +1178,8 @@ Upgrades are manual in TOD 10. Back up the complete installation first, then upd
 
 During the maintenance window, stop the old API and poller after backing up. After pulling or building the images, run the migration service and confirm it exits successfully before bringing up the stack. Enable downstream polling only after completing the [WireGuard deployment steps](https://theotherdude.net/docs/downstream-monitoring.html#deployment).
 
+Use the target release tag for every command below. The examples use the version packaged with this guide. The V10.0.0 migration image stops at schema 087.
+
 If matching prebuilt images are available, use the same Compose and environment options as the installation. For the standard production layout, after the storage upgrades and recovery checks:
 
 ```bash
@@ -1171,7 +1204,7 @@ TOD_VERSION=10.0.0 docker compose -f docker-compose.yml -f docker-compose.prod.y
 
 #### Which schema the migration job reaches
 
-The migration job always runs to the newest schema in the release it was built from. This guide does not name a number, because the number changes with each release.
+The migration job always runs to the newest schema in the release it was built from. Check the target release before rollout. V10.0.0 ends at schema 087 and V10.0.1 ends at schema 088.
 
 - Before: the newest schema is the highest-numbered file in `backend/alembic/versions/` of the release source.
 - After: `SELECT version_num FROM alembic_version;` in the TOD database returns the schema the database is at. The two should match.
@@ -1295,7 +1328,7 @@ Revision 043 preserves historical alerts and resolves any duplicate active event
 
 Back up the installation before upgrading. Build matching application images and run the migration job, which runs to the newest schema in the release, before starting the API and poller. Earlier releases include migration 045, which adds upstream relationships, baseline and backup evidence to devices, and read access to the schema revision and poller heartbeat for the service role. Migration 046 adds saved Dude imports and 047 adds downstream VPN targets. Apply 048 and 049 for database permissions, 050 for certificate pins and 051 for observed SSH keys. Verify router identities on a trusted network during first use. Historical backup failures are not reconstructed.
 
-Open **System Health → Checks & diagnostics** as a system administrator. These checks also work without Prometheus. Review PostgreSQL, Redis, NATS, OpenBao health, the latest poller heartbeat (180 seconds), and Prometheus when configured. Database compatibility compares the current installation to the bundled PostgreSQL 17, TimescaleDB 2.32.3 and schema 087. A difference requires review. The check cannot certify an arbitrary future target.
+Open **System Health → Checks & diagnostics** as a system administrator. These checks also work without Prometheus. Review PostgreSQL, Redis, NATS, OpenBao health, the latest poller heartbeat (180 seconds), and Prometheus when configured. Database compatibility compares the installation to the bundled PostgreSQL 17, TimescaleDB 2.32.3 and the newest migration in the running release. A difference requires review. The check cannot certify an arbitrary future target.
 
 The API measures the Git backup filesystem and flags free space below 2 GiB or 10%. Check container build space, the database volume and other hosts separately. The backup check flags RouterOS devices without a Transit-protected backup within 48 hours or with a more recent failure. Verify the files separately in Fleet Health. These checks never perform an upgrade or take an installation backup.
 
@@ -1500,14 +1533,21 @@ Compose file; no reinstall or data-volume removal is required.
 
 ### SSH authentication and ports
 
-RouterOS devices expose an SSH Port setting (1–65535; default 22) in Add Device and
-Edit Device. Certificate deployment, SSH terminal and backend config backups use
-that port. SSH operations prefer a stored device key, then a key from the attached
-same-organization credential profile, then device/profile password credentials.
-An SSH key profile can be attached while retaining the device’s inline RouterOS API
-credentials for polling. Each username and its key/password stay together; credentials
-from different accounts are never combined.
-The firmware pre-upgrade backup remains mandatory.
+In **Add Device** or **Edit device**, set **SSH Port** to the port on the router
+(1–65535, default 22). The browser SSH terminal, configuration jobs, firmware
+upgrades and certificate uploads use this port.
+
+In V10.0.1, choose one of these options under **SSH key**.
+
+- **Use RouterOS login** uses the device’s existing login for SSH.
+- A [saved SSH key](https://theotherdude.net/docs/devices.html#set-up-a-routeros-ssh-key) uses its own username,
+  private key and optional fallback password. It takes precedence for SSH only.
+  TOD never combines that key with a different account’s password.
+
+Polling and WinBox keep the RouterOS login. The API uses `credential_profile_id`
+for a shared polling login and `ssh_credential_profile_id` for the SSH key.
+[Clear the SSH assignment](https://theotherdude.net/docs/firmware.html#manage-keys-through-the-api) to go back to
+the router login. A successful backup is still required before a firmware upgrade.
 
 ### Quick Add connection mode
 
@@ -1566,26 +1606,64 @@ Use this page to add a router or an SNMP device to TOD, add many at once, put de
 
 A super admin first selects the organization in the header.
 
-## Before you add: a credential profile
+## Save a device login
 
-A device credential is a saved sign-in that many devices share. The **Add Device** form still calls it a credential profile: it is the same thing. When the password changes you change it in one place. An SNMP device always needs one. A RouterOS device can use one, or a user name and password typed for that device alone.
+A device credential is a shared login for one organization. RouterOS polling needs a username and password. You can enter them on one device or save a shared login. An SNMP device always uses a saved credential.
 
-1. As an organization administrator, open **Settings → Device credentials** and choose **New device credential**.
-2. Choose the **Type**: **RouterOS**, **SNMP v2c** or **SNMP v3**.
-3. Give it a **Name** and fill in what the type asks for: user name and password, a community string, or the SNMP v3 security name, level and passphrases.
-4. Choose **Create device credential**.
+1. As an administrator, open **Settings → Device credentials → New device credential**.
+2. Choose **RouterOS** for a username and password, **SNMP v2c** for a community or **SNMP v3** for a security name, level and passphrases.
+3. Give the login a name and choose **Create device credential**. In **Add Device**, choose **Use a device credential** to reuse it on a router.
 
-Use an account on the router that can do only what you want TOD to do. A read-only account is enough for monitoring.
+## Set up a RouterOS SSH key
+
+V10.0.1 lets you give the browser SSH terminal and SSH jobs a separate login. Polling and WinBox keep the existing RouterOS login. Saving a key in TOD leaves the router configuration unchanged.
+
+### Prepare the router
+
+Use an OpenSSH key pair for a dedicated RouterOS user. Grant only the permissions needed for the work. A monitoring account may lack SSH, SFTP or backup permissions. Keep another administrator session open until you have tested the new login.
+
+If you need a new pair, run [ssh-keygen](https://man.openbsd.org/ssh-keygen) in a private directory on your workstation. Choose an unused filename and enter a passphrase when prompted.
+
+```sh
+ssh-keygen -t ed25519 -f tod-backup -C tod-backup
+```
+
+For an existing user named `tod-backup`, upload **only the public file** `tod-backup.pub` in WinBox **Files**. Open **New Terminal** on that router and run the following command with your own filename and username.
+
+```routeros
+/user/ssh-keys/import public-key-file=tod-backup.pub user=tod-backup
+```
+
+On your workstation, run `ssh-keygen -lf tod-backup.pub` and keep the SHA256 fingerprint for comparison. See MikroTik’s [user SSH keys](https://manual.mikrotik.com/docs/authentication-authorization-accounting/user/) for supported formats.
+
+### Save and assign the key
+
+1. As an administrator, select the organization. Open **Settings → Device credentials → New device credential**. Choose **SSH key** under **Type**.
+2. Give it a name and enter the **SSH username** on the router. Choose the matching OpenSSH private key file without `.pub`, or select **Paste private key** and include the first and last lines. The limit is 64 KiB.
+3. Enter the passphrase if the key is protected. TOD uses it once to unlock the key and encrypts the key with OpenBao Transit. The saved private key cannot be viewed or downloaded.
+4. Leave **Use a fallback password** off to test the key alone. Choose **Create device credential**. Compare the displayed fingerprint with the one from your workstation.
+5. Open the device and choose **More actions → Edit device**. Check **SSH Port**, select the saved **SSH key** and choose **Save Changes**. Operators can also choose **New SSH key** directly in **Add Device** or **Edit device**.
+6. In **Configure → Backups and restore**, choose **Back up now**. Confirm a new successful backup and a fresh polling result. If you only need shell access, open **SSH** and confirm the router identity.
+
+**Fallback password** uses the same SSH username. RouterOS normally refuses SSH passwords on accounts that have a key. Check the [RouterOS SSH policy](https://manual.mikrotik.com/docs/management-tools/ssh/) before relying on fallback.
+
+### Replace or detach a key
+
+- **Rename.** In **Settings → Device credentials**, choose **Edit**. Change the name or description and save. The key and fingerprint stay the same.
+- **Replace.** Check **Device assignments**. Install the new public key on each affected router first. Choose **Edit → Replace key**, enter the new login and choose **Replace SSH key**. Test each router with fallback off before removing the previous public key.
+- **Detach.** In **Edit device**, select **Use RouterOS login** under **SSH key** and save. Check that the RouterOS login allows the required SSH operation. An administrator can delete the shared key once no devices use it.
+
+The device’s [pinned host key](https://theotherdude.net/docs/devices.html#when-a-routers-key-changes) identifies the router. **Settings → Terminal access** registers your personal public key for the [TOD operator terminal](https://theotherdude.net/docs/remote-access.html#operator-terminal).
 
 ## Add one RouterOS device
 
 1. Open **Devices** and choose **Add Device**. The dialog asks "What are you adding?". Choose **A device by address**. The **RouterOS** tab is shown.
-2. Choose **Use credential profile** and select the profile, or enter a **Username** and **Password**.
+2. Choose **Use a device credential** and select the login, or enter a **Username** and **Password**.
 3. Enter the **IP Address**. **Display Name** is optional: TOD uses the router's own identity when it is blank.
 4. Leave **API Connection** on **TLS (automatic)** unless you have a reason to change it. See the table below.
-5. Choose **Add Device**.
+5. Leave **SSH key** on **Use RouterOS login** or [select a separate key](https://theotherdude.net/docs/devices.html#set-up-a-routeros-ssh-key). Choose **Add Device**.
 
-TOD tries the connection before it saves a RouterOS device.
+TOD checks the RouterOS connection before saving the device. Test SSH separately.
 
 | API Connection | What it does |
 | --- | --- |
@@ -1635,7 +1713,7 @@ Accepting needs the operator role and a signed-in person. No API key can do it. 
 For switches, radios and anything else that speaks SNMP and is not RouterOS.
 
 1. Choose **Add Device** and the **SNMP** tab.
-2. Select an SNMP credential profile. If the list is empty, create one first.
+2. Select an SNMP device credential. If the list is empty, create one first.
 3. Enter the IP address. The name is optional and defaults to the address.
 4. Optionally discover the device's interfaces and pick the ones to chart. If you skip discovery, the default SNMP profile is used. What TOD can say about the state of each interface is on the [link health](https://theotherdude.net/docs/link-health.html) page.
 5. Choose **Add Device**.
@@ -2084,6 +2162,8 @@ A device behind a WireGuard peer must first have its services forwarded. See [fo
 
 ## SSH in the browser
 
+In V10.0.1, open **More actions → Edit device** to check the **SSH key**. **Use RouterOS login** uses the router’s existing login. [Assign a separate SSH key](https://theotherdude.net/docs/devices.html#set-up-a-routeros-ssh-key) if the router requires one. WinBox continues to use the RouterOS login.
+
 1. Open the device and choose **SSH**.
 2. Work in the shell. TOD signs in with the credentials saved for the device.
 3. Log out cleanly, for example with `quit` on RouterOS. The terminal closes and you are back on the device page.
@@ -2114,6 +2194,8 @@ A session that is left open ends by itself: by default after 10 minutes without 
 The saved SSH account and the WinBox login can have different permissions on the router. A working SSH session does not prove that WinBox login is allowed.
 
 ## Operator terminal
+
+This key identifies you to TOD. Register your public key here and keep its private half on your workstation. The [router SSH key](https://theotherdude.net/docs/devices.html#set-up-a-routeros-ssh-key) is managed separately under **Device credentials**.
 
 The operator terminal is TOD in a text interface over SSH: devices, alerts, traffic charts, stored logs and flows, for one organization per login. It reads through the same permissions as the web app. It is a view of TOD, not a shell on a router.
 
@@ -2799,15 +2881,27 @@ Upgrades run over SSH and verify the router against the host key pinned for it o
 
 RouterOS 7.25 accepts about ten SSH logins a minute, counted for the whole router, and answers any more with "permission denied" even when the password is right (measured on 7.25.3). TOD therefore tries a refused login again after 10 seconds and after another 20. A scheduled backup whose login is refused tries again an hour later. If a router reports refused logins while its password is correct, look in its log for other programs or a password scan reaching SSH.
 
-Backups and firmware operations use the device's configured **SSH Port** (default 22). A device that disables SSH password authentication needs a stored private key with its matching public key installed on the RouterOS account.
+Backups and firmware jobs use the device’s **SSH Port** (default `22`). Keep the RouterOS API login for polling. Check that the SSH account can export configuration, create and download a binary backup, read the package inventory, upload over SFTP and reboot.
 
-SSH key profiles are currently configured through the authenticated API:
+### Set up an SSH key in V10.0.1
 
-1. Create a profile with `POST /api/tenants/{tenant_id}/credential-profiles`: set `name`, `credential_type: "ssh_key"`, `username` and `private_key`. The key must be in OpenSSH format. Supply `key_passphrase` if it is encrypted. A `password` is optional and provides a fallback if the key is rejected; omit it for key-only authentication.
-2. Attach the returned profile ID using `PUT /api/tenants/{tenant_id}/devices/{device_id}` with `{"credential_profile_id": "<profile-id>"}`. The profile must belong to the same organization. Leave existing inline RouterOS API credentials in place; the binary API does not authenticate with SSH keys.
-3. Ensure that account can export configuration, create/download a binary backup, read package inventory, upload over SFTP and reboot. Then start the upgrade from Firmware.
+1. Install the public key on the router for the SSH user. See [Set up a RouterOS SSH key](https://theotherdude.net/docs/devices.html#set-up-a-routeros-ssh-key).
+2. As an administrator, open **Settings → Device credentials → New device credential** and set **Type** to **SSH key**. Operators can choose **New SSH key** in **Edit device**. Enter the SSH username and import the OpenSSH private key. Enter the key passphrase if needed. Verify the saved fingerprint against your public key.
+3. On the device, open **More actions → Edit device**. Select the key under **SSH key** and choose **Save Changes**.
+4. Choose **Configure → Backups and restore → Back up now**. Verify a new successful backup before scheduling an upgrade. A failed mandatory pre-upgrade backup stops the job.
 
-For SSH, TOD prefers an explicit device key, then the attached profile's key, then device/profile password credentials. Each username and its key/password remain together. The API host's SSH agent and default keys are not used. Keys are encrypted at rest with OpenBao Transit; an upload passphrase is used to decrypt the key and is not retained. Mandatory pre-upgrade backup failure stops the job; SSH errors identify the port/credential configuration to check.
+The key fingerprint identifies the login. **Pinned identity** identifies the router. Changing the login leaves the host key check in place.
+
+### Manage keys through the API
+
+Use an authenticated operator or administrator session in the device’s organization. These assignment fields require V10.0.1. V10.0.0 does not have a separate SSH selector.
+
+- **Create.** Send `POST /api/tenants/{tenant_id}/credential-profiles` with `name`, `credential_type` set to `ssh_key`, `username` and `private_key` in OpenSSH format. Supply `key_passphrase` for a protected key. Omit `password` for key-only login. The response includes `id` and `ssh_public_key_fingerprint`.
+- **Assign.** Send `PUT /api/tenants/{tenant_id}/devices/{device_id}` with `{"ssh_credential_profile_id": "<profile-id>"}`. Keep `credential_profile_id` for the polling login. On creation, include the normal RouterOS login or polling profile alongside the SSH key.
+- **Detach.** Send `{"ssh_credential_profile_id": null}` to the same device endpoint to use the RouterOS login again. Omitting this field leaves the assignment unchanged.
+- **Replace.** Send `PUT /api/tenants/{tenant_id}/credential-profiles/{profile_id}` with the new SSH username, private key and any passphrase or fallback password. Send just `name`, `description` or both to edit the label without replacing the login.
+
+TOD encrypts the private key with OpenBao Transit and discards the import passphrase. An assigned key can fall back only to a password saved with that SSH user, and only if the [router’s SSH policy](https://manual.mikrotik.com/docs/management-tools/ssh/) allows it. The API host’s default keys and SSH agent are never used.
 
 ## Production cache mount
 

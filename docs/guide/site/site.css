@@ -268,8 +268,14 @@ figcaption {color:var(--muted);font-size:.925rem;margin:8px 0 0}
 .groups section {break-inside:avoid}
 .groups a,.related a,.article-bar a,.catalog a {color:var(--body);display:flex;align-items:center;gap:8px}
 .groups a,.related a {justify-content:space-between;min-height:44px;padding:9px 0;text-wrap:pretty;border-bottom:1px solid var(--line);font-size:1rem}
-.groups a .icon,.related a .icon {width:15px;color:var(--muted)}
-.groups a:hover,.groups a:hover .icon,.article-bar a:hover,.catalog a:hover {color:var(--accent)}
+/* A decorative chevron shared by the index and every related link. */
+@media screen {
+  .groups a::after,.related a::after {
+    content:"";flex:0 0 6px;height:6px;margin:0 6px 0 3px;
+    border:solid var(--muted);border-width:1.25px 1.25px 0 0;transform:rotate(45deg)
+  }
+}
+.groups a:hover,.article-bar a:hover,.catalog a:hover {color:var(--accent)}
 #home,.directory {scroll-margin-top:0}
 .manual-actions {display:flex;flex-wrap:wrap;gap:8px 18px;margin-inline-start:-8px}
 #theme-menu {text-align:left}

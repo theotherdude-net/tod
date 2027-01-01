@@ -552,7 +552,22 @@ Neither returns a fixed value.
 
 ### Updating
 
-For a site at schema 086, take a full backup and keep the existing volumes and images. Stop the old application writers before running the V10 migration job. Verify schema 087 before starting the new services. Migration 087 adds passkeys, recovery codes and organization policy with enrollment optional by default. Once any of these tables contain records, downgrading is blocked to protect account access. See [passkeys and recovery](10/install-and-upgrade.md#passkeys-and-recovery) before enabling MFA.
+#### V10.0.0 to V10.0.1
+
+Update in place during a maintenance window. Skip the new installation wizard. Keep your Compose project name, environment, secrets and existing volumes.
+
+1. Take a [complete backup](#backup-and-restore), verify its checksum and test recovery on an isolated copy. Keep the old images and configuration until verification is complete.
+2. Prepare matching V10.0.1 source, Compose files and images. Follow [application rollout](#application-rollout) using the target release tag throughout. Stop old application writers before migration.
+3. Run the migration service once. Confirm exit status zero and schema 088 before starting the updated API, poller and frontend. Schema 087 is the V10.0.0 starting point.
+4. Check **Settings → System health → Checks & diagnostics**, then verify sign-in, existing device history and fresh polling. Test one [RouterOS SSH key](10/devices.md#set-up-a-routeros-ssh-key) with **Back up now**.
+
+Migration 088 separates SSH assignments from the polling login. A RouterOS device that previously referenced an SSH key in the polling field keeps that key for SSH. Check that it also has a working RouterOS API login. The migration preserves existing inline credentials.
+
+For rollback, restore the previous release with its own configuration and backup. A schema downgrade cannot preserve two distinct shared logins on one device and stops if both are assigned.
+
+#### Earlier installations
+
+For a site at schema 086, take a full backup and keep the existing volumes and images. Stop the old application writers before running the V10 migration job. Verify the target release’s schema before starting the new services. Migration 087 adds passkeys, recovery codes and organization policy with enrollment optional by default. Once any of these tables contain records, downgrading is blocked to protect account access. See [passkeys and recovery](10/install-and-upgrade.md#passkeys-and-recovery) before enabling MFA.
 
 If you enabled the bundled Grafana service, [stop it and back up its data](#monitoring-optional) before replacing the old Compose files.
 
@@ -560,7 +575,7 @@ TOD requires working OpenBao Transit for every new Git-backed backup, including 
 
 Older Git history may contain plaintext if encryption previously failed. Upgrading does not rewrite it. Restrict access to the repository and its copies, encrypt their storage and review who had access. Rotate exposed credentials if needed. Rehearse recovery on an isolated router before depending on a backup.
 
-**From 9.12.4 through 9.15.4 with migrations complete**, back up the running installation and retain the old images and settings. Prepare the [matching dependency images](#dependency-images), update the source and Compose files, and check any image overrides. Keep the existing data volumes and credentials. A 9.15.4 installation does not need an intermediate 9.16 upgrade. Skip the storage migration and go directly to [application rollout](#application-rollout). The Compose migration service must complete, at the newest schema in the release, before the API and poller start. Confirm schema 087 and check the timeline of a known device. After rollout, check that the API and poller schedule only RouterOS devices and that SNMP metrics still arrive.
+**From 9.12.4 through 9.15.4 with migrations complete**, back up the running installation and retain the old images and settings. Prepare the [matching dependency images](#dependency-images), update the source and Compose files, and check any image overrides. Keep the existing data volumes and credentials. A 9.15.4 installation does not need an intermediate 9.16 upgrade. Skip the storage migration and go directly to [application rollout](#application-rollout). The Compose migration service must complete, at the newest schema in the release, before the API and poller start. Confirm the target schema and check the timeline of a known device. After rollout, check that the API and poller schedule only RouterOS devices and that SNMP metrics still arrive.
 
 Before upgrading to TOD 10, check that you have set `APP_BASE_URL` to the public frontend URL. The installer uses a built-in write-only token for optional diagnostics. No separate setup token is required.
 
@@ -678,6 +693,8 @@ Upgrades are manual in TOD 10. Back up the complete installation first, then upd
 
 During the maintenance window, stop the old API and poller after backing up. After pulling or building the images, run the migration service and confirm it exits successfully before bringing up the stack. Enable downstream polling only after completing the [WireGuard deployment steps](9.15/README.md#deployment).
 
+Use the target release tag for every command below. The examples use the version packaged with this guide. The V10.0.0 migration image stops at schema 087.
+
 If matching prebuilt images are available, use the same Compose and environment options as the installation. For the standard production layout, after the storage upgrades and recovery checks:
 
 ```bash
@@ -702,7 +719,7 @@ TOD_VERSION=10.0.0 docker compose -f docker-compose.yml -f docker-compose.prod.y
 
 #### Which schema the migration job reaches
 
-The migration job always runs to the newest schema in the release it was built from. This guide does not name a number, because the number changes with each release.
+The migration job always runs to the newest schema in the release it was built from. Check the target release before rollout. V10.0.0 ends at schema 087 and V10.0.1 ends at schema 088.
 
 - Before: the newest schema is the highest-numbered file in `backend/alembic/versions/` of the release source.
 - After: `SELECT version_num FROM alembic_version;` in the TOD database returns the schema the database is at. The two should match.
@@ -826,7 +843,7 @@ Revision 043 preserves historical alerts and resolves any duplicate active event
 
 Back up the installation before upgrading. Build matching application images and run the migration job, which runs to the newest schema in the release, before starting the API and poller. Earlier releases include migration 045, which adds upstream relationships, baseline and backup evidence to devices, and read access to the schema revision and poller heartbeat for the service role. Migration 046 adds saved Dude imports and 047 adds downstream VPN targets. Apply 048 and 049 for database permissions, 050 for certificate pins and 051 for observed SSH keys. Verify router identities on a trusted network during first use. Historical backup failures are not reconstructed.
 
-Open **System Health → Checks & diagnostics** as a system administrator. These checks also work without Prometheus. Review PostgreSQL, Redis, NATS, OpenBao health, the latest poller heartbeat (180 seconds), and Prometheus when configured. Database compatibility compares the current installation to the bundled PostgreSQL 17, TimescaleDB 2.32.3 and schema 087. A difference requires review. The check cannot certify an arbitrary future target.
+Open **System Health → Checks & diagnostics** as a system administrator. These checks also work without Prometheus. Review PostgreSQL, Redis, NATS, OpenBao health, the latest poller heartbeat (180 seconds), and Prometheus when configured. Database compatibility compares the installation to the bundled PostgreSQL 17, TimescaleDB 2.32.3 and the newest migration in the running release. A difference requires review. The check cannot certify an arbitrary future target.
 
 The API measures the Git backup filesystem and flags free space below 2 GiB or 10%. Check container build space, the database volume and other hosts separately. The backup check flags RouterOS devices without a Transit-protected backup within 48 hours or with a more recent failure. Verify the files separately in Fleet Health. These checks never perform an upgrade or take an installation backup.
 

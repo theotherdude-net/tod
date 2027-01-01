@@ -466,7 +466,7 @@ def handbook_body(lines, uid):
             )
         elif key == "@":
             links = "".join(
-                f'<a href="#manual/{identifier(x)}">{ESC(TITLES[x])}{icon("right")}</a>'
+                f'<a href="#manual/{identifier(x)}">{ESC(TITLES[x])}</a>'
                 for x in line.split()[1:]
             )
             out.append(f'<nav class="related" aria-label="Related topics"><h2>Related topics</h2>{links}</nav>')
@@ -510,7 +510,7 @@ def manual():
                 title = ESC(TITLES[uid])
                 ref = f"#manual/{uid}"
                 menu.append(f'<a href="{ref}">{title}</a>')
-                block.append(f'<a href="{ref}"><span>{title}</span>{icon("right")}</a>')
+                block.append(f'<a href="{ref}"><span>{title}</span></a>')
                 content = handbook_body(pages[uid], uid)
                 if args.web_aliases:
                     WEB_TASKS[uid] = (TITLES[uid], name, content)

@@ -92,6 +92,11 @@ const cases = {
   'add device': 'manual/devices',
   'browser winbox': 'manual/remote-access',
   SSH: 'manual/remote-access',
+  'SSH key': 'manual/credentials',
+  'SSH key profile': 'manual/credentials',
+  'import private key': 'manual/credentials',
+  'replace SSH key': 'manual/credentials',
+  'SSH key for backups': 'manual/credentials',
   'routeros commands': 'review-block',
   paste: 'paste',
   'copy commands': 'copy-own',
@@ -208,7 +213,7 @@ async function go() {
     console.log(labels.total, 'exact title lookups,', labels.bad.length, 'misroutes', labels.bad.slice(0, 5))
     assert.equal(labels.total, 112)
     assert.deepEqual(labels.bad, [])
-    assert.equal(records.length, 142)
+    assert.equal(records.length, 147)
     assert.equal(
       records.filter((r) => !r.results).length,
       0,

@@ -10,26 +10,64 @@ Use this page to add a router or an SNMP device to TOD, add many at once, put de
 
 A super admin first selects the organization in the header.
 
-## Before you add: a credential profile
+## Save a device login
 
-A device credential is a saved sign-in that many devices share. The **Add Device** form still calls it a credential profile: it is the same thing. When the password changes you change it in one place. An SNMP device always needs one. A RouterOS device can use one, or a user name and password typed for that device alone.
+A device credential is a shared login for one organization. RouterOS polling needs a username and password. You can enter them on one device or save a shared login. An SNMP device always uses a saved credential.
 
-1. As an organization administrator, open **Settings → Device credentials** and choose **New device credential**.
-2. Choose the **Type**: **RouterOS**, **SNMP v2c** or **SNMP v3**.
-3. Give it a **Name** and fill in what the type asks for: user name and password, a community string, or the SNMP v3 security name, level and passphrases.
-4. Choose **Create device credential**.
+1. As an administrator, open **Settings → Device credentials → New device credential**.
+2. Choose **RouterOS** for a username and password, **SNMP v2c** for a community or **SNMP v3** for a security name, level and passphrases.
+3. Give the login a name and choose **Create device credential**. In **Add Device**, choose **Use a device credential** to reuse it on a router.
 
-Use an account on the router that can do only what you want TOD to do. A read-only account is enough for monitoring.
+## Set up a RouterOS SSH key
+
+V10.0.1 lets you give the browser SSH terminal and SSH jobs a separate login. Polling and WinBox keep the existing RouterOS login. Saving a key in TOD leaves the router configuration unchanged.
+
+### Prepare the router
+
+Use an OpenSSH key pair for a dedicated RouterOS user. Grant only the permissions needed for the work. A monitoring account may lack SSH, SFTP or backup permissions. Keep another administrator session open until you have tested the new login.
+
+If you need a new pair, run [ssh-keygen](https://man.openbsd.org/ssh-keygen) in a private directory on your workstation. Choose an unused filename and enter a passphrase when prompted.
+
+```sh
+ssh-keygen -t ed25519 -f tod-backup -C tod-backup
+```
+
+For an existing user named `tod-backup`, upload **only the public file** `tod-backup.pub` in WinBox **Files**. Open **New Terminal** on that router and run the following command with your own filename and username.
+
+```routeros
+/user/ssh-keys/import public-key-file=tod-backup.pub user=tod-backup
+```
+
+On your workstation, run `ssh-keygen -lf tod-backup.pub` and keep the SHA256 fingerprint for comparison. See MikroTik’s [user SSH keys](https://manual.mikrotik.com/docs/authentication-authorization-accounting/user/) for supported formats.
+
+### Save and assign the key
+
+1. As an administrator, select the organization. Open **Settings → Device credentials → New device credential**. Choose **SSH key** under **Type**.
+2. Give it a name and enter the **SSH username** on the router. Choose the matching OpenSSH private key file without `.pub`, or select **Paste private key** and include the first and last lines. The limit is 64 KiB.
+3. Enter the passphrase if the key is protected. TOD uses it once to unlock the key and encrypts the key with OpenBao Transit. The saved private key cannot be viewed or downloaded.
+4. Leave **Use a fallback password** off to test the key alone. Choose **Create device credential**. Compare the displayed fingerprint with the one from your workstation.
+5. Open the device and choose **More actions → Edit device**. Check **SSH Port**, select the saved **SSH key** and choose **Save Changes**. Operators can also choose **New SSH key** directly in **Add Device** or **Edit device**.
+6. In **Configure → Backups and restore**, choose **Back up now**. Confirm a new successful backup and a fresh polling result. If you only need shell access, open **SSH** and confirm the router identity.
+
+**Fallback password** uses the same SSH username. RouterOS normally refuses SSH passwords on accounts that have a key. Check the [RouterOS SSH policy](https://manual.mikrotik.com/docs/management-tools/ssh/) before relying on fallback.
+
+### Replace or detach a key
+
+- **Rename.** In **Settings → Device credentials**, choose **Edit**. Change the name or description and save. The key and fingerprint stay the same.
+- **Replace.** Check **Device assignments**. Install the new public key on each affected router first. Choose **Edit → Replace key**, enter the new login and choose **Replace SSH key**. Test each router with fallback off before removing the previous public key.
+- **Detach.** In **Edit device**, select **Use RouterOS login** under **SSH key** and save. Check that the RouterOS login allows the required SSH operation. An administrator can delete the shared key once no devices use it.
+
+The device’s [pinned host key](#when-a-routers-key-changes) identifies the router. **Settings → Terminal access** registers your personal public key for the [TOD operator terminal](remote-access.md#operator-terminal).
 
 ## Add one RouterOS device
 
 1. Open **Devices** and choose **Add Device**. The dialog asks "What are you adding?". Choose **A device by address**. The **RouterOS** tab is shown.
-2. Choose **Use credential profile** and select the profile, or enter a **Username** and **Password**.
+2. Choose **Use a device credential** and select the login, or enter a **Username** and **Password**.
 3. Enter the **IP Address**. **Display Name** is optional: TOD uses the router's own identity when it is blank.
 4. Leave **API Connection** on **TLS (automatic)** unless you have a reason to change it. See the table below.
-5. Choose **Add Device**.
+5. Leave **SSH key** on **Use RouterOS login** or [select a separate key](#set-up-a-routeros-ssh-key). Choose **Add Device**.
 
-TOD tries the connection before it saves a RouterOS device.
+TOD checks the RouterOS connection before saving the device. Test SSH separately.
 
 | API Connection | What it does |
 | --- | --- |
@@ -79,7 +117,7 @@ Accepting needs the operator role and a signed-in person. No API key can do it. 
 For switches, radios and anything else that speaks SNMP and is not RouterOS.
 
 1. Choose **Add Device** and the **SNMP** tab.
-2. Select an SNMP credential profile. If the list is empty, create one first.
+2. Select an SNMP device credential. If the list is empty, create one first.
 3. Enter the IP address. The name is optional and defaults to the address.
 4. Optionally discover the device's interfaces and pick the ones to chart. If you skip discovery, the default SNMP profile is used. What TOD can say about the state of each interface is on the [link health](link-health.md) page.
 5. Choose **Add Device**.

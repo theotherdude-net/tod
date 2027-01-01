@@ -46,13 +46,23 @@ Choose **Test HTTPS** to check the server’s view of that address. TOD verifies
 
 If the test fails, check the name and certificate chain, DNS from the API container, port 443, and the proxy route to the API. A login page, redirect or a different version of TOD will fail the check. There is no scheduled test, saved credential or background retry.
 
+## Update V10.0.0 in place
+
+V10.0.1 keeps your installation. You do not need to rerun `setup.py`, recreate organizations or add devices again.
+
+1. Verify a complete [server backup](../DEPLOYMENT.md#backup-and-restore) and rehearse recovery on a copy. Save the previous images, environment, volume locations and Compose project name.
+2. Follow [Updating](../DEPLOYMENT.md#updating) using the V10.0.1 source and matching images. Stop old writers in a maintenance window. Run the migration service and confirm it completes at schema 088 before starting the updated API, poller and frontend.
+3. Check sign-in, existing devices, history and a fresh polling result. If you use [device SSH keys](devices.md#set-up-a-routeros-ssh-key), verify one by taking a new backup.
+
+The upgrade preserves existing RouterOS logins. New keys are optional. To roll back, restore the previous images, configuration and their matching backup together. Schema 087 cannot keep separate shared logins for polling and SSH on the same device.
+
 ## Upgrading from schema 086
 
-Back up the current installation, keep its volumes and follow [Updating](../DEPLOYMENT.md#updating). Stop the old writers and run the migration job through schema 087 before starting V10. Sign-in settings stay optional until someone enrolls or an administrator sets a policy. Check [passkeys and recovery](#passkeys-and-recovery) before requiring enrollment.
+Back up the current installation, keep its volumes and follow [Updating](../DEPLOYMENT.md#updating). Stop the old writers. Run the migration job to the target schema before starting services. V10.0.0 uses schema 087 and V10.0.1 uses schema 088. Sign-in settings stay optional until someone enrolls or an administrator sets a policy. Check [passkeys and recovery](#passkeys-and-recovery) before requiring enrollment.
 
 ## Upgrading from 9.15.4
 
-Rehearse on a copy first. Take a backup with 9.15.4, save its checksum and retain the original images and configuration. A fully migrated 9.15.4 installation can go directly to the TOD 10 migration job. Preserve the Compose project name, storage and credentials. Verify schema 087 before starting the new API and poller. Check device history and fresh readings after startup.
+Rehearse on a copy first. Take a backup with 9.15.4, save its checksum and retain the original images and configuration. A fully migrated 9.15.4 installation can go directly to the TOD 10 migration job. Preserve the Compose project name, storage and credentials. Verify the target schema before starting the new API and poller. Check device history and fresh readings after startup.
 
 If recovery is necessary, restore 9.15.4 and its own data together. The 9.16 example below uses a different backup and applies only to that version.
 

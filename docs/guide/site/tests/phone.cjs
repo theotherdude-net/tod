@@ -25,6 +25,8 @@ async function check(browser, file, width, height) {
     const manual = p.locator('.topbar a[href="#manual"]')
     assert(await manual.isVisible(), 'Manual needs a direct link on the phone')
     if (!phone) {
+      await go('manual/credentials')
+      assert.equal(await p.locator('#topic-credentials details[open]').count(), 0)
       await go('manual/licensing')
       assert.equal(await p.locator('#topic-licensing details[open]').count(), 0)
       assert.equal(await p.locator('#topic-details').isVisible(), false)
@@ -80,6 +82,10 @@ async function check(browser, file, width, height) {
       ['phone', 'Add TOD to your home screen'],
       ['organizations', 'Manage customer sites'],
       ['collector', 'Add to an existing installation'],
+      ['credentials', 'How do I create a key pair?'],
+      ['credentials', 'Which file goes where?'],
+      ['credentials', 'Should I use a fallback password?'],
+      ['credentials', 'Change or remove a key'],
     ]) {
       await go('manual/' + topic)
       const body = p

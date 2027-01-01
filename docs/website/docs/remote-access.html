@@ -94,6 +94,7 @@
 <p>Opening SSH or WinBox on a device needs the operator role. An API key cannot open any of them: they need a signed-in person.</p>
 <p>A device behind a WireGuard peer must first have its services forwarded. See <a href="wireguard-services.html">forward services over WireGuard</a>.</p>
 <h2 id="ssh-in-the-browser">SSH in the browser</h2>
+<p>In V10.0.1, open <strong>More actions → Edit device</strong> to check the <strong>SSH key</strong>. <strong>Use RouterOS login</strong> uses the router’s existing login. <a href="devices.html#set-up-a-routeros-ssh-key">Assign a separate SSH key</a> if the router requires one. WinBox continues to use the RouterOS login.</p>
 <ol>
 <li>Open the device and choose <strong>SSH</strong>.</li>
 <li>Work in the shell. TOD signs in with the credentials saved for the device.</li>
@@ -114,6 +115,7 @@
 <p>A session that is left open ends by itself: by default after 10 minutes without activity, and after 2 hours in any case. Close sessions you are not using. Each one holds a connection to the router.</p>
 <p>The saved SSH account and the WinBox login can have different permissions on the router. A working SSH session does not prove that WinBox login is allowed.</p>
 <h2 id="operator-terminal">Operator terminal</h2>
+<p>This key identifies you to TOD. Register your public key here and keep its private half on your workstation. The <a href="devices.html#set-up-a-routeros-ssh-key">router SSH key</a> is managed separately under <strong>Device credentials</strong>.</p>
 <p>The operator terminal is TOD in a text interface over SSH: devices, alerts, traffic charts, stored logs and flows, for one organization per login. It reads through the same permissions as the web app. It is a view of TOD, not a shell on a router.</p>
 <h3 id="set-it-up">Set it up</h3>
 <ol>

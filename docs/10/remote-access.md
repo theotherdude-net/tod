@@ -14,6 +14,8 @@ A device behind a WireGuard peer must first have its services forwarded. See [fo
 
 ## SSH in the browser
 
+In V10.0.1, open **More actions → Edit device** to check the **SSH key**. **Use RouterOS login** uses the router’s existing login. [Assign a separate SSH key](devices.md#set-up-a-routeros-ssh-key) if the router requires one. WinBox continues to use the RouterOS login.
+
 1. Open the device and choose **SSH**.
 2. Work in the shell. TOD signs in with the credentials saved for the device.
 3. Log out cleanly, for example with `quit` on RouterOS. The terminal closes and you are back on the device page.
@@ -44,6 +46,8 @@ A session that is left open ends by itself: by default after 10 minutes without 
 The saved SSH account and the WinBox login can have different permissions on the router. A working SSH session does not prove that WinBox login is allowed.
 
 ## Operator terminal
+
+This key identifies you to TOD. Register your public key here and keep its private half on your workstation. The [router SSH key](devices.md#set-up-a-routeros-ssh-key) is managed separately under **Device credentials**.
 
 The operator terminal is TOD in a text interface over SSH: devices, alerts, traffic charts, stored logs and flows, for one organization per login. It reads through the same permissions as the web app. It is a view of TOD, not a shell on a router.
 

@@ -2,6 +2,12 @@
 
 For a new installation, [verify the source archive](../../QUICKSTART.md#install), extract it and run `python3 setup.py`. Choose **Customize → Build from source** to build locally. After setup, check the version under **Account → About**. For an existing installation, start with [Before you upgrade](#before-you-upgrade).
 
+## V10.0.1 device SSH keys
+
+Import an OpenSSH key under **Settings → Device credentials** or choose **New SSH key** while adding or editing a RouterOS device. Verify its fingerprint and choose which routers use it. Polling and WinBox keep their existing login. [Set up and rotate a key](devices.md#set-up-a-routeros-ssh-key).
+
+An existing V10.0.0 installation [updates in place](install-and-upgrade.md#update-v1000-in-place). Take a complete backup and allow a maintenance window for schema 088.
+
 ## Sign-in and recovery
 
 - **Optional MFA.** Add a passkey under **Settings → Your account → Manage passkeys**. Administrators can require one for administrators and operators, or for everyone in their organization. [Check HTTPS and recovery requirements](install-and-upgrade.md#passkeys-and-recovery) before enforcing a policy.
@@ -23,7 +29,7 @@ Version 10 shows what happened on a network, not only what is up or down. Router
 Use an isolated copy for upgrade testing. Keep the original host and its volumes intact.
 
 1. Take a [complete system backup](../DEPLOYMENT.md#backup-and-restore) with your current release. Record the SHA-256 and test recovery.
-2. Follow [Updating](../DEPLOYMENT.md#updating) for your starting version. A fully migrated 9.15.4 installation can keep its storage. You do not need to install 9.16 first. A 9.16 test build at schema 067 uses the same migration job. Build the dependency images before the outage and verify schema **087** before starting the API and poller.
+2. Follow [Updating](../DEPLOYMENT.md#updating) for your starting version. A fully migrated 9.15.4 installation can keep its storage. You do not need to install 9.16 first. A 9.16 test build at schema 067 uses the same migration job. Build the dependency images before the outage. Verify the target schema before starting the API and poller. V10.0.0 uses **087** and V10.0.1 uses **088**.
 3. Look for devices with an address in `172.30.250.0/24`. TOD now [reserves that network](install-and-upgrade.md#addresses-tod-now-refuses).
 4. Tell people who never finished security setup. On an HTTPS installation they are asked to [finish it at sign-in](install-and-upgrade.md#sign-in-after-the-upgrade) before they can do anything else.
 5. To roll back, restore your original version and its matching backup together. Changes since the backup will be lost. The [9.16 rollback procedure](install-and-upgrade.md#return-to-916-on-the-same-host) applies only to a 9.16 source installation.

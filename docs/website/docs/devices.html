@@ -88,28 +88,54 @@
 <main id="main">
 <article class="prose">
 <h1 id="add-and-organize-devices">Add and organize devices</h1>
-<details class="toc"><summary>On this page</summary><ul><li><a href="#before-you-add-a-credential-profile">Before you add: a credential profile</a></li><li><a href="#add-one-routeros-device">Add one RouterOS device</a></li><li><a href="#add-one-snmp-device">Add one SNMP device</a></li><li><a href="#what-add-device-offers">What "Add Device" offers</a></li><li><a href="#add-many-devices">Add many devices</a></li><li><a href="#open-a-routers-settings-from-the-map">Open a router’s settings from the map</a></li><li><a href="#read-the-topology-map">Read the topology map</a></li><li><a href="#put-devices-into-sites">Put devices into sites</a></li><li><a href="#delete-a-device">Delete a device</a></li><li><a href="#limits">Limits</a></li><li><a href="#api">API</a></li></ul></details>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#save-a-device-login">Save a device login</a></li><li><a href="#set-up-a-routeros-ssh-key">Set up a RouterOS SSH key</a></li><li><a href="#add-one-routeros-device">Add one RouterOS device</a></li><li><a href="#add-one-snmp-device">Add one SNMP device</a></li><li><a href="#what-add-device-offers">What "Add Device" offers</a></li><li><a href="#add-many-devices">Add many devices</a></li><li><a href="#open-a-routers-settings-from-the-map">Open a router’s settings from the map</a></li><li><a href="#read-the-topology-map">Read the topology map</a></li><li><a href="#put-devices-into-sites">Put devices into sites</a></li><li><a href="#delete-a-device">Delete a device</a></li><li><a href="#limits">Limits</a></li><li><a href="#api">API</a></li></ul></details>
 <p>Use this page to add a router or an SNMP device to TOD, add many at once, put devices into sites and remove one. Adding a device tells TOD where it is and how to sign in. Polling starts by itself afterwards.</p>
 <div class="table" tabindex="0"><table><thead><tr><th scope="col">You are</th><th scope="col">You can</th></tr></thead><tbody><tr><td>Viewer</td><td>See devices</td></tr><tr><td>Operator</td><td>Add devices, create sites, assign devices to sites, tag them</td></tr><tr><td>Organization administrator</td><td>Also manage device credentials, and delete devices and sites</td></tr></tbody></table></div>
 <p>A super admin first selects the organization in the header.</p>
-<h2 id="before-you-add-a-credential-profile">Before you add: a credential profile</h2>
-<p>A device credential is a saved sign-in that many devices share. The <strong>Add Device</strong> form still calls it a credential profile: it is the same thing. When the password changes you change it in one place. An SNMP device always needs one. A RouterOS device can use one, or a user name and password typed for that device alone.</p>
+<h2 id="save-a-device-login">Save a device login</h2>
+<p>A device credential is a shared login for one organization. RouterOS polling needs a username and password. You can enter them on one device or save a shared login. An SNMP device always uses a saved credential.</p>
 <ol>
-<li>As an organization administrator, open <strong>Settings → Device credentials</strong> and choose <strong>New device credential</strong>.</li>
-<li>Choose the <strong>Type</strong>: <strong>RouterOS</strong>, <strong>SNMP v2c</strong> or <strong>SNMP v3</strong>.</li>
-<li>Give it a <strong>Name</strong> and fill in what the type asks for: user name and password, a community string, or the SNMP v3 security name, level and passphrases.</li>
-<li>Choose <strong>Create device credential</strong>.</li>
+<li>As an administrator, open <strong>Settings → Device credentials → New device credential</strong>.</li>
+<li>Choose <strong>RouterOS</strong> for a username and password, <strong>SNMP v2c</strong> for a community or <strong>SNMP v3</strong> for a security name, level and passphrases.</li>
+<li>Give the login a name and choose <strong>Create device credential</strong>. In <strong>Add Device</strong>, choose <strong>Use a device credential</strong> to reuse it on a router.</li>
 </ol>
-<p>Use an account on the router that can do only what you want TOD to do. A read-only account is enough for monitoring.</p>
+<h2 id="set-up-a-routeros-ssh-key">Set up a RouterOS SSH key</h2>
+<p>V10.0.1 lets you give the browser SSH terminal and SSH jobs a separate login. Polling and WinBox keep the existing RouterOS login. Saving a key in TOD leaves the router configuration unchanged.</p>
+<h3 id="prepare-the-router">Prepare the router</h3>
+<p>Use an OpenSSH key pair for a dedicated RouterOS user. Grant only the permissions needed for the work. A monitoring account may lack SSH, SFTP or backup permissions. Keep another administrator session open until you have tested the new login.</p>
+<p>If you need a new pair, run <a href="https://man.openbsd.org/ssh-keygen">ssh-keygen</a> in a private directory on your workstation. Choose an unused filename and enter a passphrase when prompted.</p>
+<pre><code><span>ssh-keygen -t ed25519 -f tod-backup -C tod-backup
+</span></code></pre>
+<p>For an existing user named <code>tod-backup</code>, upload <strong>only the public file</strong> <code>tod-backup.<wbr>pub</code> in WinBox <strong>Files</strong>. Open <strong>New Terminal</strong> on that router and run the following command with your own filename and username.</p>
+<pre><code><span>/user/ssh-keys/import public-key-file=tod-backup.pub user=tod-backup
+</span></code></pre>
+<p>On your workstation, run <code>ssh-keygen -lf tod-backup.<wbr>pub</code> and keep the SHA256 fingerprint for comparison. See MikroTik’s <a href="https://manual.mikrotik.com/docs/authentication-authorization-accounting/user/">user SSH keys</a> for supported formats.</p>
+<h3 id="save-and-assign-the-key">Save and assign the key</h3>
+<ol>
+<li>As an administrator, select the organization. Open <strong>Settings → Device credentials → New device credential</strong>. Choose <strong>SSH key</strong> under <strong>Type</strong>.</li>
+<li>Give it a name and enter the <strong>SSH username</strong> on the router. Choose the matching OpenSSH private key file without <code>.pub</code>, or select <strong>Paste private key</strong> and include the first and last lines. The limit is 64 KiB.</li>
+<li>Enter the passphrase if the key is protected. TOD uses it once to unlock the key and encrypts the key with OpenBao Transit. The saved private key cannot be viewed or downloaded.</li>
+<li>Leave <strong>Use a fallback password</strong> off to test the key alone. Choose <strong>Create device credential</strong>. Compare the displayed fingerprint with the one from your workstation.</li>
+<li>Open the device and choose <strong>More actions → Edit device</strong>. Check <strong>SSH Port</strong>, select the saved <strong>SSH key</strong> and choose <strong>Save Changes</strong>. Operators can also choose <strong>New SSH key</strong> directly in <strong>Add Device</strong> or <strong>Edit device</strong>.</li>
+<li>In <strong>Configure → Backups and restore</strong>, choose <strong>Back up now</strong>. Confirm a new successful backup and a fresh polling result. If you only need shell access, open <strong>SSH</strong> and confirm the router identity.</li>
+</ol>
+<p><strong>Fallback password</strong> uses the same SSH username. RouterOS normally refuses SSH passwords on accounts that have a key. Check the <a href="https://manual.mikrotik.com/docs/management-tools/ssh/">RouterOS SSH policy</a> before relying on fallback.</p>
+<h3 id="replace-or-detach-a-key">Replace or detach a key</h3>
+<ul>
+<li><strong>Rename.</strong> In <strong>Settings → Device credentials</strong>, choose <strong>Edit</strong>. Change the name or description and save. The key and fingerprint stay the same.</li>
+<li><strong>Replace.</strong> Check <strong>Device assignments</strong>. Install the new public key on each affected router first. Choose <strong>Edit → Replace key</strong>, enter the new login and choose <strong>Replace SSH key</strong>. Test each router with fallback off before removing the previous public key.</li>
+<li><strong>Detach.</strong> In <strong>Edit device</strong>, select <strong>Use RouterOS login</strong> under <strong>SSH key</strong> and save. Check that the RouterOS login allows the required SSH operation. An administrator can delete the shared key once no devices use it.</li>
+</ul>
+<p>The device’s <a href="#when-a-routers-key-changes">pinned host key</a> identifies the router. <strong>Settings → Terminal access</strong> registers your personal public key for the <a href="remote-access.html#operator-terminal">TOD operator terminal</a>.</p>
 <h2 id="add-one-routeros-device">Add one RouterOS device</h2>
 <ol>
 <li>Open <strong>Devices</strong> and choose <strong>Add Device</strong>. The dialog asks "What are you adding?". Choose <strong>A device by address</strong>. The <strong>RouterOS</strong> tab is shown.</li>
-<li>Choose <strong>Use credential profile</strong> and select the profile, or enter a <strong>Username</strong> and <strong>Password</strong>.</li>
+<li>Choose <strong>Use a device credential</strong> and select the login, or enter a <strong>Username</strong> and <strong>Password</strong>.</li>
 <li>Enter the <strong>IP Address</strong>. <strong>Display Name</strong> is optional: TOD uses the router's own identity when it is blank.</li>
 <li>Leave <strong>API Connection</strong> on <strong>TLS (automatic)</strong> unless you have a reason to change it. See the table below.</li>
-<li>Choose <strong>Add Device</strong>.</li>
+<li>Leave <strong>SSH key</strong> on <strong>Use RouterOS login</strong> or <a href="#set-up-a-routeros-ssh-key">select a separate key</a>. Choose <strong>Add Device</strong>.</li>
 </ol>
-<p>TOD tries the connection before it saves a RouterOS device.</p>
+<p>TOD checks the RouterOS connection before saving the device. Test SSH separately.</p>
 <div class="table" tabindex="0"><table><thead><tr><th scope="col">API Connection</th><th scope="col">What it does</th></tr></thead><tbody><tr><td>TLS (automatic)</td><td>Checks the router's certificate against the configured CA, or remembers the router's key on first contact. If that key later changes, polling stops until someone accepts the new one.</td></tr><tr><td>TLS (skip certificate verification)</td><td>Encrypts, and checks nothing about who answers.</td></tr><tr><td>Plain API (unencrypted)</td><td>Uses the API port and sends the user name and password without encryption.</td></tr></tbody></table></div>
 <p>On an existing device, administrators can change <strong>TLS Mode</strong> in <strong>Details</strong>. Selecting <strong>Plain-Text</strong> opens a warning with <strong>Cancel</strong> focused. Press Escape to keep the current mode and return to the selector. Changing to plain text requires a separate confirmation with <strong>Enable Plain-Text</strong>.</p>
 <p><strong>Advanced ports</strong> holds the API port (8728), the TLS API port (8729) and the SSH port (22). Change them only if the router uses others. The TLS API service (<code>api-ssl</code>) must be enabled on the router.</p>
@@ -137,7 +163,7 @@
 <p>For switches, radios and anything else that speaks SNMP and is not RouterOS.</p>
 <ol>
 <li>Choose <strong>Add Device</strong> and the <strong>SNMP</strong> tab.</li>
-<li>Select an SNMP credential profile. If the list is empty, create one first.</li>
+<li>Select an SNMP device credential. If the list is empty, create one first.</li>
 <li>Enter the IP address. The name is optional and defaults to the address.</li>
 <li>Optionally discover the device's interfaces and pick the ones to chart. If you skip discovery, the default SNMP profile is used. What TOD can say about the state of each interface is on the <a href="link-health.html">link health</a> page.</li>
 <li>Choose <strong>Add Device</strong>.</li>

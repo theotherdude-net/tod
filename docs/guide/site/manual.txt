@@ -198,7 +198,7 @@ Select one organization. Open **Network → Devices → Table → Add Device**. 
 1. Review the settings. Choose **Add Device**.
 = Open the device. Check the system name, address and most recent readings.
 ++2 RouterOS settings
-Choose a credential profile or enter the router login. Keep **TLS (automatic)**. The router’s **api-ssl** service normally uses port `8729`. An administrator can [save a login](#manual/credentials) for reuse.
+Choose **Use a device credential** or enter the RouterOS login. Keep **TLS (automatic)**. The **api-ssl** service normally uses port `8729`. For backups and the SSH terminal, you can [assign a separate SSH key](#manual/credentials).
 +2 SNMP settings
 Select an SNMP v2c or v3 credential. Discover interfaces to choose which to chart or keep the default [collection template](#manual/snmp-templates).
 + Add several devices
@@ -235,7 +235,7 @@ The monitoring account in the installation guide can poll the router but cannot 
 + WinBox starts but the display stays blank
 Give TOD 30 seconds to retry, then choose **Reconnect**. If the display stays blank, ask the administrator to check the WinBox worker.
 + SSH reports an error
-SSH uses the device’s saved login. Confirm its permissions on the router. **Reconnect** opens a new shell after an interruption. **Close SSH** dismisses the terminal.
+Check the [assigned SSH key](#manual/credentials) or the RouterOS login if no key is selected. Verify SSH access for that user. **Reconnect** opens a new shell. **Close SSH** dismisses it.
 !end
 @ terminal https
 
@@ -483,7 +483,7 @@ Select the RouterOS device. Open **Device details → Configure → Backups and 
 1. As an administrator, open **Settings → Fleet health** to find missed backups across devices.
 = Confirm a successful capture in the timeline. Verify the files you need before changing the router.
 + A scheduled backup is missing
-Check for an active capture before starting a manual backup. A failed or timed-out capture can leave that scheduled minute empty.
+Check for an active capture before starting a manual backup. For a login failure, verify the [SSH key and username](#manual/credentials) and the router’s SSH port.
 If the API reports **Scheduled backup claim failed**, check Redis and clock synchronization across API workers. Each scheduled minute is independent. Keep upgrades outside the backup window.
 + Back up TOD itself
 A router backup covers the device. Keep a separate [server backup](#manual/server-backup) to recover TOD.
@@ -523,7 +523,7 @@ An upgrade can restart the router and interrupt devices behind it. Test one rout
 1. Read the confirmation, type the requested text and schedule.
 = After reconnection, review version and package checks. Verify fresh readings and downstream service.
 ++1 Confirm update permissions
-The router login needs backup, package, SFTP and reboot permissions. Check the time zone shown. Allow extra time beyond the maintenance window.
+The login used for SSH needs backup, package, SFTP and reboot permissions. Check the [SSH key and username](#manual/credentials) before scheduling. Confirm the time zone and allow time for recovery.
 + The upgrade stopped
 Review the job error, backup status, existing package files and prior jobs. Resolve scheduled package changes first. Some package layout changes require the RouterOS updater.
 !end
@@ -1015,18 +1015,35 @@ Inspect the downloaded bundle before sharing. Check free space on the Docker and
 !end
 @ deployment server-backup support
 
-## credentials | Save a device credential
-As an organization administrator, select the organization that owns the equipment.
-1. Open **Settings → Device credentials → New device credential**.
-1. Choose **RouterOS**, **SNMP v2c** or **SNMP v3**. Name the credential for its purpose.
-1. Enter the required login or SNMP details. Choose **Create device credential**.
-= The saved credential appears under **Shared device credentials** and can be selected in **Add Device**.
-++ Which fields do I need?
-RouterOS requires the device account and password. SNMP v2c uses a community. SNMP v3 uses the security name, level and applicable passphrases. Use an account limited to the required tasks.
-+ Replace a shared credential
-Review **Device assignments** first. Test the replacement with one device. Check fresh readings across every affected device before removing the previous credential.
+## credentials | Save a login or SSH key
+A shared device login belongs to one organization. Changing it affects every device that uses it.
+### Save a polling login
+1. As an administrator, open **Settings → Device credentials → New device credential**.
+1. Choose **RouterOS** for a username and password, **SNMP v2c** for a community or **SNMP v3** for a security name, level and passphrases.
+1. Name the login and choose **Create device credential**. Select it in **Add Device**.
+### Use an SSH key for RouterOS
+In V10.0.1, you can use a separate SSH key for the browser terminal, backups, configuration changes and upgrades. Keep the RouterOS login for polling and WinBox.
+1. Install the **public key** on the router for the SSH user. Keep a working administrator session open while you test.
+1. As an administrator, open **Settings → Device credentials → New device credential**. Set **Type** to **SSH key**. Enter a name and the **SSH username**.
+1. Choose the OpenSSH **private key** file or **Paste private key**. Enter its passphrase if needed. TOD uses it once and stores the key encrypted.
+1. Choose **Create device credential**. Compare the saved fingerprint with your public key.
+1. Open the router and choose **More actions → Edit device**. Select the **SSH key** and choose **Save Changes**. Operators can also choose **New SSH key** in **Add Device** or **Edit device**.
+= In **Configure → Backups and restore**, choose **Back up now**. Confirm a new successful backup and a fresh polling result.
+++ How do I create a key pair?
+If you need a new pair, open a terminal in a private folder on your workstation. Use a new filename and enter a passphrase when prompted.
+> ssh-keygen -t ed25519 -f tod-backup -C tod-backup
+Keep `tod-backup` private. The second file, `tod-backup.pub`, contains the public key.
+++ Which file goes where?
+For an existing RouterOS user named `tod-backup`, upload only `tod-backup.pub` in WinBox **Files**. In **New Terminal**, run the following command.
+> /user/ssh-keys/import public-key-file=tod-backup.pub user=tod-backup
+Use `ssh-keygen -lf tod-backup.pub` on your workstation to check the fingerprint. The file without `.pub` goes into TOD. **Settings → Terminal access** is for your own public key when signing in to TOD from a terminal.
+++ Should I use a fallback password?
+Leave it off for key-only access. A fallback uses the same SSH account. RouterOS normally refuses SSH passwords once that account has a key.
+++ Change or remove a key
+Check **Device assignments** before choosing **Edit → Replace key**. Install the new public key first. Leave fallback off while testing the new key. Verify each device before removing the old public key.
+To detach a key, edit the device and choose **Use RouterOS login**. Save and test again. You can delete a saved key after detaching it from every device.
 !end
-@ devices snmp-templates security
+@ devices scheduled-backups remote-access
 
 ## snmp-templates | Choose what to collect with SNMP
 Use a collection template for the readings and object identifiers a device supports. Keep device credentials separate.
@@ -1262,11 +1279,11 @@ Check that the key store started again and unsealed. Keep the last known good ar
 @ server-restore install-and-upgrade
 
 ## install-and-upgrade | Upgrade an existing installation
-Use the **Updating** section of `docs/DEPLOYMENT.md` from the matching V10 source package. The fresh setup wizard is for new hosts.
+If you already run V10, update in place. Keep your volumes, organization data and settings. Follow **Updating** in `docs/DEPLOYMENT.md` from the target release. Skip the fresh setup wizard.
 1. [Back up TOD](#manual/server-backup) with the running version. Rehearse on copies. Keep the previous files, data and environment together for rollback.
 1. Check **Settings → System health → Checks & diagnostics**. Prepare matching images, storage and environment settings.
-1. During the window, stop old writers. Finish storage migration and run the migration service before starting the new API and poller.
-= Check sign-in, older encrypted backups, fresh device readings, test notifications and any collector sources.
+1. Stop old writers during the maintenance window. Run the migration service. For V10.0.1, verify schema `088` before starting the matching API, poller and frontend.
+= Check sign-in, older encrypted backups, fresh readings, notifications and collectors. If you use a [device SSH key](#manual/credentials), verify it with a new backup.
 + Review the deployment environment
 In the new source directory, use `python3 scripts/upgrade_env.py .env.prod` on a protected copy before new Compose commands. Confirm the matching image tag, database URLs, broker settings, volume paths and project name.
 + Production migration example
@@ -1308,7 +1325,7 @@ Use the installation’s HTTPS address. Choose one organization.
 | 401 | Missing, expired or revoked key. |
 | 403 | Organization mismatch, missing scope or route reserved for a signed-in user. |
 + Names in the API
-Device credentials use `credential-profiles`, SNMP collection templates use `snmp-profiles` and remote pollers use `agents`. Interactive Swagger and ReDoc pages are available in development only.
+Device credentials use `credential-profiles`. V10.0.1 uses `ssh_credential_profile_id` for the SSH key and `credential_profile_id` for polling. SNMP collection templates use `snmp-profiles` and remote pollers use `agents`. Interactive Swagger and ReDoc pages are available in development only.
 !end
 @ api-keys local-agent
 

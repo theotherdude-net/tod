@@ -23,6 +23,14 @@ async function paper(page, scope, prompt, install = true) {
   assert.ok(!(await note.isVisible()))
 }
 exercise(async (page, url, file) => {
+  await page.goto(url + '#manual/credentials')
+  const related = page.locator('#topic-credentials .related a').first()
+  const chevron = () => related.evaluate((el) => getComputedStyle(el, '::after').content)
+  assert.ok(await related.isVisible())
+  assert.equal(await chevron(), '""')
+  await page.emulateMedia({ media: 'print' })
+  assert.equal(await chevron(), 'none', 'Printed page numbers need no arrow or trailing border')
+  await page.emulateMedia({ media: 'screen' })
   await page.goto(url + '#manual/agent-install')
   const topic = page.locator('#topic-agent-install')
   await topic.locator('summary').click()

@@ -195,14 +195,21 @@ Compose file; no reinstall or data-volume removal is required.
 
 ### SSH authentication and ports
 
-RouterOS devices expose an SSH Port setting (1–65535; default 22) in Add Device and
-Edit Device. Certificate deployment, SSH terminal and backend config backups use
-that port. SSH operations prefer a stored device key, then a key from the attached
-same-organization credential profile, then device/profile password credentials.
-An SSH key profile can be attached while retaining the device’s inline RouterOS API
-credentials for polling. Each username and its key/password stay together; credentials
-from different accounts are never combined.
-The firmware pre-upgrade backup remains mandatory.
+In **Add Device** or **Edit device**, set **SSH Port** to the port on the router
+(1–65535, default 22). The browser SSH terminal, configuration jobs, firmware
+upgrades and certificate uploads use this port.
+
+In V10.0.1, choose one of these options under **SSH key**.
+
+- **Use RouterOS login** uses the device’s existing login for SSH.
+- A [saved SSH key](10/devices.md#set-up-a-routeros-ssh-key) uses its own username,
+  private key and optional fallback password. It takes precedence for SSH only.
+  TOD never combines that key with a different account’s password.
+
+Polling and WinBox keep the RouterOS login. The API uses `credential_profile_id`
+for a shared polling login and `ssh_credential_profile_id` for the SSH key.
+[Clear the SSH assignment](FIRMWARE.md#manage-keys-through-the-api) to go back to
+the router login. A successful backup is still required before a firmware upgrade.
 
 ### Quick Add connection mode
 

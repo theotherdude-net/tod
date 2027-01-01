@@ -144,14 +144,20 @@ when upgrading. PostgreSQL's connection limit is applied at every container star
 including existing data directories. Recreate the database container with the updated
 Compose file; no reinstall or data-volume removal is required.</p>
 <h3 id="ssh-authentication-and-ports">SSH authentication and ports</h3>
-<p>RouterOS devices expose an SSH Port setting (1–65535; default 22) in Add Device and
-Edit Device. Certificate deployment, SSH terminal and backend config backups use
-that port. SSH operations prefer a stored device key, then a key from the attached
-same-organization credential profile, then device/profile password credentials.
-An SSH key profile can be attached while retaining the device’s inline RouterOS API
-credentials for polling. Each username and its key/password stay together; credentials
-from different accounts are never combined.
-The firmware pre-upgrade backup remains mandatory.</p>
+<p>In <strong>Add Device</strong> or <strong>Edit device</strong>, set <strong>SSH Port</strong> to the port on the router
+(1–65535, default 22). The browser SSH terminal, configuration jobs, firmware
+upgrades and certificate uploads use this port.</p>
+<p>In V10.0.1, choose one of these options under <strong>SSH key</strong>.</p>
+<ul>
+<li><strong>Use RouterOS login</strong> uses the device’s existing login for SSH.</li>
+<li>A <a href="devices.html#set-up-a-routeros-ssh-key">saved SSH key</a> uses its own username,
+private key and optional fallback password. It takes precedence for SSH only.
+TOD never combines that key with a different account’s password.</li>
+</ul>
+<p>Polling and WinBox keep the RouterOS login. The API uses <code>credential_<wbr>profile_<wbr>id</code>
+for a shared polling login and <code>ssh_<wbr>credential_<wbr>profile_<wbr>id</code> for the SSH key.
+<a href="firmware.html#manage-keys-through-the-api">Clear the SSH assignment</a> to go back to
+the router login. A successful backup is still required before a firmware upgrade.</p>
 <h3 id="quick-add-connection-mode">Quick Add connection mode</h3>
 <ul>
 <li><strong>TLS (automatic)</strong> pins the router's certificate on first use. The first successful login records the SHA-256 of the certificate's public key on the device. Every later connection (polling, commands, connection tests, certificate deployment) must present the same key before any credentials are sent. If the key differs, no login is sent, the device shows <strong>certificate changed</strong>, a critical alert is raised and polling stops until an operator compares the fingerprint and chooses <strong>Accept new certificate</strong> on the device page. Pinning cannot protect the very first connection, and an existing device is pinned by its first poll after upgrading. A certificate that a supplied CA verifies needs no pin.</li>
