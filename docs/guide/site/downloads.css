@@ -1,33 +1,41 @@
 .pitch {container-type:inline-size}
 .pitch .play {min-height:44px}
-@container (max-width:29.5rem) {
+@container (max-width:34rem) {
   .pitch .actions {gap:8px}
   .pitch .action {padding-inline:14px;font-size:.94rem}
   .pitch .play {padding-inline:4px}
 }
-@container (max-width:26rem) {
+@container (max-width:29rem) {
   .pitch .play span span {display:none}
 }
-@container (max-width:22.5rem) {
+@container (max-width:25rem) {
   .pitch .primary .icon {display:none}
-  .pitch .action {padding-inline:11px;font-size:.9rem}
+  .pitch .action {padding-inline:10px;font-size:.9rem}
   .pitch .play {font-size:.9rem}
 }
-@container (max-width:20.5rem) {
+@container (max-width:21.75rem) {
   .pitch .actions {gap:6px}
-  .pitch .action {padding-inline:9px}
+  .pitch .action {padding-inline:8px}
   .pitch .play {width:44px;background:var(--elevated)}
   .pitch .play span {display:none}
 }
-@container (max-width:15.25rem) {
+@container (max-width:19.5rem) {
+  .pitch .actions {gap:4px}
+  .pitch .action {padding-inline:7px;font-size:.85rem}
+}
+@container (max-width:17.5rem) {
   .pitch .actions {display:grid;grid-template-columns:1fr 44px}
   .pitch .primary {grid-column:1 / -1}
   .pitch .primary .icon {display:block}
 }
-@media (min-width:721px) and (max-width:900px) {
+@media (min-width:721px) and (max-width:1210px) {
   .topbar {container-type:inline-size}
-  @container (max-width:36rem) {
+  @container (max-width:42rem) {
     .brand > span {display:none}
     .brand small::before {content:"TOD ";color:var(--ink);font-weight:600;font-size:1rem}
+  }
+  @container (max-width:32rem) {
+    .brand small span {display:none}
+    .places a {padding-inline:6px}
   }
 }
