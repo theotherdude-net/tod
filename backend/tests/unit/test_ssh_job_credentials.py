@@ -131,3 +131,44 @@ async def test_fresh_connection_and_revert_checks_use_the_key(monkeypatch, login
         options["client_keys"][0].get_fingerprint()
         == asyncssh.import_private_key(login["private_key"]).get_fingerprint()
     )
+
+
+async def test_restore_preview_fetches_the_live_export_with_the_assigned_key(login, monkeypatch):
+    from app.routers import config_backups
+
+    tenant, device_id = uuid.uuid4(), uuid.uuid4()
+    session = AsyncMock()
+    row = MagicMock()
+    row.scalar_one_or_none.return_value = SimpleNamespace(
+        id=device_id,
+        tenant_id=tenant,
+        ip_address="192.0.2.47",
+        hostname="edge",
+        ssh_port=2201,
+    )
+    session.execute.return_value = row
+    current = AsyncMock(return_value="/system identity\nset name=lab\n")
+    monkeypatch.setattr(config_backups.limiter, "enabled", False)
+    monkeypatch.setattr(config_backups, "_check_tenant_access", AsyncMock())
+    monkeypatch.setattr(config_backups, "_refuse_other_kinds", AsyncMock())
+    monkeypatch.setattr(
+        config_backups,
+        "_read_backup",
+        AsyncMock(return_value=b"/system identity\nset name=before\n"),
+    )
+    monkeypatch.setattr(backup_service, "_backup_credentials", AsyncMock(return_value=login))
+    monkeypatch.setattr(backup_service, "capture_export", current)
+    await config_backups.preview_restore(
+        request=MagicMock(),
+        tenant_id=tenant,
+        device_id=device_id,
+        body=config_backups.RestoreRequest(commit_sha="abc1234"),
+        current_user=MagicMock(),
+        db=session,
+    )
+    session.execute.assert_awaited_once()
+    assert "devices.tenant_id =" in str(session.execute.await_args.args[0])
+    options = current.await_args.kwargs
+    assert options["port"] == 2201 and str(options["device_id"]) == str(device_id)
+    assert options["private_key"] == login["private_key"]
+    assert options["username"] == login["username"] and not options["password"]

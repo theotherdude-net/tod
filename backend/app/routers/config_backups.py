@@ -340,20 +340,15 @@ async def preview_restore(
     # 2. Get current export from device (live) or fallback to latest backup
     current_text = ""
     try:
-        result = await db.execute(
-            select(Device).where(Device.id == device_id)  # type: ignore[arg-type]
+        _, target = await restore_service._load_target(db, str(device_id), str(tenant_id))
+        current_text = await backup_service.capture_export(
+            target.ip,
+            port=target.port,
+            username=target.username,
+            password=target.password,
+            private_key=target.private_key,
+            device_id=target.device_id,
         )
-        device = result.scalar_one_or_none()
-        if device:
-            # Device credentials first, then the attached credential profile.
-            creds = await backup_service._backup_credentials(db, device)
-            current_text = await backup_service.capture_export(
-                device.ip_address,
-                port=device.ssh_port or 22,
-                username=creds.get("username", "admin"),
-                password=creds.get("password", ""),
-                device_id=device.id,
-            )
     except Exception:
         # Fallback to latest backup in git
         logger.debug(
@@ -363,7 +358,8 @@ async def preview_restore(
         latest = await db.execute(
             select(ConfigBackupRun)
             .where(
-                ConfigBackupRun.device_id == device_id,  # type: ignore[arg-type]
+                ConfigBackupRun.device_id == device_id,
+                ConfigBackupRun.tenant_id == tenant_id,
             )
             .order_by(ConfigBackupRun.created_at.desc())
             .limit(1)

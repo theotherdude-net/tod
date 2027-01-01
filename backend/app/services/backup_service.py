@@ -121,7 +121,13 @@ async def _resolve_ssh_credentials(
 async def _backup_credentials(session: AsyncSession, device: Device) -> dict:
     """Resolve SSH keys independently of the device's API password."""
     profile = None
-    ssh_id = getattr(device, "ssh_credential_profile_id", None)
+    # Read the mapped attribute on a live row. Older snapshots can carry
+    # the polling fields alone, with no SSH assignment.
+    ssh_id = (
+        device.ssh_credential_profile_id
+        if isinstance(device, Device)
+        else vars(device).get("ssh_credential_profile_id")
+    )
     profile_id = ssh_id or device.credential_profile_id
     if profile_id:
         result = await session.execute(
