@@ -1,3 +1,4 @@
+import { SshKeySelect } from '@/components/fleet/SshKeySelect'
 import { NativeSelect } from '@/components/ui/native-select'
 import { confirmAction } from '@/components/ui/confirm-action'
 import { ProxmoxHistory } from '@/components/fleet/ProxmoxResources'
@@ -132,6 +133,8 @@ function EditDeviceDialog({
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['device', tenantId, device.id] })
       void queryClient.invalidateQueries({ queryKey: ['devices', tenantId] })
+      void queryClient.invalidateQueries({ queryKey: ['credential-profiles', tenantId] })
+      void queryClient.invalidateQueries({ queryKey: ['credential-assignments', tenantId] })
       toast({ title: 'Device updated' })
       onOpenChange(false)
     },
@@ -158,6 +161,10 @@ function EditDeviceDialog({
       if (form.polling_profile === 'custom') payload.polling_seconds = form.polling_seconds
     }
     if (form.poll_boost !== undefined) payload.poll_boost = form.poll_boost
+    if (device.device_type === 'routeros' && form.ssh_credential_profile_id !== undefined &&
+        form.ssh_credential_profile_id !== (device.ssh_credential_profile_id ?? null)) {
+      payload.ssh_credential_profile_id = form.ssh_credential_profile_id
+    }
     // Only include credentials if the user typed something
     if (form.username) payload.username = form.username
     if (form.password) payload.password = form.password
@@ -194,6 +201,7 @@ function EditDeviceDialog({
       <DialogContent data-testid="dialog-edit-device" className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Edit Device</DialogTitle>
+          <DialogDescription className="sr-only">Update the address, polling settings and device login.</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 mt-2">
           <div className="grid grid-cols-2 gap-3">
@@ -223,12 +231,22 @@ function EditDeviceDialog({
           </fieldset>
 
           {device.device_type !== 'snmp' && <div className="border-t border-border pt-3 space-y-1">
-            <p className="text-xs text-text-muted mb-2">Leave blank to keep existing credentials</p>
+            <p className="text-xs text-text-muted mb-2">Leave blank to keep the current RouterOS login.</p>
             <div className="grid grid-cols-2 gap-3">
               {field('username', 'Username', form.username, (v) => setForm((f) => ({ ...f, username: v })), { placeholder: 'unchanged' })}
               {field('password', 'Password', form.password, (v) => setForm((f) => ({ ...f, password: v })), { type: 'password', placeholder: 'unchanged' })}
             </div>
           </div>}
+
+          {device.device_type === 'routeros' && (
+            <SshKeySelect
+              tenantId={tenantId}
+              value={form.ssh_credential_profile_id === undefined
+                ? device.ssh_credential_profile_id ?? ''
+                : form.ssh_credential_profile_id ?? ''}
+              onChange={(id) => setForm((f) => ({ ...f, ssh_credential_profile_id: id || null }))}
+            />
+          )}
 
           <div className="border-t border-border pt-3">
             <p className="text-xs text-text-muted mb-2">GPS coordinates (optional)</p>
@@ -771,6 +789,7 @@ function DeviceWorkspace() {
 
       {editOpen && canWrite(user) && (
         <EditDeviceDialog
+          key={tenantId + '/' + device.id}
           updatedAt={dataUpdatedAt}
           device={device}
           tenantId={tenantId}

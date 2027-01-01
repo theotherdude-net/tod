@@ -334,6 +334,7 @@ export interface DeviceResponse {
   snmp_version: string | null
   snmp_profile_id: string | null
   credential_profile_id: string | null
+  ssh_credential_profile_id?: string | null
   board_name: string | null
   tags: DeviceTagRef[]
   groups: DeviceGroupRef[]
@@ -377,6 +378,7 @@ export interface DeviceCreate {
   username?: string
   password?: string
   credential_profile_id?: string
+  ssh_credential_profile_id?: string | null
   snmp_version?: 'v2c' | 'v3'
   snmp_port?: number
   snmp_profile_id?: string
@@ -384,6 +386,7 @@ export interface DeviceCreate {
 }
 
 export interface DeviceUpdate {
+  ssh_credential_profile_id?: string | null
   polling_profile?: PollingProfile
   polling_seconds?: number
   poll_boost?: boolean
@@ -577,7 +580,8 @@ export interface CredentialProfileResponse {
   id: string
   name: string
   description: string | null
-  credential_type: string // "routeros" | "snmp_v2c" | "snmp_v3"
+  credential_type: string // "routeros" | "ssh_key" | "snmp_v1" | "snmp_v2c" | "snmp_v3"
+  ssh_public_key_fingerprint?: string | null
   device_count: number
   created_at: string
   updated_at: string
@@ -591,9 +595,11 @@ export interface CredentialProfileCreate {
   name: string
   description?: string
   credential_type: string
-  // RouterOS
+  // RouterOS and SSH
   username?: string
   password?: string
+  private_key?: string
+  key_passphrase?: string
   // SNMP v1/v2c
   community?: string
   // SNMP v3

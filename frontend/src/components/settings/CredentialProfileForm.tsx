@@ -1,11 +1,14 @@
 import { useState } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   credentialProfilesApi,
   type CredentialProfileResponse,
   type CredentialProfileCreate,
+  type CredentialProfileUpdate,
 } from '@/lib/api'
 import { toast } from 'sonner'
+import { counted } from '@/lib/utils'
+import { SshKeyFields } from './SshKeyFields'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -18,9 +21,10 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 
-export type CredentialType = 'routeros' | 'snmp_v2c' | 'snmp_v3'
+export type CredentialType = 'routeros' | 'ssh_key' | 'snmp_v2c' | 'snmp_v3'
 const TYPE_LABELS: Record<CredentialType, string> = {
   routeros: 'RouterOS',
+  ssh_key: 'SSH key',
   snmp_v2c: 'SNMP v2c',
   snmp_v3: 'SNMP v3',
 }
@@ -71,40 +75,48 @@ export function CredentialProfileForm({
 
   const [refusal, setRefusal] = useState('')
 
-  const saveMutation = useMutation({
-    mutationFn: (data: CredentialProfileCreate) =>
-      editing
-        ? credentialProfilesApi.update(tenantId, editing.id, data)
-        : credentialProfilesApi.create(tenantId, data),
-    onSuccess: (profile) => {
-      void queryClient.invalidateQueries({ queryKey: ['credential-profiles'] })
-      toast.success(editing ? 'Device credential updated' : 'Device credential created')
-      onSaved(profile)
-    },
-    onError: (err: unknown) => {
-      const detail =
-        (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ??
-        'Failed to save device credential'
-      setRefusal(detail)
-    },
-  })
+  const [saving, setSaving] = useState(false)
+  const [replacing, setReplacing] = useState(false)
+  const credType = form.credential_type as CredentialType
+  const needsKey = credType === 'ssh_key' && (!editing || replacing)
+  const keyIncomplete = needsKey && (!form.username?.trim() || !form.private_key?.trim() || form.password === '')
 
-  function handleSave() {
-    // Strip empty string fields so we don't send blanks to the API
-    const payload: CredentialProfileCreate = { ...form }
-    for (const key of Object.keys(payload) as (keyof CredentialProfileCreate)[]) {
-      if (payload[key] === '') {
-        delete payload[key]
-      }
-    }
-    // Always send name and credential_type
-    payload.name = form.name
-    payload.credential_type = form.credential_type
-    setRefusal('')
-    saveMutation.mutate(payload)
+  function metadataChanges(saved: CredentialProfileResponse): CredentialProfileUpdate {
+    const changes: CredentialProfileUpdate = {}
+    if (form.name !== saved.name) changes.name = form.name
+    if (form.description !== (saved.description ?? '')) changes.description = form.description
+    return changes
   }
 
-  const credType = form.credential_type as CredentialType
+  async function handleSave() {
+    if (saving || keyIncomplete || !form.name.trim()) return
+    setSaving(true)
+    setRefusal('')
+    // Keep key material and passphrases out of the shared mutation cache.
+    try {
+      const payload: CredentialProfileCreate = { ...form }
+      for (const key of Object.keys(payload) as (keyof CredentialProfileCreate)[]) {
+        if (payload[key] === '' || payload[key] === undefined) delete payload[key]
+      }
+      if (needsKey) payload.username = form.username?.trim()
+      if (editing?.description && form.description === '') payload.description = ''
+      const metadataOnly = editing && !Object.keys(payload).some(
+        (key) => !['name', 'description', 'credential_type'].includes(key),
+      )
+      const profile = editing
+        ? await credentialProfilesApi.update(tenantId, editing.id, metadataOnly ? metadataChanges(editing) : payload)
+        : await credentialProfilesApi.create(tenantId, payload)
+      void queryClient.invalidateQueries({ queryKey: ['credential-profiles', tenantId] })
+      toast.success(editing ? 'Device credential updated' : 'Device credential created')
+      onSaved(profile)
+    } catch (err) {
+      const detail = (err as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail
+      setRefusal(typeof detail === 'string' ? detail : 'Failed to save device credential')
+    } finally {
+      setSaving(false)
+    }
+  }
+
   const secLevel = (form.security_level ?? 'no_auth_no_priv') as SecurityLevel
 
   return (
@@ -116,15 +128,15 @@ export function CredentialProfileForm({
           <Label htmlFor="credential-credential-type" className="text-xs">Type</Label>
           <Select
             value={form.credential_type}
-            onValueChange={(v) =>
-              // Another kind has other fields. What was typed for the old one is dropped.
+            onValueChange={(v) => {
+              setRefusal('')
               setForm((prev) => ({
                 name: prev.name,
                 description: prev.description,
                 credential_type: v,
               }))
-            }
-            disabled={!!editing}
+            }}
+            disabled={!!editing || saving}
           >
             <SelectTrigger id="credential-credential-type" className="mt-1">
               <SelectValue />
@@ -163,6 +175,24 @@ export function CredentialProfileForm({
             className="mt-1"
           />
         </div>
+
+        {credType === 'ssh_key' && editing && (
+          <div className="space-y-2 text-sm">
+            <p className="text-xs text-text-secondary">Current key fingerprint</p>
+            <code className="block break-all text-xs">{editing.ssh_public_key_fingerprint ?? 'Unavailable'}</code>
+            {replacing ? (
+              <p className="text-text-secondary" role="status">
+                This changes the SSH login for {counted(editing.device_count, 'device', 'devices')}.
+                Enter the new key and any fallback password you want to keep.
+              </p>
+            ) : (
+              <Button type="button" variant="outline" size="sm" onClick={() => setReplacing(true)}>
+                Replace key
+              </Button>
+            )}
+          </div>
+        )}
+        {needsKey && <SshKeyFields form={form} update={updateForm} />}
 
         {/* RouterOS fields */}
         {credType === 'routeros' && (
@@ -325,15 +355,12 @@ export function CredentialProfileForm({
       )}
 
       <DialogFooter>
-        <Button variant="outline" onClick={onCancel}>
+        <Button type="button" variant="outline" disabled={saving} onClick={onCancel}>
           Cancel
         </Button>
-        <Button onClick={handleSave} disabled={!form.name.trim() || saveMutation.isPending}>
-          {saveMutation.isPending
-            ? 'Saving...'
-            : editing
-              ? 'Update device credential'
-              : 'Create device credential'}
+        <Button type="button" onClick={handleSave} disabled={!form.name.trim() || saving || keyIncomplete}>
+          {saving ? 'Saving...' : replacing ? 'Replace SSH key' :
+            editing ? 'Update device credential' : 'Create device credential'}
         </Button>
       </DialogFooter>
     </>

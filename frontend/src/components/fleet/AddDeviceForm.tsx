@@ -37,6 +37,7 @@ import { SubnetScanForm } from '@/components/fleet/SubnetScanForm'
 import { ScanResultsList } from '@/components/fleet/ScanResultsList'
 import { IntegrationPreview } from '@/components/fleet/IntegrationPreview'
 import { ProxmoxSetup } from '@/components/fleet/ProxmoxSetup'
+import { SshKeySelect } from './SshKeySelect'
 import { CredentialProfileForm } from '@/components/settings/CredentialProfileForm'
 import {
   AddedDevices,
@@ -82,7 +83,12 @@ interface Props {
 
 type ConnectionStatus = 'idle' | 'success' | 'error'
 
-export function AddDeviceForm({
+export function AddDeviceForm(props: Props) {
+  // Changing organization clears pending secrets and all profile selections.
+  return <DeviceEntry key={props.tenantId} {...props} />
+}
+
+function DeviceEntry({
   tenantId,
   open,
   onClose,
@@ -138,6 +144,7 @@ export function AddDeviceForm({
   const [useProfile, setUseProfile] = useState(false)
   const [showBulk, setShowBulk] = useState(false)
   const [rosProfileId, setRosProfileId] = useState('')
+  const [sshProfileId, setSshProfileId] = useState('')
   const [form, setForm] = useState({
     hostname: '',
     ip_address: '',
@@ -185,18 +192,6 @@ export function AddDeviceForm({
   // RouterOS single-add mutation
   const rosMutation = useMutation({
     mutationFn: () => {
-      if (useProfile) {
-        return devicesApi.create(tenantId, {
-          hostname: form.hostname.trim() || undefined,
-          ip_address: form.ip_address,
-          device_type: 'routeros',
-          credential_profile_id: rosProfileId,
-          api_port: parseInt(form.api_port) || 8728,
-          api_ssl_port: parseInt(form.api_ssl_port) || 8729,
-          ssh_port: Number(form.ssh_port),
-          tls_mode: form.tls_mode,
-        })
-      }
       return devicesApi.create(tenantId, {
         hostname: form.hostname.trim() || undefined,
         ip_address: form.ip_address,
@@ -205,12 +200,16 @@ export function AddDeviceForm({
         api_ssl_port: parseInt(form.api_ssl_port) || 8729,
         ssh_port: Number(form.ssh_port),
         tls_mode: form.tls_mode,
-        username: form.username,
-        password: form.password,
+        ...(useProfile
+          ? { credential_profile_id: rosProfileId }
+          : { username: form.username, password: form.password }),
+        ...(sshProfileId && { ssh_credential_profile_id: sshProfileId }),
       })
     },
     onSuccess: (device) => {
       setConnectionStatus('success')
+      void queryClient.invalidateQueries({ queryKey: ['credential-profiles', tenantId] })
+      void queryClient.invalidateQueries({ queryKey: ['credential-assignments', tenantId] })
       void queryClient.invalidateQueries({ queryKey: ['devices', tenantId] })
       void queryClient.invalidateQueries({ queryKey: ['tenants'] })
       toast({ title: `Device "${device.hostname}" added successfully` })
@@ -245,6 +244,8 @@ export function AddDeviceForm({
     },
     onSuccess: (device) => {
       setConnectionStatus('success')
+      void queryClient.invalidateQueries({ queryKey: ['credential-profiles', tenantId] })
+      void queryClient.invalidateQueries({ queryKey: ['credential-assignments', tenantId] })
       void queryClient.invalidateQueries({ queryKey: ['devices', tenantId] })
       void queryClient.invalidateQueries({ queryKey: ['tenants'] })
       toast({ title: `Device "${device.hostname}" added. Polling will confirm availability.` })
@@ -277,6 +278,7 @@ export function AddDeviceForm({
     setSnmpIp('')
     setSnmpCredProfileId('')
     setRosProfileId('')
+    setSshProfileId('')
     setUseProfile(false)
     setShowBulk(false)
     setShowSnmpBulk(false)
@@ -357,7 +359,7 @@ export function AddDeviceForm({
   )
 
   // Helper to get profile list as array (list() already unwraps the wrapper)
-  const rosProfileList: CredentialProfileResponse[] = rosProfiles ?? []
+  const rosProfileList = (rosProfiles ?? []).filter((p) => p.credential_type === 'routeros')
   const snmpCredProfileList: CredentialProfileResponse[] = (snmpCredProfiles ?? []).filter(
     (p) => p.credential_type === 'snmp_v2c' || p.credential_type === 'snmp_v3',
   )
@@ -541,6 +543,9 @@ export function AddDeviceForm({
             </div>
           </>
         )}
+        <div className="col-span-2 min-w-0">
+          <SshKeySelect tenantId={tenantId} value={sshProfileId} onChange={setSshProfileId} />
+        </div>
       </div>
 
       {statusBanner}

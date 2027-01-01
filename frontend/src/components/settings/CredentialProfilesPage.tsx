@@ -12,12 +12,13 @@ import {
   credentialProfilesApi,
   type CredentialProfileResponse,
 } from '@/lib/api'
-import { useAuth, canWrite } from '@/lib/auth'
+import { useAuth, canWrite, canDelete } from '@/lib/auth'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
@@ -36,23 +37,30 @@ function ProfileCard({
   onEdit,
   onDelete,
   canModify,
+  allowDelete,
 }: {
   profile: CredentialProfileResponse
   onEdit: (profile: CredentialProfileResponse) => void
   onDelete: (profileId: string) => void
   canModify: boolean
+  allowDelete: boolean
 }) {
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-6 py-3">
       <div className="min-w-0 flex-1 basis-48 [overflow-wrap:anywhere]">
         <div className="font-medium">{profile.name}</div>
         {profile.description && <div className="text-text-secondary">{profile.description}</div>}
+        {profile.ssh_public_key_fingerprint && (
+          <code className="block break-all text-xs text-text-secondary">{profile.ssh_public_key_fingerprint}</code>
+        )}
       </div>
       <span className="text-text-muted">{counted(profile.device_count, 'device', 'devices')}</span>
       {canModify && (
         <span className="flex gap-1">
           <Button variant="ghost" size="sm" aria-label={`Edit ${profile.name}`} onClick={() => onEdit(profile)}>Edit</Button>
-          <Button variant="ghost" size="sm" aria-label={`Delete ${profile.name}`} onClick={() => onDelete(profile.id)}>Delete</Button>
+          {allowDelete && (
+            <Button variant="ghost" size="sm" aria-label={`Delete ${profile.name}`} onClick={() => onDelete(profile.id)}>Delete</Button>
+          )}
         </span>
       )}
     </li>
@@ -76,6 +84,7 @@ export function CredentialProfilesPage({ tenantId }: CredentialProfilesPageProps
 
   const profiles = data ?? []
   const routerosProfiles = profiles.filter((p) => p.credential_type === 'routeros')
+  const sshProfiles = profiles.filter((p) => p.credential_type === 'ssh_key')
   const snmpProfiles = profiles.filter((p) => p.credential_type.startsWith('snmp_'))
 
   // ─── Dialog state ───────────────────────────────────────────────────────
@@ -102,21 +111,19 @@ export function CredentialProfilesPage({ tenantId }: CredentialProfilesPageProps
   const deleteMutation = useMutation({
     mutationFn: (profileId: string) => credentialProfilesApi.delete(tenantId, profileId),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['credential-profiles'] })
+      void queryClient.invalidateQueries({ queryKey: ['credential-profiles', tenantId] })
       toast.success('Device credential deleted')
     },
     onError: (err: unknown) => {
-      const detail =
-        (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ??
-        'Cannot delete device credential'
-      toast.error(detail)
+      const detail = (err as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail
+      toast.error(typeof detail === 'string' ? detail : 'Cannot delete device credential')
     },
   })
 
   async function handleDelete(profileId: string) {
     if (
       await confirmAction(
-        "Delete this device credential? Devices using it will keep their current login but won't receive future updates.",
+        'Delete this device credential? You can only delete it after removing all device assignments.',
       )
     ) {
       deleteMutation.mutate(profileId)
@@ -151,6 +158,7 @@ export function CredentialProfilesPage({ tenantId }: CredentialProfilesPageProps
           </p>
         ) : [
           { title: 'RouterOS', items: routerosProfiles },
+          ...(sshProfiles.length ? [{ title: 'SSH keys', items: sshProfiles }] : []),
           { title: 'SNMP', items: snmpProfiles },
         ].map(({ title, items }) => (
           <div key={title} className="mb-4">
@@ -159,7 +167,7 @@ export function CredentialProfilesPage({ tenantId }: CredentialProfilesPageProps
                 <h3 className="mb-1.5 text-text-secondary">{title}</h3>
                 <ul className="divide-y divide-border-subtle overflow-hidden rounded-lg border border-border bg-panel">
                   {items.map((p) => (
-                    <ProfileCard key={p.id} profile={p} onEdit={handleEdit} onDelete={handleDelete} canModify={userCanWrite} />
+                    <ProfileCard key={p.id} profile={p} onEdit={handleEdit} onDelete={handleDelete} canModify={userCanWrite} allowDelete={canDelete(user)} />
                   ))}
                 </ul>
               </>
@@ -176,6 +184,7 @@ export function CredentialProfilesPage({ tenantId }: CredentialProfilesPageProps
             <DialogTitle>
               {editingProfile ? 'Edit device credential' : 'New device credential'}
             </DialogTitle>
+            <DialogDescription>Devices in this organization can share this login.</DialogDescription>
           </DialogHeader>
 
           <CredentialProfileForm
@@ -199,6 +208,7 @@ type Assignment = {
   device_type: string
   snmp_version: string | null
   credential_profile_id: string | null
+  ssh_credential_profile_id?: string | null
   local: boolean
   integrated: boolean
 }
@@ -230,7 +240,10 @@ function CredentialSources({
     const login = d.credential_profile_id
       ? 'shared: ' + (profiles.find((p) => p.id === d.credential_profile_id)?.name ?? 'device credential')
       : d.local ? 'saved on device' : d.integrated ? 'site connection' : 'no login saved'
-    return kind + ', ' + login + (d.integrated && d.local ? ' and site connection' : '')
+    const ssh = d.ssh_credential_profile_id
+      ? ' · SSH key ' + (profiles.find((p) => p.id === d.ssh_credential_profile_id)?.name ?? 'assigned')
+      : ''
+    return kind + ', ' + login + (d.integrated && d.local ? ' and site connection' : '') + ssh
   }
   const find = term.trim().toLowerCase()
   const found = (devices.data ?? []).filter((d) => (d.hostname + ' ' + loginOf(d)).toLowerCase().includes(find))
