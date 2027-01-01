@@ -11,6 +11,14 @@ Open `docs/guide/build/TOD-V10/index.html` to preview the site. The optional `--
 
 Only the new output folder goes to Pages. The build checks its contents, links, older bookmarks, local media and the reviewed books before it moves the folder into place. No command here contacts a server or publishes anything.
 
+## Website statistics
+
+The Pages workflow adds `--site-analytics` for the official site. Ordinary builds, the standalone reader and the PDFs omit the script. Even in a Pages build it runs only on the reader and checklist pages at `https://theotherdude.net`. It respects Do Not Track and Global Privacy Control. Setup diagnostics have their own opt-in.
+
+Crowbar at `https://telemetry.theotherdude.net` receives a page path and title (`GET /px`) and visible time in milliseconds and maximum scroll percentage (`POST /px/beacon`). Topics use their published paths. The installation guide counts as one page as the video advances. The script sends no cookies, referrer, query strings or search text. An unavailable collector does not block reading.
+
+For a local check, build with `--site-analytics` and run `node docs/guide/site/tests/analytics.cjs path/to/the/output/folder` from the repository root. The browser test intercepts requests locally and never submits statistics.
+
 ## Edit one source
 
 | Change | Source under `docs/guide` |

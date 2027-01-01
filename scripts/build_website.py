@@ -87,6 +87,33 @@ def verify_edition(reviewed, current):
         )
 
 
+def check_site(site, manifest, extra=()):
+    expected = json.loads(manifest.read_text())
+    if extra:
+        expected = sorted([*expected, *extra])
+    paths = list(site.rglob("*"))
+    if (
+        any(p.is_symlink() for p in paths)
+        or sorted(p.relative_to(site).as_posix() for p in paths if p.is_file()) != expected
+    ):
+        raise ValueError("Unexpected or missing public files")
+    python("site/tests/web-assets.py", site)
+    return expected
+
+
+def add_site_analytics(site):
+    """Share one local script between the reader and checklists. Skip redirect and error pages."""
+    with (site / "analytics.js").open("xb") as output:
+        output.write((GUIDE / "site/analytics.js").read_bytes())
+    for name, prefix in (("index.html", ""), ("agents/index.html", "../")):
+        page = site / name
+        html = page.read_text(encoding="utf-8")
+        if html.count("</body>") != 1:
+            raise ValueError(f"Expected one closing body tag in {name}")
+        tag = f'<script defer src="{prefix}analytics.js"></script>\n'
+        page.write_text(html.replace("</body>", tag + "</body>"), encoding="utf-8")
+
+
 def assemble(work, *, refresh=False):
     site = work / "tod-v10"
     site.mkdir()
@@ -97,14 +124,7 @@ def assemble(work, *, refresh=False):
             shutil.copyfile(BOOKS / book, site / book)
     manifest = work / "files.json"
     render(site, mode="web", manifest=manifest)
-    expected = json.loads(manifest.read_text())
-    paths = list(site.rglob("*"))
-    if (
-        any(p.is_symlink() for p in paths)
-        or sorted(p.relative_to(site).as_posix() for p in paths if p.is_file()) != expected
-    ):
-        raise ValueError("Unexpected or missing public files")
-    python("site/tests/web-assets.py", site)
+    expected = check_site(site, manifest)
     current = edition(site, expected)
     if refresh:
         candidate = work / "edition.json"
@@ -130,7 +150,12 @@ def main():
     parser.add_argument(
         "--offline", action="store_true", help="Also create a standalone HTML file beside --output"
     )
+    parser.add_argument(
+        "--site-analytics", action="store_true", help="Include Crowbar for the official website only"
+    )
     args = parser.parse_args()
+    if args.site_analytics and args.refresh_books:
+        parser.error("--site-analytics does not apply to print editions")
     if args.offline and not args.output:
         parser.error("--offline needs --output")
     output = args.output
@@ -145,7 +170,13 @@ def main():
     python(REPO / "scripts/sync_visual_assets.py", "--check")
     parent = output.parent if output else BOOKS if args.refresh_books else None
     with tempfile.TemporaryDirectory(prefix=".reader-", dir=parent) as tmp:
-        site = assemble(Path(tmp).resolve(), refresh=args.refresh_books)
+        work = Path(tmp).resolve()
+        site = assemble(work, refresh=args.refresh_books)
+        if args.site_analytics:
+            # The books pin the original reader. Check the published copy separately.
+            add_site_analytics(site)
+            public = check_site(site, work / "files.json", extra=("analytics.js",))
+            print(f"Checked {len(public)} files with website statistics enabled.")
         if output:
             if args.offline:
                 render(site, mode="offline").rename(offline)
