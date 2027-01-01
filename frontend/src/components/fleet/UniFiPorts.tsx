@@ -1,6 +1,7 @@
 import { NativeSelect } from '@/components/ui/native-select'
 import { confirmAction } from '@/components/ui/confirm-action'
 import { InterfacePicker, type Selection } from './InterfacePicker'
+import { integrationDeviceHref } from './workspaceShared'
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
@@ -42,6 +43,7 @@ export function UniFiPorts({
   const [notice, setNotice] = useState('')
   const devices = options.data ?? []
   const router = devices.find((d) => d.source_id === source) ?? devices[0]
+  const deviceHref = integrationDeviceHref(base, router?.id)
   const field = 'mt-1 w-full rounded border border-border bg-panel p-2'
   async function save(edit = false) {
     if (!router || busy || !managed || (!router.enabled && !Object.keys(selection ?? {}).length))
@@ -161,16 +163,8 @@ export function UniFiPorts({
               Save interfaces
             </Button>
           )}
-          {router.id && (
-            <a
-              className="block text-accent underline"
-              href={
-                base.split('/integrations')[0].replace('/api/', '/') +
-                '/devices/' +
-                router.id +
-                '?view=traffic'
-              }
-            >
+          {deviceHref && (
+            <a className="block text-accent underline" href={deviceHref + '?view=traffic'}>
               Open traffic graphs
             </a>
           )}

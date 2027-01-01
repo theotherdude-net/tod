@@ -2,6 +2,14 @@ import { useEffect, useState } from 'react'
 import { formatDateTime } from '@/lib/utils'
 import type { FleetWorkspace, WorkspaceOptions as Options } from '@/lib/api'
 
+// Only the tenant segment belongs in a device link. The selected integration
+// and its source ID belong to the API request.
+export function integrationDeviceHref(base: string, deviceId?: string) {
+  const tenant = /^\/api\/tenants\/([\w-]+)\/integrations\//.exec(base)?.[1]
+  if (!tenant || !deviceId || !/^[\w-]+$/.test(deviceId)) return undefined
+  return '/tenants/' + encodeURIComponent(tenant) + '/devices/' + encodeURIComponent(deviceId)
+}
+
 export type Scope = {
   index: FleetWorkspace
   tenant?: string | null

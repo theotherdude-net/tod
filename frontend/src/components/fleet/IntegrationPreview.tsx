@@ -1,6 +1,7 @@
 import { NativeSelect } from '@/components/ui/native-select'
 import { confirmAction } from '@/components/ui/confirm-action'
 import { UniFiPorts } from './UniFiPorts'
+import { integrationDeviceHref } from './workspaceShared'
 import { useAuth } from '@/lib/auth'
 import { UniFiSetup } from './UniFiSetup'
 import { useState } from 'react'
@@ -230,6 +231,7 @@ export function Inventory({
       <ul className="divide-y divide-border-subtle border-y border-border-subtle">
         {devices.map((device) => {
           const id = device.identity.source_id
+          const deviceHref = integrationDeviceHref(base, linked[id])
           const open = selected === id
           const matches = device.address ? (candidates[device.address] ?? []) : []
           const Icon = open ? ChevronDown : ChevronRight
@@ -270,15 +272,8 @@ export function Inventory({
                   </span>
                   <span className="capitalize">{device.status}</span>
                 </button>
-                {linked[id] && (
-                  <a
-                    className="shrink-0 text-accent underline"
-                    href={
-                      base.split('/integrations')[0].replace('/api/', '/') +
-                      '/devices/' +
-                      linked[id]
-                    }
-                  >
+                {deviceHref && (
+                  <a className="shrink-0 text-accent underline" href={deviceHref}>
                     Open device
                   </a>
                 )}
