@@ -86,7 +86,9 @@ describe('Settings', () => {
     vi.mocked(api.put).mockResolvedValue({ data: {} })
     const user = userEvent.setup()
     render(<SettingsPage />)
-    expect(await screen.findByText(/mail\.example\.net/)).toBeVisible()
+    expect(
+      await screen.findByText('TOD sends mail through mail.example.net as tod@example.net.'),
+    ).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Set up email' }))
     const form = within(screen.getByRole('dialog'))
     expect(form.getByLabelText('Server')).toHaveValue('mail.example.net')

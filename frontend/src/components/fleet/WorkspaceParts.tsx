@@ -23,6 +23,14 @@ import { family } from './fleetIndex'
 import { stamp } from './workspaceShared'
 import type { FleetPage } from '@/lib/api'
 
+function isUniFiGateway(model: string) {
+  return /^(?:udr|udm|uxg|ucg)/i.test(model) || /\b(?:gateway|dream router)\b/i.test(model)
+}
+
+function isUniFiSwitch(model: string) {
+  return /^usw/i.test(model) || /\bswitch\b/i.test(model)
+}
+
 export function Glyph({ d }: { d: Device }) {
   const Icon =
     d.device_type === 'proxmox'
@@ -30,9 +38,9 @@ export function Glyph({ d }: { d: Device }) {
         ? Server
         : Monitor
       : d.unifi_linked
-        ? /^(udr|udm|uxg|ucg)|gateway|dream router/i.test(d.model ?? '')
+        ? isUniFiGateway(d.model ?? '')
           ? Router
-          : /^usw|switch/i.test(d.model ?? '')
+          : isUniFiSwitch(d.model ?? '')
             ? Network
             : Wifi
         : d.device_type === 'routeros'
