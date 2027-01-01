@@ -178,7 +178,13 @@ def test_corrections_change_only_the_selected_setting(wizard, monkeypatch):
     assert config["postgres_memory_limit"] == "1G"
     assert config["app_base_url"] == "https://new.example.org" and config["proxy_type"] == "Apache"
     drafts = list((wizard.PROJECT_ROOT / "proxy-drafts").iterdir())
-    assert len(drafts) == 1 and "new.example.org" in drafts[0].read_text()
+    assert len(drafts) == 1
+    names = [
+        line.split()
+        for line in drafts[0].read_text().splitlines()
+        if line.strip().startswith("ServerName ")
+    ]
+    assert names == [["ServerName", "new.example.org"]] * 2
     assert wizard.COMPOSE_BUILD_OVERRIDE not in wizard.COMPOSE_CMD
     wizard.generate_admin_password.assert_called_once()
     wizard.pull_images.assert_called_once()

@@ -34,6 +34,7 @@ import sys
 import tempfile
 import time
 import urllib.parse
+import warnings
 
 # ── Constants ────────────────────────────────────────────────────────────────
 
@@ -320,19 +321,15 @@ def ask(
     prompt: str,
     default: str = "",
     required: bool = False,
-    secret: bool = False,
     validate=None,
 ) -> str:
-    """Prompt the user for input with optional default, validation, and secret mode."""
+    """Read a visible setting. Use ask_password for hidden input."""
     suffix = f" [{default}]" if default else ""
     full_prompt = f"  {prompt}{suffix}: "
 
     while True:
         try:
-            if secret:
-                value = getpass.getpass(full_prompt)
-            else:
-                value = input(full_prompt)
+            value = input(full_prompt)
         except EOFError:
             if default:
                 return default
@@ -359,6 +356,29 @@ def ask(
         return value
 
 
+def ask_password(prompt: str, *, required: bool = False, minimum: int = 12) -> str:
+    """Keep hidden inputs out of visible defaults, validators and messages."""
+    while True:
+        try:
+            with warnings.catch_warnings():
+                # getpass otherwise falls back to reading with echo enabled.
+                warnings.simplefilter("error", getpass.GetPassWarning)
+                value = getpass.getpass(f"  {prompt}: ").strip()
+        except getpass.GetPassWarning:
+            raise SystemExit("Use a terminal that can hide password input.") from None
+        except EOFError:
+            if required:
+                raise SystemExit(f"EOF reached for required field: {prompt}") from None
+            return ""
+        if not value and required:
+            warn("This field is required.")
+        elif value and len(value) < minimum:
+            warn(f"Password must be at least {minimum} characters.")
+            required = True
+        else:
+            return value
+
+
 def ask_yes_no(prompt: str, default: bool = False) -> bool:
     """Ask a yes/no question."""
     hint = "Y/n" if default else "y/N"
@@ -382,12 +402,6 @@ def mask_secret(value: str) -> str:
 
 
 # ── Validators ───────────────────────────────────────────────────────────────
-
-
-def validate_password_strength(value: str) -> str | None:
-    if len(value) < 12:
-        return "Password must be at least 12 characters."
-    return None
 
 
 def validate_email(value: str) -> str | None:
@@ -790,11 +804,8 @@ def wizard_database(config: dict, args: argparse.Namespace) -> None:
             fail("Choose --generate-postgres-password or supply --postgres-password.")
             raise SystemExit(1)
     else:
-        config["postgres_password"] = ask(
-            "PostgreSQL superuser password",
-            required=True,
-            secret=True,
-            validate=validate_password_strength,
+        config["postgres_password"] = ask_password(
+            "PostgreSQL superuser password", required=True
         )
 
     config["app_user_password"] = generate_db_password()
@@ -833,15 +844,7 @@ def wizard_admin(config: dict, args: argparse.Namespace) -> None:
         password = ""
         if not automatic:
             info("Enter a password or press Enter to auto-generate one.")
-            password = ask("Admin password", secret=True)
-            if password and (error := validate_password_strength(password)):
-                warn(error)
-                password = ask(
-                    "Admin password",
-                    secret=True,
-                    required=True,
-                    validate=validate_password_strength,
-                )
+            password = ask_password("Admin password")
     config["admin_password_generated"] = not password
     config["admin_password"] = password or generate_admin_password()
     if not password:
@@ -884,7 +887,9 @@ def wizard_email(config: dict, args: argparse.Namespace) -> None:
     config["smtp_port"] = ask("SMTP port", default="587")
     config["smtp_user"] = ask("SMTP username (optional)")
     config["smtp_password"] = (
-        ask("SMTP password (optional)", secret=True) if config["smtp_user"] else ""
+        ask_password("SMTP password (optional)", minimum=0)
+        if config["smtp_user"]
+        else ""
     )
     config["smtp_from"] = ask("From address", required=True, validate=validate_email)
     config["smtp_tls"] = ask_yes_no("Use TLS?", default=True)

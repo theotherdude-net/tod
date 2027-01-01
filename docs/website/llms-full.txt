@@ -122,6 +122,7 @@ At **Review installation**, choose **E** to change a setting, **Q** to cancel or
 
 Keep `.env.prod`, the data directories and the volumes together. **Back up and replace settings** generates new service passwords and is for empty storage.
 
+- **Password prompt.** If setup can’t hide what you type, it stops before reading the password. Run setup in an interactive terminal on the server.
 - **Dependency build or OpenBao setup.** Leave the installer open. Correct the reported problem in a second terminal. Choose **Retry** to repeat that step with your existing settings. If you already exited before OpenBao finished, preserve the key store and its handoff files. Resolve the bootstrap error before starting any application services.
 - **Application build or pull.** Choose **Retry** after fixing the error. If you exit, use the two Compose commands printed for your build in the same directory. Wait for all five images to succeed before starting TOD. Run `python3 setup.py` and choose **Check services**. Review any saved web server draft and finish HTTPS. If you requested a collector, [add it after startup](https://theotherdude.net/docs/collector.html#turn-the-collector-on).
 - **Services started.** Use **Check services** and **Test HTTPS** in the maintenance menu. Check the failing service and its logs before changing settings.

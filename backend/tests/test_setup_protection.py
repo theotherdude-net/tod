@@ -3,6 +3,7 @@
 import errno
 import importlib.util
 import json
+import re
 import socket
 import stat
 from pathlib import Path
@@ -113,16 +114,20 @@ def test_wireguard_permissions_are_directory_only(wizard, monkeypatch, tmp_path)
 
 
 @pytest.mark.parametrize(
-    "proxy,suffix",
+    "proxy,suffix,directive",
     [
-        ("apache", ".conf"),
-        ("nginx", ".conf"),
-        ("traefik", ".yaml"),
-        ("haproxy", ".cfg"),
-        ("caddy", ".caddy"),
+        ("apache", ".conf", "ServerName demo.example.org"),
+        ("nginx", ".conf", "server_name demo.example.org;"),
+        ("traefik", ".yaml", 'rule: "Host(`demo.example.org`)"'),
+        (
+            "haproxy",
+            ".cfg",
+            "acl tod_host hdr(host) -i demo.example.org demo.example.org:443 demo.example.org:80",
+        ),
+        ("caddy", ".caddy", "demo.example.org {"),
     ],
 )
-def test_proxy_drafts_are_private_and_noninteractive(wizard, proxy, suffix, capsys):
+def test_proxy_drafts_are_private_and_noninteractive(wizard, proxy, suffix, directive, capsys):
     args = wizard._build_parser().parse_args(
         [
             "--non-interactive",
@@ -144,7 +149,8 @@ def test_proxy_drafts_are_private_and_noninteractive(wizard, proxy, suffix, caps
     assert stat.S_IMODE(draft.stat().st_mode) == 0o600
     content = draft.read_text()
     assert "YOUR_TOD_HOST" not in content and "tod.example.com" not in content
-    assert "demo.example.org" in content and "127.0.0.1" in content
+    assert directive in {line.strip() for line in content.splitlines()}
+    assert re.search(r"(?<![\w.])127\.0\.0\.1\}?:8001\b", content)
     wizard.wizard_reverse_proxy(config, args)
     assert Path(config["proxy_path"]) != draft and draft.read_text() == content
     text = capsys.readouterr().out

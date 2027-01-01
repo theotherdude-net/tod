@@ -98,6 +98,7 @@
 <h2 id="if-setup-stops">If setup stops</h2>
 <p>Keep <code>.env.prod</code>, the data directories and the volumes together. <strong>Back up and replace settings</strong> generates new service passwords and is for empty storage.</p>
 <ul>
+<li><strong>Password prompt.</strong> If setup can’t hide what you type, it stops before reading the password. Run setup in an interactive terminal on the server.</li>
 <li><strong>Dependency build or OpenBao setup.</strong> Leave the installer open. Correct the reported problem in a second terminal. Choose <strong>Retry</strong> to repeat that step with your existing settings. If you already exited before OpenBao finished, preserve the key store and its handoff files. Resolve the bootstrap error before starting any application services.</li>
 <li><strong>Application build or pull.</strong> Choose <strong>Retry</strong> after fixing the error. If you exit, use the two Compose commands printed for your build in the same directory. Wait for all five images to succeed before starting TOD. Run <code>python3 setup.<wbr>py</code> and choose <strong>Check services</strong>. Review any saved web server draft and finish HTTPS. If you requested a collector, <a href="collector.html#turn-the-collector-on">add it after startup</a>.</li>
 <li><strong>Services started.</strong> Use <strong>Check services</strong> and <strong>Test HTTPS</strong> in the maintenance menu. Check the failing service and its logs before changing settings.</li>
