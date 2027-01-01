@@ -215,10 +215,15 @@ class UniFiSetup(BaseModel):
     replace_id: UUID | None = None
 
 
-def public_pem(value: str):
-    pem = value.strip() or None
-    if pem and not re.fullmatch(
-        r"(?:-----BEGIN CERTIFICATE-----[a-zA-Z0-9+/=\s]+-----END CERTIFICATE-----\s*)+", pem
+def public_pem(value: str) -> str | None:
+    pem = value.strip()
+    if not pem:
+        return None
+    # Check each envelope once. The TLS client validates the certificates.
+    *blocks, remainder = pem.split("-----END CERTIFICATE-----")
+    if remainder or any(
+        not re.fullmatch(r"-----BEGIN CERTIFICATE-----[a-zA-Z0-9+/=\s]+", block.strip())
+        for block in blocks
     ):
         raise HTTPException(422, "Only public CA certificates in PEM format are accepted.")
     return pem
