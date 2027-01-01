@@ -48,6 +48,11 @@ type Device struct {
 	CredentialProfileID                *string // UUID -> credential_profiles table
 	ProfileEncryptedCredentials        []byte  // from credential_profiles (fallback)
 	ProfileEncryptedCredentialsTransit *string // from credential_profiles (fallback)
+
+	// Only GetDevice loads the optional SSH login, never the fleet polling query.
+	SSHCredentialProfileID                *string
+	SSHProfileEncryptedCredentials        []byte
+	SSHProfileEncryptedCredentialsTransit *string
 }
 
 // DeviceStore manages PostgreSQL connections for device data access.
@@ -185,13 +190,19 @@ func (s *DeviceStore) GetDevice(ctx context.Context, deviceID string) (Device, e
 			d.snmp_profile_id::text,
 			d.credential_profile_id::text,
 			cp.encrypted_credentials,
-			cp.encrypted_credentials_transit
+			cp.encrypted_credentials_transit,
+			d.ssh_credential_profile_id::text,
+			ssh.encrypted_credentials,
+			ssh.encrypted_credentials_transit
 		FROM devices d
 		LEFT JOIN certificate_authorities ca
 			ON d.tenant_id = ca.tenant_id
 			AND d.tls_mode = 'portal_ca'
 		LEFT JOIN credential_profiles cp
 			ON d.credential_profile_id = cp.id AND d.tenant_id = cp.tenant_id
+		LEFT JOIN credential_profiles ssh
+			ON d.ssh_credential_profile_id = ssh.id AND d.tenant_id = ssh.tenant_id
+			AND d.device_type = 'routeros' AND ssh.credential_type = 'ssh_key'
 		WHERE d.id = $1
           AND NOT EXISTS (
             SELECT 1 FROM vpn_targets v WHERE v.alias = d.ip_address
@@ -220,6 +231,9 @@ func (s *DeviceStore) GetDevice(ctx context.Context, deviceID string) (Device, e
 		&d.CredentialProfileID,
 		&d.ProfileEncryptedCredentials,
 		&d.ProfileEncryptedCredentialsTransit,
+		&d.SSHCredentialProfileID,
+		&d.SSHProfileEncryptedCredentials,
+		&d.SSHProfileEncryptedCredentialsTransit,
 	)
 	if err != nil {
 		return Device{}, fmt.Errorf("querying device %s: %w", deviceID, err)

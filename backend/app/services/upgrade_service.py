@@ -22,7 +22,11 @@ from pathlib import Path
 
 import asyncssh
 from app.services import device_ssh
-from app.services.backup_service import _ssh_client_keys, _resolve_ssh_credentials
+from app.services.backup_service import (
+    SSH_JOB_DEVICE_JOIN,
+    _resolve_ssh_credentials,
+    ssh_auth_options,
+)
 from sqlalchemy import text
 
 from app.database import AdminAsyncSessionLocal
@@ -96,17 +100,17 @@ async def _run_upgrade(job_id: str) -> None:
     # Step 1: Load job
     async with AdminAsyncSessionLocal() as session:
         result = await session.execute(
-            text("""
+            text(f"""
                 SELECT j.id, j.device_id, j.tenant_id, j.target_version,
                        j.architecture, j.channel, j.status, j.confirmed_major_upgrade,
-                       d.ip_address, d.hostname, d.encrypted_credentials,
-                       d.routeros_version, d.encrypted_credentials_transit,
+                       d.ip_address, d.hostname,
+                       CASE WHEN d.ssh_credential_profile_id IS NULL THEN d.encrypted_credentials END,
+                       d.routeros_version,
+                       CASE WHEN d.ssh_credential_profile_id IS NULL THEN d.encrypted_credentials_transit END,
                        COALESCE(d.ssh_port, 22), cp.encrypted_credentials,
                        cp.encrypted_credentials_transit
                 FROM firmware_upgrade_jobs j
-                JOIN devices d ON d.id = j.device_id AND d.tenant_id = j.tenant_id
-                LEFT JOIN credential_profiles cp ON cp.id = d.credential_profile_id
-                    AND cp.tenant_id = d.tenant_id
+                {SSH_JOB_DEVICE_JOIN}
                 WHERE j.id = CAST(:job_id AS uuid)
             """),
             {"job_id": job_id},
@@ -391,11 +395,7 @@ async def _run_upgrade(job_id: str) -> None:
             ip_address,
             port=ssh_port,
             username=ssh_username,
-            password=ssh_password or None,
-            client_keys=_ssh_client_keys(ssh_options["private_key"]),
-            agent_path=None,
-            config=None,
-            preferred_auth=("publickey", "password"),
+            **ssh_auth_options(ssh_password, ssh_options["private_key"]),
             connect_timeout=30,
         ) as conn:
             # RouterOS will install NPK on boot
@@ -835,11 +835,7 @@ async def _get_installed_packages(
         ip,
         port=port,
         username=username,
-        password=password or None,
-        client_keys=_ssh_client_keys(private_key),
-        agent_path=None,
-        config=None,
-        preferred_auth=("publickey", "password"),
+        **ssh_auth_options(password, private_key),
         connect_timeout=30,
     ) as conn:
         result = await conn.run(command, check=True, timeout=30)
@@ -933,11 +929,7 @@ async def _upload_packages(
         ip,
         port=port,
         username=username,
-        password=password or None,
-        client_keys=_ssh_client_keys(private_key),
-        agent_path=None,
-        config=None,
-        preferred_auth=("publickey", "password"),
+        **ssh_auth_options(password, private_key),
         connect_timeout=30,
     ) as conn:
         async with conn.start_sftp_client() as sftp:
@@ -1014,11 +1006,7 @@ async def _check_ssh_reachable(
             ip,
             port=port,
             username=username,
-            password=password or None,
-            client_keys=_ssh_client_keys(private_key),
-            agent_path=None,
-            config=None,
-            preferred_auth=("publickey", "password"),
+            **ssh_auth_options(password, private_key),
             connect_timeout=15,
         ) as conn:
             await conn.run("/system identity print", check=True)
@@ -1036,11 +1024,7 @@ async def _get_device_version(
         ip,
         port=port,
         username=username,
-        password=password or None,
-        client_keys=_ssh_client_keys(private_key),
-        agent_path=None,
-        config=None,
-        preferred_auth=("publickey", "password"),
+        **ssh_auth_options(password, private_key),
         connect_timeout=30,
     ) as conn:
         result = await conn.run("/system resource print", check=True)

@@ -141,6 +141,11 @@ func (br *BackupResponder) handleTrigger(msg *nats.Msg) {
 		return
 	}
 
+	if req.TenantID == "" || req.TenantID != dev.TenantID {
+		br.respond(msg, BackupTriggerResponse{Status: "failed", Error: "device not found"})
+		return
+	}
+
 	// Try to obtain per-device Redis lock.
 	lockTTL := br.commandTimeout + 30*time.Second
 	lockKey := fmt.Sprintf("backup:device:%s", dev.ID)

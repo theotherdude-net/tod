@@ -65,6 +65,7 @@ import logging
 import asyncssh
 
 from app.services import device_ssh
+from app.services.backup_service import ssh_auth_options
 
 logger = logging.getLogger(__name__)
 
@@ -110,7 +111,7 @@ _ACTION_VERBS = frozenset(
 
 
 async def check_reachability(
-    ip: str, username: str, password: str, ssh_port: int, *, device_id
+    ip: str, username: str, password: str, ssh_port: int, *, device_id, private_key: str = ""
 ) -> bool:
     """Verify the configured endpoint on a fresh connection before releasing safe mode."""
     try:
@@ -119,7 +120,7 @@ async def check_reachability(
             ip,
             port=ssh_port,
             username=username,
-            password=password,
+            **ssh_auth_options(password, private_key),
             connect_timeout=30,
         ) as conn:
             await conn.run("/system identity print", check=True)

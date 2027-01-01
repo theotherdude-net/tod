@@ -232,14 +232,7 @@ func (s *Server) handleSSH(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Decrypt credentials — may carry an SSH private key as well as a password.
-	creds, err := s.credCache.GetSSHCredentials(
-		dev.ID,
-		payload.TenantID,
-		dev.EncryptedCredentialsTransit,
-		dev.EncryptedCredentials,
-		dev.ProfileEncryptedCredentialsTransit,
-		dev.ProfileEncryptedCredentials,
-	)
+	creds, err := s.credCache.GetDeviceSSHCredentials(dev)
 	if err != nil {
 		slog.Error("ssh: credential decryption failed", "device_id", payload.DeviceID, "err", err)
 		ws.Close(websocket.StatusInternalError, "credential error")

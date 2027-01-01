@@ -202,11 +202,7 @@ def _connect(target: _Target, timeout: int = 30, record_mismatch: bool = True):
         record_mismatch=record_mismatch,
         port=target.port,
         username=target.username,
-        password=target.password or None,
-        client_keys=backup_service._ssh_client_keys(target.private_key),
-        agent_path=None,
-        config=None,
-        preferred_auth=("publickey", "password"),
+        **backup_service.ssh_auth_options(target.password, target.private_key),
         connect_timeout=timeout,
     )
 
@@ -431,8 +427,7 @@ async def _load_target(
     if device is None:
         raise backup_service.BackupInputError(f"Device {device_id!r} not found")
 
-    # Device credentials first, then the attached credential profile, exactly
-    # as the poller and the backup path do. Raises BackupInputError if neither.
+    # A restore must use the same SSH identity as the backup.
     creds = await backup_service._backup_credentials(db_session, device)
     target = _Target(
         device_id=str(device_id),
@@ -1150,9 +1145,7 @@ async def restore_config(
 # ---------------------------------------------------------------------------
 
 
-async def _remove_panic_scheduler(
-    ip: str, username: str, password: str, scheduler_name: str, *, device_id
-) -> bool:
+async def _remove_panic_scheduler(target: _Target, scheduler_name: str) -> bool:
     """Remove a legacy panic-revert scheduler left behind by an older version.
 
     No push installs a scheduler any more. This exists purely so that a device
@@ -1164,13 +1157,7 @@ async def _remove_panic_scheduler(
         True if a scheduler was found and removed, False otherwise.
     """
     try:
-        async with device_ssh.connect(
-            device_id,
-            ip,
-            username=username,
-            password=password,
-            connect_timeout=30,
-        ) as conn:
+        async with _connect(target) as conn:
             result = await conn.run(
                 f'/system scheduler print where name="{scheduler_name}"',
                 check=False,
@@ -1183,7 +1170,7 @@ async def _remove_panic_scheduler(
                 return True
             return False  # Scheduler already gone (device reverted itself)
     except Exception as e:
-        logger.error("Failed to remove panic scheduler from %s: %s", ip, e)
+        logger.error("Failed to remove panic scheduler from %s: %s", target.ip, type(e).__name__)
         return False
 
 
@@ -1218,24 +1205,7 @@ async def recover_stale_push_operations(db_session: AsyncSession) -> None:
 
     for op in stale_ops:
         try:
-            dev_result = await db_session.execute(select(Device).where(Device.id == op.device_id))
-            device = dev_result.scalar_one_or_none()
-            if not device:
-                logger.error("Device %s not found for stale op %s", op.device_id, op.id)
-                await _update_push_op_status(op.id, "failed", db_session)
-                continue
-
-            creds = await backup_service._backup_credentials(db_session, device)
-            target = _Target(
-                device_id=str(op.device_id),
-                tenant_id=str(op.tenant_id),
-                hostname=device.hostname or device.ip_address,
-                ip=device.ip_address,
-                port=device.ssh_port or 22,
-                username=creds.get("username", "admin"),
-                password=creds.get("password", ""),
-                private_key=creds.get("private_key", ""),
-            )
+            _, target = await _load_target(db_session, str(op.device_id), str(op.tenant_id))
 
             if op.scheduler_name:
                 # Legacy op from a pre-safe-mode build: the device may still
@@ -1246,14 +1216,9 @@ async def recover_stale_push_operations(db_session: AsyncSession) -> None:
                     target.password,
                     target.port,
                     device_id=target.device_id,
+                    private_key=target.private_key,
                 ):
-                    removed = await _remove_panic_scheduler(
-                        target.ip,
-                        target.username,
-                        target.password,
-                        op.scheduler_name,
-                        device_id=target.device_id,
-                    )
+                    removed = await _remove_panic_scheduler(target, op.scheduler_name)
                     logger.info(
                         "Recovery: op %s — legacy panic-revert scheduler %s",
                         op.id,

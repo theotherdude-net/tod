@@ -17,6 +17,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promauto"
 
 	"github.com/theotherdude-net/tod/poller/internal/device"
+	"github.com/theotherdude-net/tod/poller/internal/store"
 )
 
 // CachedCreds holds decrypted device credentials.
@@ -198,7 +199,7 @@ func (c *CredentialCache) GetRawCredentials(
 // GetCredentials returns decrypted RouterOS username/password for a device.
 // It is a thin wrapper around GetRawCredentials for callers that use the
 // RouterOS binary API, which has no public-key authentication. SSH callers
-// should use GetSSHCredentials instead.
+// should use GetDeviceSSHCredentials instead.
 //
 // transitCiphertext/legacyCiphertext are the per-device ciphertexts; the
 // profile* parameters are the credential-profile fallbacks resolved by the
@@ -256,6 +257,39 @@ func (c *CredentialCache) logKeyAccess(deviceID, tenantID, action, justification
 	if err != nil {
 		slog.Warn("failed to log key access", "error", err, "device_id", deviceID)
 	}
+}
+
+// GetDeviceSSHCredentials resolves a fresh GetDevice row. A dedicated SSH
+// assignment must stand on its own, even if the polling password also works.
+func (c *CredentialCache) GetDeviceSSHCredentials(dev store.Device) (*SSHCredential, error) {
+	if dev.SSHCredentialProfileID == nil {
+		return c.GetSSHCredentials(dev.ID, dev.TenantID, dev.EncryptedCredentialsTransit,
+			dev.EncryptedCredentials, dev.ProfileEncryptedCredentialsTransit, dev.ProfileEncryptedCredentials)
+	}
+	login, err := c.GetSSHCredentials(dev.ID, dev.TenantID, nil, nil,
+		dev.SSHProfileEncryptedCredentialsTransit, dev.SSHProfileEncryptedCredentials)
+	if err != nil {
+		return nil, err
+	}
+	if strings.TrimSpace(login.Username) == "" || login.PrivateKey == "" {
+		return nil, fmt.Errorf("assigned SSH key is incomplete")
+	}
+	return login, nil
+}
+
+// GetCertDeployCredentials resolves both logins before starting an upload.
+// RouterOS imports the certificate over the API, which requires a password.
+func (c *CredentialCache) GetCertDeployCredentials(dev store.Device) (*SSHCredential, *CachedCreds, error) {
+	ssh, err := c.GetDeviceSSHCredentials(dev)
+	if err != nil {
+		return nil, nil, err
+	}
+	username, password, err := c.GetCredentials(dev.ID, dev.TenantID, dev.EncryptedCredentialsTransit,
+		dev.EncryptedCredentials, dev.ProfileEncryptedCredentialsTransit, dev.ProfileEncryptedCredentials)
+	if err != nil {
+		return nil, nil, err
+	}
+	return ssh, &CachedCreds{Username: username, Password: password}, nil
 }
 
 // GetSSHCredentials returns decrypted SSH authentication material for a device,

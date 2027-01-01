@@ -22,6 +22,7 @@ import (
 
 // backupDeviceState tracks per-device backup state.
 type backupDeviceState struct {
+	refreshFailed       bool // never authenticate from a stale snapshot
 	cancel              context.CancelFunc
 	lastAttemptAt       time.Time
 	lastSuccessAt       time.Time
@@ -222,10 +223,11 @@ func pinWriteError(deviceID string, err error) error {
 func (bs *BackupScheduler) refreshDevice(ctx context.Context, dev store.Device, state *backupDeviceState) store.Device {
 	if bs.devices != nil {
 		fresh, err := bs.devices.GetDevice(ctx, dev.ID)
-		if err == nil {
+		if err == nil && fresh.ID == dev.ID && fresh.TenantID == dev.TenantID {
 			// The row is authoritative: remember its pin (or that it was
 			// cleared) so a later failed refresh cannot resurrect a stale one.
 			if state != nil {
+				state.refreshFailed = false
 				state.pinnedFingerprint = ""
 				if fresh.SSHHostKeyFingerprint != nil {
 					state.pinnedFingerprint = *fresh.SSHHostKeyFingerprint
@@ -243,7 +245,10 @@ func (bs *BackupScheduler) refreshDevice(ctx context.Context, dev store.Device, 
 			}
 			return fresh
 		}
-		slog.Debug("could not refresh device row; using snapshot", "device_id", dev.ID, "error", err)
+		if state != nil {
+			state.refreshFailed = true
+		}
+		slog.Warn("backup skipped: could not refresh device", "device_id", dev.ID, "error", err)
 	}
 	// A pin this loop already wrote must not be forgotten just because the
 	// row could not be re-read: that would re-open first-connect trust.
@@ -260,6 +265,11 @@ func (bs *BackupScheduler) refreshDevice(ctx context.Context, dev store.Device, 
 func (bs *BackupScheduler) executeBackupTick(ctx context.Context, dev store.Device, state *backupDeviceState) {
 	// Check if context is already cancelled.
 	if ctx.Err() != nil {
+		return
+	}
+
+	if state.refreshFailed {
+		state.lastStatus = "skipped_refresh"
 		return
 	}
 
@@ -420,14 +430,7 @@ func (bs *BackupScheduler) collectAndPublish(ctx context.Context, dev store.Devi
 	}()
 
 	// Decrypt credentials — may carry an SSH private key as well as a password.
-	creds, err := bs.credentialCache.GetSSHCredentials(
-		dev.ID,
-		dev.TenantID,
-		dev.EncryptedCredentialsTransit,
-		dev.EncryptedCredentials,
-		dev.ProfileEncryptedCredentialsTransit,
-		dev.ProfileEncryptedCredentials,
-	)
+	creds, err := bs.credentialCache.GetDeviceSSHCredentials(dev)
 	if err != nil {
 		return "", fmt.Errorf("decrypting credentials for device %s: %w", dev.ID, err)
 	}

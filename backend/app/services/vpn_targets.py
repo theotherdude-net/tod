@@ -11,7 +11,7 @@ from sqlalchemy import select, text
 from app.models.device import Device
 from app.models.vpn import VpnPeer
 from app.services import device_ssh, vpn_service
-from app.services.backup_service import _backup_credentials, _ssh_client_keys
+from app.services.backup_service import _backup_credentials, ssh_auth_options
 
 REVERSE = {"logs": "udp dst-port=514,162", "flows": "udp dst-port=2055,6343"}
 
@@ -112,11 +112,7 @@ async def pinned_ssh(db, tenant, device):
         device.ip_address,
         port=device.ssh_port or 22,
         username=creds["username"],
-        password=creds.get("password") or None,
-        client_keys=_ssh_client_keys(creds.get("private_key")),
-        agent_path=None,
-        config=None,
-        preferred_auth=("publickey", "password"),
+        **ssh_auth_options(creds.get("password", ""), creds.get("private_key", "")),
         connect_timeout=6,
     ) as conn:
         yield conn, creds["username"]

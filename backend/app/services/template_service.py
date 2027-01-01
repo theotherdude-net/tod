@@ -24,7 +24,7 @@ from jinja2 import meta
 from jinja2.sandbox import SandboxedEnvironment
 from sqlalchemy import text
 
-from app.services import device_ssh
+from app.services import backup_service, device_ssh
 from app.database import AdminAsyncSessionLocal
 from app.services.safe_mode import (
     SAFE_MODE_USERNAME_SUFFIX,
@@ -395,16 +395,15 @@ async def _run_single_push(job_id: str) -> None:
     # Step 1: Load job and device info
     async with AdminAsyncSessionLocal() as session:
         result = await session.execute(
-            text("""
+            text(f"""
                 SELECT j.id, j.device_id, j.tenant_id, j.rendered_content,
-                       d.ip_address, d.hostname, d.encrypted_credentials,
-                       d.encrypted_credentials_transit,
+                       d.ip_address, d.hostname,
+                       CASE WHEN d.ssh_credential_profile_id IS NULL THEN d.encrypted_credentials END,
+                       CASE WHEN d.ssh_credential_profile_id IS NULL THEN d.encrypted_credentials_transit END,
                        cp.encrypted_credentials, cp.encrypted_credentials_transit,
                        COALESCE(d.ssh_port, 22)
                 FROM template_push_jobs j
-                JOIN devices d ON d.id = j.device_id
-                LEFT JOIN credential_profiles cp
-                       ON cp.id = d.credential_profile_id AND cp.tenant_id = d.tenant_id
+                {backup_service.SSH_JOB_DEVICE_JOIN}
                 WHERE j.id = CAST(:job_id AS uuid)
             """),
             {"job_id": job_id},
@@ -446,10 +445,7 @@ async def _run_single_push(job_id: str) -> None:
         return
 
     try:
-        from app.services.backup_service import _resolve_ssh_credentials
-
-        # Device credentials first, then the attached credential profile.
-        creds = await _resolve_ssh_credentials(
+        creds = await backup_service._resolve_ssh_credentials(
             encrypted_credentials_transit,
             encrypted_credentials,
             profile_credentials_transit,
@@ -458,6 +454,7 @@ async def _run_single_push(job_id: str) -> None:
         )
         ssh_username = creds.get("username", "")
         ssh_password = creds.get("password", "")
+        private_key = creds.get("private_key", "")
     except Exception as cred_err:
         await _update_job(
             job_id,
@@ -469,8 +466,6 @@ async def _run_single_push(job_id: str) -> None:
     # Step 4: Mandatory pre-push backup
     logger.info("Running mandatory pre-push backup for device %s (%s)", hostname, ip_address)
     try:
-        from app.services import backup_service
-
         backup_result = await backup_service.run_backup(
             device_id=device_id,
             tenant_id=tenant_id,
@@ -502,7 +497,7 @@ async def _run_single_push(job_id: str) -> None:
             ip_address,
             port=ssh_port,
             username=ssh_username + SAFE_MODE_USERNAME_SUFFIX if safe_mode else ssh_username,
-            password=ssh_password,
+            **backup_service.ssh_auth_options(ssh_password, private_key),
             connect_timeout=30,
         )
 
@@ -547,7 +542,12 @@ async def _run_single_push(job_id: str) -> None:
                 )
                 await asyncio.sleep(_SETTLE_SECONDS)
                 reachable = await _check_reachability(
-                    ip_address, ssh_username, ssh_password, ssh_port, device_id=device_id
+                    ip_address,
+                    ssh_username,
+                    ssh_password,
+                    ssh_port,
+                    device_id=device_id,
+                    private_key=private_key,
                 )
                 if reachable:
                     await session.commit()
@@ -594,7 +594,12 @@ async def _run_single_push(job_id: str) -> None:
 
             async with asyncio.timeout(45):
                 after = await backup_service.capture_export(
-                    ip_address, ssh_port, ssh_username, ssh_password, device_id=device_id
+                    ip_address,
+                    ssh_port,
+                    ssh_username,
+                    ssh_password,
+                    device_id=device_id,
+                    private_key=private_key,
                 )
                 async with AdminAsyncSessionLocal() as db:
                     before = await backup_service.read_backup_file(
@@ -621,7 +626,11 @@ async def _run_single_push(job_id: str) -> None:
             ip_address,
         )
         await _settle_revert(
-            job_id, hostname, (ip_address, ssh_username, ssh_password, ssh_port), device_id
+            job_id,
+            hostname,
+            (ip_address, ssh_username, ssh_password, ssh_port),
+            device_id,
+            private_key=private_key,
         )
 
 
@@ -652,7 +661,9 @@ async def _remove_template_file(conn, reconnect, device_id: str) -> None:
         )
 
 
-async def _settle_revert(job_id: str, hostname: str, target: tuple, device_id: str) -> None:
+async def _settle_revert(
+    job_id: str, hostname: str, target: tuple, device_id: str, *, private_key: str = ""
+) -> None:
     """Wait for a router that a push cut off, and record what is known about it.
 
     It is reverted once it answers again. Until then nobody can tell.
@@ -664,7 +675,7 @@ async def _settle_revert(job_id: str, hostname: str, target: tuple, device_id: s
     )
     for _ in range(UNDO_SECONDS // 10 + 3):
         await asyncio.sleep(10)
-        if await _check_reachability(*target, device_id=device_id):
+        if await _check_reachability(*target, device_id=device_id, private_key=private_key):
             status = "reverted"
             message = (
                 "Device unreachable after push. It undid the change without a reboot and "

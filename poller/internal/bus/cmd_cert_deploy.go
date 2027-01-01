@@ -97,16 +97,7 @@ func (r *CertDeployResponder) handleRequest(msg *nats.Msg) {
 		return
 	}
 
-	// Decrypt device credentials via credential cache (Transit preferred, legacy fallback).
-	// May carry an SSH private key as well as a password.
-	creds, err := r.credentialCache.GetSSHCredentials(
-		dev.ID,
-		dev.TenantID,
-		dev.EncryptedCredentialsTransit,
-		dev.EncryptedCredentials,
-		dev.ProfileEncryptedCredentialsTransit,
-		dev.ProfileEncryptedCredentials,
-	)
+	creds, api, err := r.credentialCache.GetCertDeployCredentials(dev)
 	if err != nil {
 		r.respondError(msg, fmt.Sprintf("credential decryption failed: %s", err))
 		return
@@ -155,8 +146,8 @@ func (r *CertDeployResponder) handleRequest(msg *nats.Msg) {
 		dev.IPAddress,
 		dev.APISSLPort,
 		dev.APIPort,
-		creds.Username,
-		creds.Password, // RouterOS binary API has no public-key auth; password only
+		api.Username,
+		api.Password,
 		10*time.Second,
 		nil, // caCertPEM: device has no portal cert yet during deployment
 		dev.TLSMode,

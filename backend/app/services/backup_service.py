@@ -46,6 +46,17 @@ logger = logging.getLogger(__name__)
 _BACKUP_NAME = "portal-backup"
 
 
+# Workers use an admin connection. Match both the job and its chosen login
+# to the device's organization, even when a job was queued before a change.
+SSH_JOB_DEVICE_JOIN = """
+    JOIN devices d ON d.id = j.device_id AND d.tenant_id = j.tenant_id
+    LEFT JOIN credential_profiles cp
+      ON cp.id = COALESCE(d.ssh_credential_profile_id, d.credential_profile_id)
+     AND cp.tenant_id = d.tenant_id
+     AND (d.ssh_credential_profile_id IS NULL OR cp.credential_type = 'ssh_key')
+"""
+
+
 class BackupInputError(ValueError):
     """A local validation message safe to return to the operator."""
 
@@ -58,6 +69,17 @@ def _ssh_client_keys(private_key: str) -> list:
         return [asyncssh.import_private_key(private_key)]
     except Exception:
         raise BackupInputError("Stored SSH private key could not be loaded") from None
+
+
+def ssh_auth_options(password: str, private_key: str) -> dict:
+    """Use only this device login, including its own optional password fallback."""
+    return {
+        "password": password or None,
+        "client_keys": _ssh_client_keys(private_key),
+        "agent_path": None,
+        "config": None,
+        "preferred_auth": ("publickey", "password"),
+    }
 
 
 async def _resolve_ssh_credentials(
@@ -81,6 +103,12 @@ async def _resolve_ssh_credentials(
     profile = (
         await load(profile_transit, profile_legacy) if profile_transit or profile_legacy else None
     )
+    if (
+        profile
+        and profile.get("type") == "ssh_key"
+        and not (profile.get("private_key") and profile.get("username"))
+    ):
+        raise BackupInputError("The assigned SSH key is incomplete")
     if profile and profile.get("private_key"):
         return profile
     if device or profile:
@@ -93,21 +121,29 @@ async def _resolve_ssh_credentials(
 async def _backup_credentials(session: AsyncSession, device: Device) -> dict:
     """Resolve SSH keys independently of the device's API password."""
     profile = None
-    if device.credential_profile_id:
+    ssh_id = getattr(device, "ssh_credential_profile_id", None)
+    profile_id = ssh_id or device.credential_profile_id
+    if profile_id:
         result = await session.execute(
             select(CredentialProfile).where(
-                CredentialProfile.id == device.credential_profile_id,
+                CredentialProfile.id == profile_id,
                 CredentialProfile.tenant_id == device.tenant_id,
             )
         )
         profile = result.scalar_one_or_none()
-    return await _resolve_ssh_credentials(
-        device.encrypted_credentials_transit,
-        device.encrypted_credentials,
+    if ssh_id and (not profile or profile.credential_type != "ssh_key"):
+        raise BackupInputError("The assigned SSH key is unavailable")
+
+    credentials = await _resolve_ssh_credentials(
+        None if ssh_id else device.encrypted_credentials_transit,
+        None if ssh_id else device.encrypted_credentials,
         profile.encrypted_credentials_transit if profile else None,
         profile.encrypted_credentials if profile else None,
         device.tenant_id,
     )
+    if ssh_id and not (credentials.get("private_key") and credentials.get("username")):
+        raise BackupInputError("The assigned SSH key is incomplete")
+    return credentials
 
 
 async def capture_export(
@@ -139,11 +175,7 @@ async def capture_export(
         ip,
         port=port,
         username=username,
-        password=password or None,
-        client_keys=_ssh_client_keys(private_key),
-        agent_path=None,
-        config=None,
-        preferred_auth=("publickey", "password"),
+        **ssh_auth_options(password, private_key),
         connect_timeout=30,
     ) as conn:
         result = await conn.run("/export compact", check=True)
@@ -185,11 +217,7 @@ async def capture_binary_backup(
         ip,
         port=port,
         username=username,
-        password=password or None,
-        client_keys=_ssh_client_keys(private_key),
-        agent_path=None,
-        config=None,
-        preferred_auth=("publickey", "password"),
+        **ssh_auth_options(password, private_key),
         connect_timeout=30,
     ) as conn:
         # Step 1: Trigger backup creation on device flash.
