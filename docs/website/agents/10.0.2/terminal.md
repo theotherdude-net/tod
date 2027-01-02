@@ -1,4 +1,4 @@
-The Other Dude 10.0.1 — Configure key-only terminal access
+The Other Dude 10.0.2 — Configure key-only terminal access
 
 Use docs/DEPLOYMENT.md from the matching source. The online guide at https://theotherdude.net/docs/terminal.html applies only if its version matches. Confirm the intended host and organization where applicable. Ask for missing scope before making changes.
 

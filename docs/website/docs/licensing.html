@@ -96,7 +96,7 @@
 <p>MSP Starter covers 10 customers for $499 a year. Professional covers 50 for $1,499 a year. Unlimited costs $2,999 a year. Extra customers cost $50 each per year until the next plan costs the same or less. Group sites belonging to one customer so they count once. Updates are included during the term. For example, 12 customers cost $599 a year. At 30 customers, Professional costs the same as Starter with 20 extras and covers up to 50. At 80 customers, Unlimited costs the same as Professional with 30 extras. About shows an estimate when you exceed your allowance. Request a replacement key to change capacity. TOD never charges you automatically.</p>
 <p>Each active MSP plan includes individual accounts for up to two named IT staff per managed customer, restricted to that customer’s organization. The two accounts cover all sites combined. Your own staff do not use these seats.</p>
 <p>ISPs and WISPs count their own equipment. Providing internet service alone does not make a subscriber a managed customer. Managing the subscriber’s network does. ISPs and WISPs cannot give subscribers access to TOD, even when access is free. No plan allows selling or offering hosted access under any brand.</p>
-<p>See the <a href="https://github.com/theotherdude-net/tod/blob/v10.0.1/LICENSE">Additional Use Grant</a> for the terms governing this build.</p>
+<p>See the <a href="https://github.com/theotherdude-net/tod/blob/v10.0.2/LICENSE">Additional Use Grant</a> for the terms governing this build.</p>
 <p>In a production build, <strong>Terms of Service</strong> links to the full license (<code>/LICENSE.txt</code>) and third-party notices (<code>/third-party-licenses.<wbr>txt</code>) on the same server. Both files are available offline.</p>
 <h2 id="email-support">Email support</h2>
 <p>Commercial and MSP licenses include email support during the update coverage period. For help with installation, licensing or product defects, email <a href="mailto:support@theotherdude.net">support@theotherdude.net</a>. We aim to send a first reply within two business days. Resolution time depends on the issue. Network design, migrations and scheduled calls are available separately for a fee.</p>
@@ -123,7 +123,7 @@
 <p>API clients should send <code>client_it</code> explicitly in <code>POST /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>users</code> for managed customers. Use <code>PUT</code> on the user resource to change classification or active state. Administrators can read <code>GET /api/<wbr>tenants/<wbr>{tenant_<wbr>id}/<wbr>users/<wbr>client-it</code> for aggregate usage or null when inapplicable. A seat conflict returns HTTP 409.</p>
 <h2 id="when-coverage-changes">When coverage changes</h2>
 <p>About explains overages, invalid keys, uncovered builds and expired MSP terms. Invalid keys show Community limits. Coverage includes the full end date. TOD compares the release date to the signed coverage date and checks annual terms against the server’s UTC date. Monitoring continues.</p>
-<p class="source">TOD 10.0.1. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/10/licensing.md">Source of this page</a></p>
+<p class="source">TOD 10.0.2. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.2/docs/10/licensing.md">Source of this page</a></p>
 </article>
 </main>
 </body>

@@ -99,16 +99,16 @@
 <li><strong>Git</strong></li>
 </ul>
 <h2 id="install">Install</h2>
-<p>On a fresh, isolated Linux host, open <a href="https://github.com/theotherdude-net/tod/releases">TOD releases</a> and select the matching V10 release. Under <strong>Assets</strong>, save <code>tod-10.0.1.<wbr>tar.<wbr>gz</code> and <code>tod-10.0.1.<wbr>tar.<wbr>gz.<wbr>sha256</code> in an empty directory. Skip GitHub’s automatic <strong>Source code</strong> links.</p>
+<p>On a fresh, isolated Linux host, open <a href="https://github.com/theotherdude-net/tod/releases">TOD releases</a> and select the matching V10 release. Under <strong>Assets</strong>, save <code>tod-10.0.2.<wbr>tar.<wbr>gz</code> and <code>tod-10.0.2.<wbr>tar.<wbr>gz.<wbr>sha256</code> in an empty directory. Skip GitHub’s automatic <strong>Source code</strong> links.</p>
 <p>Check the digest in the checksum file against an independently trusted SHA-256 for this release. Run each step in that directory only if the previous one succeeded. If either file is missing or verification fails, stop.</p>
-<pre><code><span>sha256sum -c tod-10.0.1.tar.gz.sha256
-</span><span>tar -xzf tod-10.0.1.tar.gz
-</span><span>cd tod-10.0.1
+<pre><code><span>sha256sum -c tod-10.0.2.tar.gz.sha256
+</span><span>tar -xzf tod-10.0.2.tar.gz
+</span><span>cd tod-10.0.2
 </span><span>python3 setup.py
 </span></code></pre>
 <p>Choose <strong>Customize</strong> and then <strong>Build from source</strong> to build this archive. Choose <strong>Recommended</strong> if you have access to the matching pre-built images in GitHub Container Registry. If setup reports an error, <a href="install-and-upgrade.html#if-setup-stops">retry the failed step</a> with the original settings.</p>
 <p>Once the matching tag is published, Git is an alternative to the archive.</p>
-<pre><code><span>git clone --branch v10.0.1 --depth 1 https://github.com/theotherdude-net/tod.git
+<pre><code><span>git clone --branch v10.0.2 --depth 1 https://github.com/theotherdude-net/tod.git
 </span><span>cd tod
 </span><span>python3 setup.py
 </span></code></pre>
@@ -144,9 +144,9 @@
 <li><a href="user-guide.html">User Guide</a> — full walkthrough of all features</li>
 <li><a href="deployment.html">Deployment Guide</a> — production deployment, TLS, backups</li>
 <li><a href="configuration.html">Configuration</a> — environment variables and tuning</li>
-<li><a href="https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/ARCHITECTURE.md">Architecture</a> — system design and data flows</li>
+<li><a href="https://github.com/theotherdude-net/tod/blob/v10.0.2/docs/ARCHITECTURE.md">Architecture</a> — system design and data flows</li>
 </ul>
-<p class="source">TOD 10.0.1. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.1/QUICKSTART.md">Source of this page</a></p>
+<p class="source">TOD 10.0.2. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.2/QUICKSTART.md">Source of this page</a></p>
 </article>
 </main>
 </body>

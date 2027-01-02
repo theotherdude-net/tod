@@ -100,7 +100,7 @@
 <li>Give the login a name and choose <strong>Create device credential</strong>. In <strong>Add Device</strong>, choose <strong>Use a device credential</strong> to reuse it on a router.</li>
 </ol>
 <h2 id="set-up-a-routeros-ssh-key">Set up a RouterOS SSH key</h2>
-<p>V10.0.1 lets you give the browser SSH terminal and SSH jobs a separate login. Polling and WinBox keep the existing RouterOS login. Saving a key in TOD leaves the router configuration unchanged.</p>
+<p>You can give the browser SSH terminal and SSH jobs a separate login. Polling and WinBox keep the existing RouterOS login. Saving a key in TOD leaves the router configuration unchanged.</p>
 <h3 id="prepare-the-router">Prepare the router</h3>
 <p>Use an OpenSSH key pair for a dedicated RouterOS user. Grant only the permissions needed for the work. A monitoring account may lack SSH, SFTP or backup permissions. Keep another administrator session open until you have tested the new login.</p>
 <p>If you need a new pair, run <a href="https://man.openbsd.org/ssh-keygen">ssh-keygen</a> in a private directory on your workstation. Choose an unused filename and enter a passphrase when prompted.</p>
@@ -132,19 +132,28 @@
 <li>Open <strong>Devices</strong> and choose <strong>Add Device</strong>. The dialog asks "What are you adding?". Choose <strong>A device by address</strong>. The <strong>RouterOS</strong> tab is shown.</li>
 <li>Choose <strong>Use a device credential</strong> and select the login, or enter a <strong>Username</strong> and <strong>Password</strong>.</li>
 <li>Enter the <strong>IP Address</strong>. <strong>Display Name</strong> is optional: TOD uses the router's own identity when it is blank.</li>
-<li>Leave <strong>API Connection</strong> on <strong>TLS (automatic)</strong> unless you have a reason to change it. See the table below.</li>
+<li>Choose <strong>API Connection</strong>. For a self-signed certificate, you can <a href="#verify-the-router-before-login">verify the router before login</a>.</li>
 <li>Leave <strong>SSH key</strong> on <strong>Use RouterOS login</strong> or <a href="#set-up-a-routeros-ssh-key">select a separate key</a>. Choose <strong>Add Device</strong>.</li>
 </ol>
 <p>TOD checks the RouterOS connection before saving the device. Test SSH separately.</p>
-<div class="table" tabindex="0"><table><thead><tr><th scope="col">API Connection</th><th scope="col">What it does</th></tr></thead><tbody><tr><td>TLS (automatic)</td><td>Checks the router's certificate against the configured CA, or remembers the router's key on first contact. If that key later changes, polling stops until someone accepts the new one.</td></tr><tr><td>TLS (skip certificate verification)</td><td>Encrypts, and checks nothing about who answers.</td></tr><tr><td>Plain API (unencrypted)</td><td>Uses the API port and sends the user name and password without encryption.</td></tr></tbody></table></div>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">API Connection</th><th scope="col">What it does</th></tr></thead><tbody><tr><td>TLS (automatic)</td><td>Checks the router's certificate against the configured CA, or remembers the router's key on first contact. If that key later changes, polling stops until someone accepts the new one.</td></tr><tr><td>Verify fingerprint before login</td><td>Checks the certificate you identified before sending the RouterOS login. Available when you add one router.</td></tr><tr><td>TLS (skip certificate verification)</td><td>Encrypts, and checks nothing about who answers.</td></tr><tr><td>Plain API (unencrypted)</td><td>Uses the API port and sends the user name and password without encryption.</td></tr></tbody></table></div>
 <p>On an existing device, administrators can change <strong>TLS Mode</strong> in <strong>Details</strong>. Selecting <strong>Plain-Text</strong> opens a warning with <strong>Cancel</strong> focused. Press Escape to keep the current mode and return to the selector. Changing to plain text requires a separate confirmation with <strong>Enable Plain-Text</strong>.</p>
 <p><strong>Advanced ports</strong> holds the API port (8728), the TLS API port (8729) and the SSH port (22). Change them only if the router uses others. The TLS API service (<code>api-ssl</code>) must be enabled on the router.</p>
+<h3 id="verify-the-router-before-login">Verify the router before login</h3>
+<p>Use this option if you can check the router through a separate, trusted WinBox session.</p>
+<ol>
+<li>In WinBox, open <strong>IP → Services</strong>. Note the certificate assigned to <strong>api-ssl</strong>.</li>
+<li>In <strong>System → Certificates</strong>, open that certificate and copy its SHA-256 fingerprint. Use all 64 hexadecimal digits. Colons between pairs are fine.</li>
+<li>In TOD, choose <strong>Verify fingerprint before login</strong>, paste the fingerprint and choose <strong>Add Device</strong>.</li>
+</ol>
+<p>If the certificate differs, TOD sends no login and saves no device. Check the address, TLS port and certificate in WinBox before trying again. If the poller is unavailable, restore it first.</p>
+<p>After a successful login, TOD saves <strong>TLS (automatic)</strong> and remembers the public key. Renewing the certificate with the same key keeps the pin. SSH has its own host key.</p>
 <h3 id="what-you-should-see">What you should see</h3>
-<p>"Device added successfully", and the device in the list. Its status is unknown until the first poll, then online or offline.</p>
+<p>The device appears in the list. A successful API login shows it as online. If automatic setup could only check the port, its status stays unknown until the first poll.</p>
 <h3 id="when-it-does-not-work">When it does not work</h3>
 <div class="table" tabindex="0"><table><thead><tr><th scope="col">What you see</th><th scope="col">What to check</th></tr></thead><tbody><tr><td>"Connection failed. Check the IP address, port, and credentials." or a more specific message from the server</td><td>The address, that the API service is enabled on the router and reachable from TOD, and the sign-in.</td></tr><tr><td>"Username and password are required"</td><td>You chose manual credentials and left one blank.</td></tr><tr><td>No <strong>Add Device</strong> button</td><td>You are a viewer. Adding needs the operator role.</td></tr></tbody></table></div>
 <h3 id="when-a-routers-key-changes">When a router's key changes</h3>
-<p>The first time TOD connects to a RouterOS device it remembers the device's API certificate and its SSH host key. If the device later presents a different one, TOD refuses to send it the user name and password. That protects the sign-in from another machine answering on the router's address. It also happens after you reset a router or replace its certificate.</p>
+<p>TOD remembers the public key of a self-signed API certificate and learns the SSH host key separately on first SSH use. If a pinned key changes, TOD stops that connection before login. A router reset or a new key can cause this warning.</p>
 <p>What you see on the device's page:</p>
 <ul>
 <li>"Certificate changed: polling is stopped". The device shows as offline.</li>
@@ -232,7 +241,7 @@
 <h2 id="api">API</h2>
 <p>The <strong>Device credentials</strong> screen is for organization administrators. The API also lets an operator create and change a device credential, and only an administrator delete one.</p>
 <p>An API key with <code>devices:<wbr>write</code> can add devices, and one with <code>devices:read</code> can list them and the device credential names. Deleting a device needs a signed-in organization administrator. See <a href="api-keys.html">API keys</a> and the <a href="api-key-routes.html">route list</a>.</p>
-<p class="source">TOD 10.0.1. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/10/devices.md">Source of this page</a></p>
+<p class="source">TOD 10.0.2. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.2/docs/10/devices.md">Source of this page</a></p>
 </article>
 </main>
 </body>

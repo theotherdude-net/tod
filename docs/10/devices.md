@@ -20,7 +20,7 @@ A device credential is a shared login for one organization. RouterOS polling nee
 
 ## Set up a RouterOS SSH key
 
-V10.0.1 lets you give the browser SSH terminal and SSH jobs a separate login. Polling and WinBox keep the existing RouterOS login. Saving a key in TOD leaves the router configuration unchanged.
+You can give the browser SSH terminal and SSH jobs a separate login. Polling and WinBox keep the existing RouterOS login. Saving a key in TOD leaves the router configuration unchanged.
 
 ### Prepare the router
 
@@ -64,7 +64,7 @@ The device’s [pinned host key](#when-a-routers-key-changes) identifies the rou
 1. Open **Devices** and choose **Add Device**. The dialog asks "What are you adding?". Choose **A device by address**. The **RouterOS** tab is shown.
 2. Choose **Use a device credential** and select the login, or enter a **Username** and **Password**.
 3. Enter the **IP Address**. **Display Name** is optional: TOD uses the router's own identity when it is blank.
-4. Leave **API Connection** on **TLS (automatic)** unless you have a reason to change it. See the table below.
+4. Choose **API Connection**. For a self-signed certificate, you can [verify the router before login](#verify-the-router-before-login).
 5. Leave **SSH key** on **Use RouterOS login** or [select a separate key](#set-up-a-routeros-ssh-key). Choose **Add Device**.
 
 TOD checks the RouterOS connection before saving the device. Test SSH separately.
@@ -72,6 +72,7 @@ TOD checks the RouterOS connection before saving the device. Test SSH separately
 | API Connection | What it does |
 | --- | --- |
 | TLS (automatic) | Checks the router's certificate against the configured CA, or remembers the router's key on first contact. If that key later changes, polling stops until someone accepts the new one. |
+| Verify fingerprint before login | Checks the certificate you identified before sending the RouterOS login. Available when you add one router. |
 | TLS (skip certificate verification) | Encrypts, and checks nothing about who answers. |
 | Plain API (unencrypted) | Uses the API port and sends the user name and password without encryption. |
 
@@ -79,9 +80,21 @@ On an existing device, administrators can change **TLS Mode** in **Details**. Se
 
 **Advanced ports** holds the API port (8728), the TLS API port (8729) and the SSH port (22). Change them only if the router uses others. The TLS API service (`api-ssl`) must be enabled on the router.
 
+### Verify the router before login
+
+Use this option if you can check the router through a separate, trusted WinBox session.
+
+1. In WinBox, open **IP → Services**. Note the certificate assigned to **api-ssl**.
+2. In **System → Certificates**, open that certificate and copy its SHA-256 fingerprint. Use all 64 hexadecimal digits. Colons between pairs are fine.
+3. In TOD, choose **Verify fingerprint before login**, paste the fingerprint and choose **Add Device**.
+
+If the certificate differs, TOD sends no login and saves no device. Check the address, TLS port and certificate in WinBox before trying again. If the poller is unavailable, restore it first.
+
+After a successful login, TOD saves **TLS (automatic)** and remembers the public key. Renewing the certificate with the same key keeps the pin. SSH has its own host key.
+
 ### What you should see
 
-"Device added successfully", and the device in the list. Its status is unknown until the first poll, then online or offline.
+The device appears in the list. A successful API login shows it as online. If automatic setup could only check the port, its status stays unknown until the first poll.
 
 ### When it does not work
 
@@ -93,7 +106,7 @@ On an existing device, administrators can change **TLS Mode** in **Details**. Se
 
 ### When a router's key changes
 
-The first time TOD connects to a RouterOS device it remembers the device's API certificate and its SSH host key. If the device later presents a different one, TOD refuses to send it the user name and password. That protects the sign-in from another machine answering on the router's address. It also happens after you reset a router or replace its certificate.
+TOD remembers the public key of a self-signed API certificate and learns the SSH host key separately on first SSH use. If a pinned key changes, TOD stops that connection before login. A router reset or a new key can cause this warning.
 
 What you see on the device's page:
 

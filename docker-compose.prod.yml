@@ -19,7 +19,7 @@ services:
       retries: 5
 
   migrate:
-    image: ghcr.io/theotherdude-net/tod/api:${TOD_VERSION:-10.0.1}
+    image: ghcr.io/theotherdude-net/tod/api:${TOD_VERSION:-10.0.2}
     command: ["python", "-m", "app.migrate"]
     environment:
       DATABASE_URL: "${DATABASE_URL:?Missing migration database URL}"
@@ -33,7 +33,7 @@ services:
 
   terminal:
     container_name: tod_terminal
-    image: ghcr.io/theotherdude-net/tod/terminal:${TOD_VERSION:-10.0.1}
+    image: ghcr.io/theotherdude-net/tod/terminal:${TOD_VERSION:-10.0.2}
     restart: unless-stopped
     networks: [terminal_only]
     ports:
@@ -46,7 +46,7 @@ services:
         condition: service_healthy
 
   api:
-    image: ghcr.io/theotherdude-net/tod/api:${TOD_VERSION:-10.0.1}
+    image: ghcr.io/theotherdude-net/tod/api:${TOD_VERSION:-10.0.2}
     container_name: tod_api
     ulimits:
       nofile:
@@ -59,7 +59,7 @@ services:
       # Site networks each organization may reach through its tunnel. The API and the poller read the same value.
       TOD_VPN_SITE_ROUTES: "${TOD_VPN_SITE_ROUTES:-{}}"
       TOD_TERMINAL: "1"
-      APP_VERSION: ${TOD_VERSION:-10.0.1}
+      APP_VERSION: ${TOD_VERSION:-10.0.2}
       TOD_SSH_PORT: "${TOD_SSH_PORT:-2222}"
       TOD_SSH_BIND: "${TOD_SSH_BIND:-127.0.0.1}"
       DATABASE_URL: "${TOD_SERVICE_DATABASE_URL:?Missing runtime database URL; run python3 scripts/upgrade_env.py}"
@@ -140,7 +140,7 @@ services:
       - tod_remote_worker
 
   poller:
-    image: ghcr.io/theotherdude-net/tod/poller:${TOD_VERSION:-10.0.1}
+    image: ghcr.io/theotherdude-net/tod/poller:${TOD_VERSION:-10.0.2}
     container_name: tod_poller
     cap_add:
       - NET_ADMIN
@@ -225,7 +225,7 @@ services:
         max-file: "3"
 
   winbox-worker:
-    image: ghcr.io/theotherdude-net/tod/winbox-worker:${TOD_VERSION:-10.0.1}
+    image: ghcr.io/theotherdude-net/tod/winbox-worker:${TOD_VERSION:-10.0.2}
     # PID-1 init so orphaned session processes (Xvfb after an xpra crash)
     # are reaped; the worker also sweeps zombies itself as a fallback.
     init: true
@@ -240,7 +240,7 @@ services:
     restart: unless-stopped
 
   frontend:
-    image: ghcr.io/theotherdude-net/tod/frontend:${TOD_VERSION:-10.0.1}
+    image: ghcr.io/theotherdude-net/tod/frontend:${TOD_VERSION:-10.0.2}
     container_name: tod_frontend
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/nginx-health"]

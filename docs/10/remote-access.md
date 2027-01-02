@@ -14,7 +14,7 @@ A device behind a WireGuard peer must first have its services forwarded. See [fo
 
 ## SSH in the browser
 
-In V10.0.1, open **More actions → Edit device** to check the **SSH key**. **Use RouterOS login** uses the router’s existing login. [Assign a separate SSH key](devices.md#set-up-a-routeros-ssh-key) if the router requires one. WinBox continues to use the RouterOS login.
+Open **More actions → Edit device** to check the **SSH key**. **Use RouterOS login** uses the router’s existing login. [Assign a separate SSH key](devices.md#set-up-a-routeros-ssh-key) if the router requires one. WinBox continues to use the RouterOS login.
 
 1. Open the device and choose **SSH**.
 2. Work in the shell. TOD signs in with the credentials saved for the device.

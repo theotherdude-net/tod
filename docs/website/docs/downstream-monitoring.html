@@ -108,7 +108,7 @@
 <p>The 9.15 lab used one RouterOS 7.23.7 gateway and four downstream MikroTik routers. A separate poller container reached all four by ICMP and verified their SNMP system names, object IDs and uptime. Withdrawing one /32 stopped traffic to that alias. Restoring it recovered polling without restarting the peer. The test used disposable routing and NATS infrastructure. The database enrollment test used simulated discovery and credential encryption. No production devices were enrolled.</p>
 <p>A second test enrolled the four routers in a staging tenant using OpenBao and the built-in WireGuard tunnel. The poller collected interface metrics every 20 seconds. We blocked SNMP traffic for 70 seconds at a time, two routers per test. The other pair kept reporting. With the offline rule set to fire after one failed poll, Mailpit received one offline message and one recovery message per router. All four resumed polling automatically. The tunnel ran on a private lab network. This test did not measure public internet performance.</p>
 <p>An SNMP timeout across all requests used to advance <strong>Last seen</strong>. The poller now requires a reply. A partial response can keep a router online even when individual metrics are missing. If the router sends no replies, <strong>Last seen</strong> stays at the last successful poll.</p>
-<p class="source">TOD 10.0.1. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/9.15/README.md">Source of this page</a></p>
+<p class="source">TOD 10.0.2. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.2/docs/9.15/README.md">Source of this page</a></p>
 </article>
 </main>
 </body>

@@ -13,7 +13,7 @@ RUN curl -fsSL --retry 3 https://codeload.github.com/prometheus/prometheus/tar.g
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
     go mod edit -require=golang.org/x/net@v0.64.0 \
     && go build -p 4 -mod=mod -trimpath -tags netgo,builtinassets \
-       -ldflags '-s -w -X github.com/prometheus/common/version.Version=3.17.0 -X github.com/prometheus/common/version.Branch=tod-10.0.1' \
+       -ldflags '-s -w -X github.com/prometheus/common/version.Version=3.17.0 -X github.com/prometheus/common/version.Branch=tod-10.0.2' \
        -o /out/ ./cmd/prometheus ./cmd/promtool \
     && /out/promtool --version
 

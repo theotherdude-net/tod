@@ -9,7 +9,7 @@ TOD uses Pydantic Settings for configuration. All values can be set via environm
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `APP_NAME` | `TOD - The Other Dude` | Application display name |
-| `APP_VERSION` | `10.0.1` | Base version. Production Compose sets this to the full release ID, including the RC suffix. |
+| `APP_VERSION` | `10.0.2` | Base version. Production Compose sets this to the full release ID, including the RC suffix. |
 | `TOD_VERSION` | From `RELEASE` | Use the release tag without the leading v for all five application images. |
 | `ENVIRONMENT` | `dev` | Runtime environment: `dev`, `staging`, or `production` |
 | `DEBUG` | `false` | Enable debug mode |
@@ -199,7 +199,7 @@ In **Add Device** or **Edit device**, set **SSH Port** to the port on the router
 (1–65535, default 22). The browser SSH terminal, configuration jobs, firmware
 upgrades and certificate uploads use this port.
 
-In V10.0.1, choose one of these options under **SSH key**.
+Choose one of these options under **SSH key**.
 
 - **Use RouterOS login** uses the device’s existing login for SSH.
 - A [saved SSH key](10/devices.md#set-up-a-routeros-ssh-key) uses its own username,
@@ -213,9 +213,12 @@ the router login. A successful backup is still required before a firmware upgrad
 
 ### Quick Add connection mode
 
-- **TLS (automatic)** pins the router's certificate on first use. The first successful login records the SHA-256 of the certificate's public key on the device. Every later connection (polling, commands, connection tests, certificate deployment) must present the same key before any credentials are sent. If the key differs, no login is sent, the device shows **certificate changed**, a critical alert is raised and polling stops until an operator compares the fingerprint and chooses **Accept new certificate** on the device page. Pinning cannot protect the very first connection, and an existing device is pinned by its first poll after upgrading. A certificate that a supplied CA verifies needs no pin.
-- **TLS (skip certificate verification)** uses unverified TLS immediately and pins nothing. It sends the device's credentials to whatever answers on its address, so use it only where that is acceptable. Both TLS choices encrypt traffic and neither retries credentials over plain API.
+- **Verify fingerprint before login** compares the SHA-256 fingerprint of the whole api-ssl certificate before the first login. [Find the fingerprint in WinBox](10/devices.md#verify-the-router-before-login). TOD retains the public key and uses automatic TLS for future connections.
+- **TLS (automatic)** can pin the router's public key on first use. The first successful login records the SHA-256 of the certificate's public key on the device. Every later connection (polling, commands, connection tests, certificate deployment) must present the same key before any credentials are sent. If the key differs, no login is sent, the device shows **certificate changed**, a critical alert is raised and polling stops until an operator compares the fingerprint and chooses **Accept new certificate** on the device page. Pinning cannot protect the very first connection, and an existing device is pinned by its first poll after upgrading. A certificate that a supplied CA verifies needs no pin.
+- **TLS (skip certificate verification)** uses unverified TLS immediately and pins nothing. It sends the device's credentials to whatever answers on its address, so use it only where that is acceptable. The TLS modes encrypt traffic and never retry credentials over plain API.
 - **Plain API (unencrypted)** sends credentials and commands in cleartext. It requires an explicit choice, such as selecting Plain in the adoption wizard. A failed TLS probe can suggest Plain after a separate check with disposable credentials. It does not switch the device automatically.
+
+For a single RouterOS device, send `POST /api/tenants/{tenant_id}/devices` with the usual address and polling credentials, `tls_mode` set to `verify_first` and `expected_certificate_sha256` set to the independently verified fingerprint. Use 64 hexadecimal digits with optional colons between pairs. Never send this mode to the bulk or device update endpoints. If the API or poller cannot confirm the certificate, stop and check the versions, address and certificate. The response after success shows `auto` and the public-key fingerprint, which differs from the whole-certificate fingerprint.
 
 Check the saved mode on the device detail page. Choosing Plain-Text there requires confirmation. To stop using plain API, switch to a TLS mode. Use **CA Verified** (`portal_ca`) with a provisioned certificate to require verification. It fails if the CA is missing or verification fails.
 

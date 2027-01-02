@@ -6,7 +6,7 @@ Fleet management platform for MikroTik RouterOS devices.
 
 ---
 
-## 10.0.1
+## 10.0.2
 
 [Follow the illustrated walkthrough](9.15/screenshots.md) to review a device list, import maps from The Dude, monitor downstream devices over WireGuard and forecast capacity. The [setup guide](9.15/README.md) covers local conversion, optional RKS search and SSH key access to the terminal.
 

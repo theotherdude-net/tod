@@ -36,7 +36,7 @@ PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # This script's own release. scripts/bump_version.py keeps it in step with
 # VERSION; it differs from the files beside it when a newer script is used to
 # return an installation to an older release.
-SCRIPT_VERSION="10.0.1"
+SCRIPT_VERSION="10.0.2"
 PG_CONTAINER="${PG_CONTAINER:-tod_postgres}"
 BAO_CONTAINER="${BAO_CONTAINER:-tod_openbao}"
 GIT_STORE_DIR="${GIT_STORE_DIR:-${PROJECT_ROOT}/docker-data/git-store}"

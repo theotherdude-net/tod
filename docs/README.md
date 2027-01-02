@@ -6,7 +6,7 @@ Monitor routers, detect configuration drift, manage backups, and safely push con
 
 The Other Dude is a self-hosted, multi-tenant platform (one installation serves multiple organizations, each with fully isolated data) that gives you centralized visibility, configuration management, real-time monitoring, and role-based access control across your entire MikroTik fleet -- from a single pane of glass.
 
-## 10.0.1
+## 10.0.2
 
 You can now [assign an SSH key to a RouterOS device](10/devices.md#set-up-a-routeros-ssh-key) in the web interface. Polling and WinBox keep their existing login. Already running V10? [Update in place](10/install-and-upgrade.md#update-v1000-in-place) after verifying your backup.
 
@@ -126,7 +126,7 @@ On a fresh Linux host, verify the source archive against its trusted SHA-256 che
 
 ```bash
 # Clone and run the setup wizard
-git clone --branch v10.0.1 --depth 1 https://github.com/theotherdude-net/tod.git
+git clone --branch v10.0.2 --depth 1 https://github.com/theotherdude-net/tod.git
 cd tod
 python3 setup.py
 ```

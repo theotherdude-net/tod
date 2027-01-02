@@ -51,6 +51,7 @@ Select one organization first. Available pages depend on your role and the devic
 - Add an optional [passkey](#manual/sign-in) or [sign in on your phone](#manual/phone) from your desktop.
 - [Incidents](#manual/incidents) group related alerts. Alerts still send notifications.
 - [Link health](#manual/link-health) shows errors, drops and speed changes.
+- [Verify a router](#manual/devices) by its certificate before the first login.
 - [Service checks](#manual/checks) compare results from TOD and remote sites.
 - The optional [collector](#manual/collector) receives syslog, SNMP traps, NetFlow, IPFIX and sFlow.
 = Moving to V10? Check the [backup and recovery steps](#manual/install-and-upgrade) first.
@@ -195,10 +196,16 @@ Closing an incident manually leaves firing alerts on the Alerts page. Verify cur
 Select one organization. Open **Network → Devices → Table → Add Device**. If you see **No devices yet**, choose **Add a device**.
 1. Choose **A device by address**, then **RouterOS** or **SNMP**.
 1. Enter the management IP and select a credential. Enter a display name if useful.
+1. For RouterOS, check **API Connection**. If you choose **Verify fingerprint before login**, paste the fingerprint as shown below.
 1. Review the settings. Choose **Add Device**.
 = Open the device. Check the system name, address and most recent readings.
 ++2 RouterOS settings
-Choose **Use a device credential** or enter the RouterOS login. Keep **TLS (automatic)**. The **api-ssl** service normally uses port `8729`. For backups and the SSH terminal, you can [assign a separate SSH key](#manual/credentials).
+Choose **Use a device credential** or enter the RouterOS login. **TLS (automatic)** uses the configured certificate authority or remembers the router’s public key on first contact. The usual **api-ssl** port is `8729`. You can [assign a separate SSH key](#manual/credentials).
++ Verify a router before login
+1. In a trusted WinBox session, check which certificate **IP → Services → api-ssl** uses.
+1. Open that certificate in **System → Certificates**. Copy its SHA-256 fingerprint.
+1. In TOD, set **API Connection** to **Verify fingerprint before login**. Paste the fingerprint and choose **Add Device**.
+If it differs, TOD sends no login. Check the address, port and certificate. After a match and successful login, TOD remembers the public key and returns to automatic TLS.
 +2 SNMP settings
 Select an SNMP v2c or v3 credential. Discover interfaces to choose which to chart or keep the default [collection template](#manual/snmp-templates).
 + Add several devices
@@ -1022,7 +1029,7 @@ A shared device login belongs to one organization. Changing it affects every dev
 1. Choose **RouterOS** for a username and password, **SNMP v2c** for a community or **SNMP v3** for a security name, level and passphrases.
 1. Name the login and choose **Create device credential**. Select it in **Add Device**.
 ### Use an SSH key for RouterOS
-In V10.0.1, you can use a separate SSH key for the browser terminal, backups, configuration changes and upgrades. Keep the RouterOS login for polling and WinBox.
+You can use a separate SSH key for the browser terminal, backups, configuration changes and upgrades. Keep the RouterOS login for polling and WinBox.
 1. Install the **public key** on the router for the SSH user. Keep a working administrator session open while you test.
 1. As an administrator, open **Settings → Device credentials → New device credential**. Set **Type** to **SSH key**. Enter a name and the **SSH username**.
 1. Choose the OpenSSH **private key** file or **Paste private key**. Enter its passphrase if needed. TOD uses it once and stores the key encrypted.
@@ -1282,8 +1289,8 @@ Check that the key store started again and unsealed. Keep the last known good ar
 If you already run V10, update in place. Keep your volumes, organization data and settings. Follow **Updating** in `docs/DEPLOYMENT.md` from the target release. Skip the fresh setup wizard.
 1. [Back up TOD](#manual/server-backup) with the running version. Rehearse on copies. Keep the previous files, data and environment together for rollback.
 1. Check **Settings → System health → Checks & diagnostics**. Prepare matching images, storage and environment settings.
-1. Stop old writers during the maintenance window. Run the migration service. For V10.0.1, verify schema `088` before starting the matching API, poller and frontend.
-= Check sign-in, older encrypted backups, fresh readings, notifications and collectors. If you use a [device SSH key](#manual/credentials), verify it with a new backup.
+1. Stop old writers during the maintenance window. Run the migration service. Confirm schema `088` before starting the V10.0.2 API, poller and frontend. V10.0.1 already uses that schema.
+= Check sign-in, older backups, fresh readings, notifications and collectors. Open WinBox in the browser. Take a new backup using the assigned [device login](#manual/credentials).
 + Review the deployment environment
 In the new source directory, use `python3 scripts/upgrade_env.py .env.prod` on a protected copy before new Compose commands. Confirm the matching image tag, database URLs, broker settings, volume paths and project name.
 + Production migration example
@@ -1325,7 +1332,7 @@ Use the installation’s HTTPS address. Choose one organization.
 | 401 | Missing, expired or revoked key. |
 | 403 | Organization mismatch, missing scope or route reserved for a signed-in user. |
 + Names in the API
-Device credentials use `credential-profiles`. V10.0.1 uses `ssh_credential_profile_id` for the SSH key and `credential_profile_id` for polling. SNMP collection templates use `snmp-profiles` and remote pollers use `agents`. Interactive Swagger and ReDoc pages are available in development only.
+Device credentials use `credential-profiles`. Use `ssh_credential_profile_id` for the SSH key and `credential_profile_id` for polling. SNMP collection templates use `snmp-profiles` and remote pollers use `agents`. Interactive Swagger and ReDoc pages are available in development only.
 !end
 @ api-keys local-agent
 

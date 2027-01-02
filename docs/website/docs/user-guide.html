@@ -88,12 +88,12 @@
 <main id="main">
 <article class="prose">
 <h1 id="tod---the-other-dude-user-guide">TOD - The Other Dude: User Guide</h1>
-<details class="toc"><summary>On this page</summary><ul><li><a href="#1001">10.0.1</a></li><li><a href="#getting-started">Getting Started</a></li><li><a href="#navigation">Navigation</a></li><li><a href="#keyboard-shortcuts">Keyboard Shortcuts</a></li><li><a href="#device-management">Device Management</a></li><li><a href="#monitoring--alerts">Monitoring &amp; Alerts</a></li><li><a href="#reports">Reports</a></li><li><a href="#security">Security</a></li><li><a href="#theme--ui-scale">Theme &amp; UI Scale</a></li><li><a href="#tower--site-management">Tower &amp; Site Management</a></li><li><a href="#wireless-links">Wireless Links</a></li><li><a href="#site-alerts">Site Alerts</a></li><li><a href="#fleet-map">Fleet Map</a></li><li><a href="#tips">Tips</a></li><li><a href="#fleet-health">Fleet health</a></li></ul></details>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#1002">10.0.2</a></li><li><a href="#getting-started">Getting Started</a></li><li><a href="#navigation">Navigation</a></li><li><a href="#keyboard-shortcuts">Keyboard Shortcuts</a></li><li><a href="#device-management">Device Management</a></li><li><a href="#monitoring--alerts">Monitoring &amp; Alerts</a></li><li><a href="#reports">Reports</a></li><li><a href="#security">Security</a></li><li><a href="#theme--ui-scale">Theme &amp; UI Scale</a></li><li><a href="#tower--site-management">Tower &amp; Site Management</a></li><li><a href="#wireless-links">Wireless Links</a></li><li><a href="#site-alerts">Site Alerts</a></li><li><a href="#fleet-map">Fleet Map</a></li><li><a href="#tips">Tips</a></li><li><a href="#fleet-health">Fleet health</a></li></ul></details>
 <blockquote><p>Much of this guide was written for 9.16 and earlier. The sidebar is described as version 10 shows it. The rest has not been checked again against version 10.</p></blockquote>
 <p>Fleet management platform for MikroTik RouterOS devices.</p>
 <hr>
-<h2 id="1001">10.0.1</h2>
-<p><a href="https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/9.15/screenshots.md">Follow the illustrated walkthrough</a> to review a device list, import maps from The Dude, monitor downstream devices over WireGuard and forecast capacity. The <a href="https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/9.15/README.md">setup guide</a> covers local conversion, optional RKS search and SSH key access to the terminal.</p>
+<h2 id="1002">10.0.2</h2>
+<p><a href="https://github.com/theotherdude-net/tod/blob/v10.0.2/docs/9.15/screenshots.md">Follow the illustrated walkthrough</a> to review a device list, import maps from The Dude, monitor downstream devices over WireGuard and forecast capacity. The <a href="https://github.com/theotherdude-net/tod/blob/v10.0.2/docs/9.15/README.md">setup guide</a> covers local conversion, optional RKS search and SSH key access to the terminal.</p>
 <h2 id="getting-started">Getting Started</h2>
 <h3 id="first-login">First Login</h3>
 <ol>
@@ -118,7 +118,7 @@
 <h3 id="system-health-915">System Health (9.15)</h3>
 <p>Sign in as a system administrator and choose <strong>System Health</strong> in the sidebar. Both Beacon and Sonar show the whole installation regardless of the selected organization. If monitoring is off, <a href="deployment.html#monitoring-optional">enable Prometheus</a>.</p>
 <ul>
-<li><strong>WireGuard tunnels</strong> under Infrastructure shows handshake age, peer state and recovery attempts for enabled peers, even when Prometheus is off. See <a href="https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/9.15/README.md#wireguard-recovery-in-9153">reconnection and offline alerts</a>.</li>
+<li><strong>WireGuard tunnels</strong> under Infrastructure shows handshake age, peer state and recovery attempts for enabled peers, even when Prometheus is off. See <a href="https://github.com/theotherdude-net/tod/blob/v10.0.2/docs/9.15/README.md#wireguard-recovery-in-9153">reconnection and offline alerts</a>.</li>
 <li><strong>Infrastructure</strong> shows whether Prometheus can scrape the API and poller. A successful scrape alone does not confirm database or router connectivity.</li>
 <li><strong>API overview</strong> covers request rates, response times and errors. The status and endpoint tables always show the last hour.</li>
 <li><strong>Poller status</strong> covers device count, poll outcomes, duration, connection errors, NATS publications and Redis locks. Success counts successful attempts divided by successes plus errors. Skipped polls are excluded. An idle window has no percentage.</li>
@@ -357,7 +357,7 @@
 <p>Review a device's latest normalized configuration in its history before approving a baseline. Approval records the snapshot hash and time. Later snapshots are compared with that approved hash. A difference warrants review and does not prove unauthorized access. An unchanged configuration may retain an older snapshot timestamp. Approval never writes to a router.</p>
 <h3 id="incidents-and-dependencies">Incidents and dependencies</h3>
 <p>Assign an upstream device only when its failure can interrupt the downstream device. Remove an assignment when the path changes. The system rejects loops and cross-organization links. Active offline alerts on confirmed paths within five minutes of each other form a probable incident. Inferred neighbors and shared subnets do not establish dependency. The original alerts remain available. Open the timeline for individual devices or grouped incidents to compare alerts, recoveries, backups, configuration changes, monitoring gaps and firmware activity. It includes the newest 200 records from the past 30 days.</p>
-<p class="source">TOD 10.0.1. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/USER-GUIDE.md">Source of this page</a></p>
+<p class="source">TOD 10.0.2. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.2/docs/USER-GUIDE.md">Source of this page</a></p>
 </article>
 </main>
 </body>

@@ -47,19 +47,24 @@ Choose **Test HTTPS** to check the server’s view of that address. TOD verifies
 
 If the test fails, check the name and certificate chain, DNS from the API container, port 443, and the proxy route to the API. A login page, redirect or a different version of TOD will fail the check. There is no scheduled test, saved credential or background retry.
 
-## Update V10.0.0 in place
+## Update V10 in place
 
-V10.0.1 keeps your installation. You do not need to rerun `setup.py`, recreate organizations or add devices again.
+V10.0.2 keeps your installation. Skip `setup.py`. Your organizations, devices, API logins and SSH key assignments stay in place.
 
 1. Verify a complete [server backup](../DEPLOYMENT.md#backup-and-restore) and rehearse recovery on a copy. Save the previous images, environment, volume locations and Compose project name.
-2. Follow [Updating](../DEPLOYMENT.md#updating) using the V10.0.1 source and matching images. Stop old writers in a maintenance window. Run the migration service and confirm it completes at schema 088 before starting the updated API, poller and frontend.
-3. Check sign-in, existing devices, history and a fresh polling result. If you use [device SSH keys](devices.md#set-up-a-routeros-ssh-key), verify one by taking a new backup.
+2. Follow [Updating](../DEPLOYMENT.md#updating) with the V10.0.2 source and matching images. Stop the old writers in a maintenance window. Run the migration service once.
+3. Confirm exit status zero and schema 088. V10.0.1 already uses this schema. Start the matching API, poller and frontend together.
+4. Check sign-in, device history and a fresh poll. Open WinBox in the browser. Take a new backup and check that its preview opens.
 
-The upgrade preserves existing RouterOS logins. New keys are optional. To roll back, restore the previous images, configuration and their matching backup together. Schema 087 cannot keep separate shared logins for polling and SSH on the same device.
+If a check fails, stop the new services. Restore the previous images, configuration and matching backup together.
+
+## Update V10.0.0 in place
+
+Use the [same steps](#update-v10-in-place). The migration moves schema 087 to 088. Check that each router has a polling login. A [separate SSH key](devices.md#set-up-a-routeros-ssh-key) is optional. Schema 087 cannot keep both assignments.
 
 ## Upgrading from schema 086
 
-Back up the current installation, keep its volumes and follow [Updating](../DEPLOYMENT.md#updating). Stop the old writers. Run the migration job to the target schema before starting services. V10.0.0 uses schema 087 and V10.0.1 uses schema 088. Sign-in settings stay optional until someone enrolls or an administrator sets a policy. Check [passkeys and recovery](#passkeys-and-recovery) before requiring enrollment.
+Back up the current installation, keep its volumes and follow [Updating](../DEPLOYMENT.md#updating). Stop the old writers. Run the migration job to schema 088 before starting V10.0.2 services. Sign-in settings stay optional until someone enrolls or an administrator sets a policy. Check [passkeys and recovery](#passkeys-and-recovery) before requiring enrollment.
 
 ## Upgrading from 9.15.4
 

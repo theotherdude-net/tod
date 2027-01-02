@@ -13,14 +13,14 @@ For a fresh server, you can [copy the install instructions for your AI agent](ht
 
 ## Install
 
-On a fresh, isolated Linux host, open [TOD releases](https://github.com/theotherdude-net/tod/releases) and select the matching V10 release. Under **Assets**, save `tod-10.0.1.tar.gz` and `tod-10.0.1.tar.gz.sha256` in an empty directory. Skip GitHub’s automatic **Source code** links.
+On a fresh, isolated Linux host, open [TOD releases](https://github.com/theotherdude-net/tod/releases) and select the matching V10 release. Under **Assets**, save `tod-10.0.2.tar.gz` and `tod-10.0.2.tar.gz.sha256` in an empty directory. Skip GitHub’s automatic **Source code** links.
 
 Check the digest in the checksum file against an independently trusted SHA-256 for this release. Run each step in that directory only if the previous one succeeded. If either file is missing or verification fails, stop.
 
 ```bash
-sha256sum -c tod-10.0.1.tar.gz.sha256
-tar -xzf tod-10.0.1.tar.gz
-cd tod-10.0.1
+sha256sum -c tod-10.0.2.tar.gz.sha256
+tar -xzf tod-10.0.2.tar.gz
+cd tod-10.0.2
 python3 setup.py
 ```
 
@@ -29,7 +29,7 @@ Choose **Customize** and then **Build from source** to build this archive. Choos
 Once the matching tag is published, Git is an alternative to the archive.
 
 ```bash
-git clone --branch v10.0.1 --depth 1 https://github.com/theotherdude-net/tod.git
+git clone --branch v10.0.2 --depth 1 https://github.com/theotherdude-net/tod.git
 cd tod
 python3 setup.py
 ```

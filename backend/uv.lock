@@ -1980,7 +1980,7 @@ wheels = [
 
 [[package]]
 name = "the-other-dude-backend"
-version = "10.0.1"
+version = "10.0.2"
 source = { editable = "." }
 dependencies = [
     { name = "aiosmtplib" },

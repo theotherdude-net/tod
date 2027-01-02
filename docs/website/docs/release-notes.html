@@ -88,8 +88,15 @@
 <main id="main">
 <article class="prose">
 <h1 id="the-other-dude-v10">The Other Dude V10</h1>
-<details class="toc"><summary>On this page</summary><ul><li><a href="#v1001-device-ssh-keys">V10.0.1 device SSH keys</a></li><li><a href="#sign-in-and-recovery">Sign-in and recovery</a></li><li><a href="#devices-and-operations">Devices and operations</a></li><li><a href="#before-you-upgrade">Before you upgrade</a></li><li><a href="#what-is-new">What is new</a></li><li><a href="#what-changed">What changed</a></li><li><a href="#known-limits">Known limits</a></li><li><a href="#licensing">Licensing</a></li></ul></details>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#v1002">V10.0.2</a></li><li><a href="#v1001-device-ssh-keys">V10.0.1 device SSH keys</a></li><li><a href="#sign-in-and-recovery">Sign-in and recovery</a></li><li><a href="#devices-and-operations">Devices and operations</a></li><li><a href="#before-you-upgrade">Before you upgrade</a></li><li><a href="#what-is-new">What is new</a></li><li><a href="#what-changed">What changed</a></li><li><a href="#known-limits">Known limits</a></li><li><a href="#licensing">Licensing</a></li></ul></details>
 <p>For a new installation, <a href="quickstart.html#install">verify the source archive</a>, extract it and run <code>python3 setup.<wbr>py</code>. Choose <strong>Customize → Build from source</strong> to build locally. After setup, check the version under <strong>Account → About</strong>. For an existing installation, start with <a href="#before-you-upgrade">Before you upgrade</a>.</p>
+<h2 id="v1002">V10.0.2</h2>
+<ul>
+<li><strong>Router identity.</strong> <a href="devices.html#verify-the-router-before-login">Verify the certificate before login</a> when adding a MikroTik router. Self-signed certificates still work. Existing connections keep their settings.</li>
+<li><strong>Setup and monitoring.</strong> Setup stops if it cannot hide a password. Certificate monitors now verify the server during the TLS handshake and still report certificate problems when the server is rejected.</li>
+<li><strong>Backups and changes.</strong> Configuration and firmware jobs check the organization when loading device logins. Shared logs omit template names, submitted backup references and provider error text on the affected paths.</li>
+</ul>
+<p><a href="install-and-upgrade.html#update-v10-in-place">Update V10 in place</a> after verifying a complete backup. V10.0.1 and V10.0.2 share schema 088.</p>
 <h2 id="v1001-device-ssh-keys">V10.0.1 device SSH keys</h2>
 <p>Import an OpenSSH key under <strong>Settings → Device credentials</strong> or choose <strong>New SSH key</strong> while adding or editing a RouterOS device. Verify its fingerprint and choose which routers use it. Polling and WinBox keep their existing login. <a href="devices.html#set-up-a-routeros-ssh-key">Set up and rotate a key</a>.</p>
 <p>An existing V10.0.0 installation <a href="install-and-upgrade.html#update-v1000-in-place">updates in place</a>. Take a complete backup and allow a maintenance window for schema 088.</p>
@@ -148,8 +155,8 @@
 </ul>
 <h2 id="licensing">Licensing</h2>
 <p>Prices and existing keys are unchanged. Community covers up to 250 devices on your own or affiliated networks. See <a href="licensing.html">pricing and access rules</a>.</p>
-<p><a href="https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/10/manual.md">Version 10 manual</a></p>
-<p class="source">TOD 10.0.1. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.1/docs/10/release-notes.md">Source of this page</a></p>
+<p><a href="https://github.com/theotherdude-net/tod/blob/v10.0.2/docs/10/manual.md">Version 10 manual</a></p>
+<p class="source">TOD 10.0.2. <a href="https://github.com/theotherdude-net/tod/blob/v10.0.2/docs/10/release-notes.md">Source of this page</a></p>
 </article>
 </main>
 </body>

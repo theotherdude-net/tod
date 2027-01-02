@@ -2,6 +2,14 @@
 
 For a new installation, [verify the source archive](../../QUICKSTART.md#install), extract it and run `python3 setup.py`. Choose **Customize → Build from source** to build locally. After setup, check the version under **Account → About**. For an existing installation, start with [Before you upgrade](#before-you-upgrade).
 
+## V10.0.2
+
+- **Router identity.** [Verify the certificate before login](devices.md#verify-the-router-before-login) when adding a MikroTik router. Self-signed certificates still work. Existing connections keep their settings.
+- **Setup and monitoring.** Setup stops if it cannot hide a password. Certificate monitors now verify the server during the TLS handshake and still report certificate problems when the server is rejected.
+- **Backups and changes.** Configuration and firmware jobs check the organization when loading device logins. Shared logs omit template names, submitted backup references and provider error text on the affected paths.
+
+[Update V10 in place](install-and-upgrade.md#update-v10-in-place) after verifying a complete backup. V10.0.1 and V10.0.2 share schema 088.
+
 ## V10.0.1 device SSH keys
 
 Import an OpenSSH key under **Settings → Device credentials** or choose **New SSH key** while adding or editing a RouterOS device. Verify its fingerprint and choose which routers use it. Polling and WinBox keep their existing login. [Set up and rotate a key](devices.md#set-up-a-routeros-ssh-key).

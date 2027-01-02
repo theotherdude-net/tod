@@ -31,7 +31,7 @@ RouterOS 7.25 accepts about ten SSH logins a minute, counted for the whole route
 
 Backups and firmware jobs use the device’s **SSH Port** (default `22`). Keep the RouterOS API login for polling. Check that the SSH account can export configuration, create and download a binary backup, read the package inventory, upload over SFTP and reboot.
 
-### Set up an SSH key in V10.0.1
+### Set up an SSH key
 
 1. Install the public key on the router for the SSH user. See [Set up a RouterOS SSH key](10/devices.md#set-up-a-routeros-ssh-key).
 2. As an administrator, open **Settings → Device credentials → New device credential** and set **Type** to **SSH key**. Operators can choose **New SSH key** in **Edit device**. Enter the SSH username and import the OpenSSH private key. Enter the key passphrase if needed. Verify the saved fingerprint against your public key.
@@ -42,7 +42,7 @@ The key fingerprint identifies the login. **Pinned identity** identifies the rou
 
 ### Manage keys through the API
 
-Use an authenticated operator or administrator session in the device’s organization. These assignment fields require V10.0.1. V10.0.0 does not have a separate SSH selector.
+Use an authenticated operator or administrator session in the device’s organization. These assignment fields require V10.0.1 or later. V10.0.0 does not have a separate SSH selector.
 
 - **Create.** Send `POST /api/tenants/{tenant_id}/credential-profiles` with `name`, `credential_type` set to `ssh_key`, `username` and `private_key` in OpenSSH format. Supply `key_passphrase` for a protected key. Omit `password` for key-only login. The response includes `id` and `ssh_public_key_fingerprint`.
 - **Assign.** Send `PUT /api/tenants/{tenant_id}/devices/{device_id}` with `{"ssh_credential_profile_id": "<profile-id>"}`. Keep `credential_profile_id` for the polling login. On creation, include the normal RouterOS login or polling profile alongside the SSH key.

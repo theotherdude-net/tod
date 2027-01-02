@@ -3,9 +3,11 @@
 The Other Dude (TOD) monitors MikroTik routers and SNMP devices on your own server.
 It groups related alerts into incidents and shows device readings, logs and configuration changes on one timeline.
 
-## Release 10.0.1
+## Release 10.0.2
 
-You can now [assign an SSH key to a RouterOS device](docs/10/devices.md#set-up-a-routeros-ssh-key) in the web interface. Polling and WinBox keep their existing login. Already running V10? [Update in place](docs/10/install-and-upgrade.md#update-v1000-in-place) after verifying your backup.
+You can now [verify a MikroTik certificate before the first login](docs/10/devices.md#verify-the-router-before-login). This works with self-signed certificates. Existing devices keep their settings.
+
+Already running V10? [Update in place](docs/10/install-and-upgrade.md#update-v10-in-place) after verifying your backup. V10.0.1 and V10.0.2 use the same database schema.
 
 V10 adds optional [passkeys and recovery](docs/10/install-and-upgrade.md#passkeys-and-recovery) and [phone sign-in](docs/10/install-and-upgrade.md#sign-in-a-phone) to the existing web app.
 
@@ -61,7 +63,7 @@ The Go poller reads devices and sends results through NATS JetStream. The API sa
 
 ---
 
-**Upgrading to 10.0.1?** Follow the [upgrade guide](docs/DEPLOYMENT.md#updating). Sites on 9.12.4 through 9.15.4 can keep their existing storage. Older releases require additional migration steps. Scheduled SSH backups skip SNMP devices while monitoring continues.
+**Upgrading to 10.0.2?** Follow the [upgrade guide](docs/DEPLOYMENT.md#updating). Sites on 9.12.4 through 9.15.4 can keep their existing storage. Older releases require additional migration steps. Scheduled SSH backups skip SNMP devices while monitoring continues.
 
 ## Quick Start
 
@@ -73,7 +75,7 @@ If the V10 tag is available, you can use Git to get the same source.
 
 ```bash
 # Clone and run the setup wizard
-git clone --branch v10.0.1 --depth 1 https://github.com/theotherdude-net/tod.git && cd tod
+git clone --branch v10.0.2 --depth 1 https://github.com/theotherdude-net/tod.git && cd tod
 python3 setup.py
 ```
 

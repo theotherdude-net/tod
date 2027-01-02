@@ -1,4 +1,4 @@
-The Other Dude 10.0.1 — Check backups and recovery
+The Other Dude 10.0.2 — Check backups and recovery
 
 Use docs/DEPLOYMENT.md from the matching source. The online guide at https://theotherdude.net/docs/deployment.html#backup-and-restore applies only if its version matches. Confirm the intended host and organization where applicable. Ask for missing scope before making changes.
 

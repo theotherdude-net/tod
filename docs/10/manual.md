@@ -28,7 +28,7 @@ Version 10 renamed five things on screen. The API, its paths and its field names
 | On screen | In the API |
 | --- | --- |
 | TOD API keys | `api-keys` |
-| Device credentials | `credential-profiles`, `credential_profile_id` for polling and `ssh_credential_profile_id` for SSH in V10.0.1 |
+| Device credentials | `credential-profiles`, `credential_profile_id` for polling and `ssh_credential_profile_id` for SSH from V10.0.1 onward |
 | SNMP collection templates | `snmp-profiles` |
 | Remote pollers | `agents`. The program you install is still called the agent, and so are its command and files. |
 | Connected services | The page's address is still `/integrations` |
