@@ -421,7 +421,7 @@ For a new installation, [verify the source archive](https://theotherdude.net/doc
 
 ## V10.0.2
 
-- **Router identity.** [Verify the certificate before login](https://theotherdude.net/docs/devices.html#verify-the-router-before-login) when adding a MikroTik router. Self-signed certificates still work. Existing connections keep their settings.
+- **Router identity.** Add Device now asks you to [verify the certificate before login](https://theotherdude.net/docs/devices.html#verify-the-router-before-login) when adding one MikroTik by address. Self-signed certificates still work. Existing connections, bulk imports and API clients keep their settings.
 - **WinBox in the browser.** WinBox checks for an active session each time you open it. You can reconnect immediately after closing a session. Controls stay on screen on phones, and resizing returns keyboard focus to WinBox.
 - **Setup and monitoring.** Setup stops if it cannot hide a password. Certificate monitors now verify the server during the TLS handshake and still report certificate problems when the server is rejected.
 - **Backups and changes.** Configuration and firmware jobs check the organization when loading device logins. Shared logs omit template names, submitted backup references and provider error text on the affected paths.
@@ -1566,12 +1566,12 @@ the router login. A successful backup is still required before a firmware upgrad
 
 ### Quick Add connection mode
 
-- **Verify fingerprint before login** compares the SHA-256 fingerprint of the whole api-ssl certificate before the first login. [Find the fingerprint in WinBox](https://theotherdude.net/docs/devices.html#verify-the-router-before-login). TOD retains the public key and uses automatic TLS for future connections.
-- **TLS (automatic)** can pin the router's public key on first use. The first successful login records the SHA-256 of the certificate's public key on the device. Every later connection (polling, commands, connection tests, certificate deployment) must present the same key before any credentials are sent. If the key differs, no login is sent, the device shows **certificate changed**, a critical alert is raised and polling stops until an operator compares the fingerprint and chooses **Accept new certificate** on the device page. Pinning cannot protect the very first connection, and an existing device is pinned by its first poll after upgrading. A certificate that a supplied CA verifies needs no pin.
+- **Verify fingerprint before login** is the default for a single router in Add Device. TOD compares the SHA-256 fingerprint of the entire api-ssl certificate before sending the login. [Find the fingerprint in WinBox](https://theotherdude.net/docs/devices.html#verify-the-router-before-login). After a successful login TOD saves the public key for automatic TLS.
+- **TLS (automatic)** first checks a configured certificate authority. If the router presents a certificate that it verifies, no pin is needed. Otherwise TOD checks the saved public key. If none is saved, TOD trusts the first key it receives and sends the login. After a successful login it remembers that key. A different key stops login and polling. Compare the new fingerprint through a trusted channel before choosing **Accept new certificate**.
 - **TLS (skip certificate verification)** uses unverified TLS immediately and pins nothing. It sends the device's credentials to whatever answers on its address, so use it only where that is acceptable. The TLS modes encrypt traffic and never retry credentials over plain API.
 - **Plain API (unencrypted)** sends credentials and commands in cleartext. It requires an explicit choice, such as selecting Plain in the adoption wizard. A failed TLS probe can suggest Plain after a separate check with disposable credentials. It does not switch the device automatically.
 
-For a single RouterOS device, send `POST /api/tenants/{tenant_id}/devices` with the usual address and polling credentials, `tls_mode` set to `verify_first` and `expected_certificate_sha256` set to the independently verified fingerprint. Use 64 hexadecimal digits with optional colons between pairs. Never send this mode to the bulk or device update endpoints. If the API or poller cannot confirm the certificate, stop and check the versions, address and certificate. The response after success shows `auto` and the public-key fingerprint, which differs from the whole-certificate fingerprint.
+API clients keep their existing defaults. To verify a single router before login, send `POST /api/tenants/{tenant_id}/devices` with the usual address and polling credentials, `tls_mode` set to `verify_first` and `expected_certificate_sha256` set to the independently verified fingerprint. Use 64 hexadecimal digits with optional colons between pairs. Never send this mode to the bulk or device update endpoints. If the API or poller cannot confirm the certificate, stop and check the versions, address and certificate. The response after success shows `auto` and the public-key fingerprint, which differs from the whole-certificate fingerprint.
 
 Check the saved mode on the device detail page. Choosing Plain-Text there requires confirmation. To stop using plain API, switch to a TLS mode. Use **CA Verified** (`portal_ca`) with a provisioned certificate to require verification. It fails if the CA is missing or verification fails.
 
@@ -1678,15 +1678,15 @@ The device’s [pinned host key](https://theotherdude.net/docs/devices.html#when
 1. Open **Devices** and choose **Add Device**. The dialog asks "What are you adding?". Choose **A device by address**. The **RouterOS** tab is shown.
 2. Choose **Use a device credential** and select the login, or enter a **Username** and **Password**.
 3. Enter the **IP Address**. **Display Name** is optional: TOD uses the router's own identity when it is blank.
-4. Choose **API Connection**. For a self-signed certificate, you can [verify the router before login](https://theotherdude.net/docs/devices.html#verify-the-router-before-login).
+4. Under **API Connection**, **Verify fingerprint before login** is the default. [Copy the fingerprint from WinBox](https://theotherdude.net/docs/devices.html#verify-the-router-before-login) and paste it into TOD.
 5. Leave **SSH key** on **Use RouterOS login** or [select a separate key](https://theotherdude.net/docs/devices.html#set-up-a-routeros-ssh-key). Choose **Add Device**.
 
 TOD checks the RouterOS connection before saving the device. Test SSH separately.
 
 | API Connection | What it does |
 | --- | --- |
-| TLS (automatic) | Checks the router's certificate against the configured CA, or remembers the router's key on first contact. If that key later changes, polling stops until someone accepts the new one. |
-| Verify fingerprint before login | Checks the certificate you identified before sending the RouterOS login. Available when you add one router. |
+| Verify fingerprint before login | Compares the certificate with your fingerprint before sending the RouterOS login. Available when adding one router by address. |
+| TLS (automatic) | If the configured certificate authority cannot verify the router and no key is saved, TOD trusts the first key it receives and sends the login. A changed key stops polling. |
 | TLS (skip certificate verification) | Encrypts, and checks nothing about who answers. |
 | Plain API (unencrypted) | Uses the API port and sends the user name and password without encryption. |
 
@@ -1696,15 +1696,17 @@ On an existing device, administrators can change **TLS Mode** in **Details**. Se
 
 ### Verify the router before login
 
-Use this option if you can check the router through a separate, trusted WinBox session.
+Use a separate, trusted WinBox session to identify the router. This also works with self-signed certificates.
 
 1. In WinBox, open **IP → Services**. Note the certificate assigned to **api-ssl**.
 2. In **System → Certificates**, open that certificate and copy its SHA-256 fingerprint. Use all 64 hexadecimal digits. Colons between pairs are fine.
-3. In TOD, choose **Verify fingerprint before login**, paste the fingerprint and choose **Add Device**.
+3. In TOD, leave **Verify fingerprint before login** selected, paste the fingerprint and choose **Add Device**.
 
 If the certificate differs, TOD sends no login and saves no device. Check the address, TLS port and certificate in WinBox before trying again. If the poller is unavailable, restore it first.
 
 After a successful login, TOD saves **TLS (automatic)** and remembers the public key. Renewing the certificate with the same key keeps the pin. SSH has its own host key.
+
+**Add Multiple** and existing API clients keep their connection settings. To compare a certificate before login, add that router individually.
 
 ### What you should see
 
@@ -4525,8 +4527,9 @@ TOD includes a per-tenant Internal Certificate Authority for managing TLS certif
 - **Per-tenant CA:** Each tenant can generate its own self-signed Certificate Authority.
 - **Device certificate lifecycle:** Certificates follow a state machine: `issued` -> `deploying` -> `deployed` -> `expiring`/`revoked`/`superseded`.
 - **Deployment:** Certificates are deployed to devices via SFTP.
-- **TLS (automatic)** pins the router's certificate on first use. The first successful login records the SHA-256 of the certificate's public key on the device. Every later connection (polling, commands, connection tests, certificate deployment) must present the same key before any credentials are sent. If the key differs, no login is sent, the device shows **certificate changed**, a critical alert is raised and polling stops until an operator compares the fingerprint and chooses **Accept new certificate** on the device page. Pinning cannot protect the very first connection, and an existing device is pinned by its first poll after upgrading. A certificate that a supplied CA verifies needs no pin.
-- **TLS (skip certificate verification)** uses unverified TLS immediately and pins nothing. It sends the device's credentials to whatever answers on its address, so use it only where that is acceptable. Both TLS choices encrypt traffic and neither retries credentials over plain API.
+- **Verify fingerprint before login** is the default when you add one RouterOS device by address. Obtain the SHA-256 fingerprint of its api-ssl certificate in a separate trusted WinBox session. A mismatch stops the login. After the first successful login TOD remembers the public key, including for self-signed certificates.
+- **TLS (automatic)** first checks a configured certificate authority. If the router presents a certificate that it verifies, no pin is needed. Otherwise TOD checks the saved public key. If none is saved, TOD trusts the first key it receives and sends the login. After a successful login it remembers that key. A different key stops login and polling. Compare the new fingerprint through a trusted channel before choosing **Accept new certificate**.
+- **TLS (skip certificate verification)** uses unverified TLS immediately and pins nothing. It sends the device's credentials to whatever answers on its address, so use it only where that is acceptable. TLS encrypts traffic and never retries credentials over plain API.
 - **Plain API (unencrypted)** sends credentials and commands in cleartext. It requires an explicit choice, such as selecting Plain in the adoption wizard. A failed TLS probe can suggest Plain after a separate check with disposable credentials. It does not switch the device automatically.
 
 Accepting a new certificate or SSH host key (`POST /api/tenants/{tenant_id}/devices/{device_id}/accept-identity`) requires the operator role and a signed-in session. API keys are refused. An SSH host key is accepted by naming the fingerprint that was shown (`expected_ssh_fingerprint`): that key becomes the pin, the pin is never just cleared, and a different key that appears afterwards is refused again. Each acceptance is written to the audit log with the old and new fingerprints, as is each certificate pinned on first use by a poll.
@@ -4559,7 +4562,7 @@ SNMP collection template tests apply the same destination rules as device operat
 
 Before upgrading, review [SSH host trust, notification destinations and site route allocations](https://theotherdude.net/docs/deployment.html#trust-settings-for-the-9124-security-patch). Test restores with a separately recorded archive digest and confirm that historical credentials and configuration bodies decrypt. See [backup and restore](https://theotherdude.net/docs/deployment.html#backup-and-restore).
 
-- **RouterOS communication:** All device communication uses the RouterOS binary API over TLS (port 8729). RouterOS devices typically use self-signed certificates that no CA can verify, so the default mode pins each device's certificate on first use and refuses to log in to a different one. To also protect the first connection, use the Internal Certificate Authority feature to issue verified TLS certificates to your devices.
+- **RouterOS communication.** The TLS API normally uses port 8729. Self-signed routers can use fingerprint verification even if the certificate lacks a matching DNS name or IP address. For deployments with their own certificate authority, the strict CA mode requires a trusted certificate and a matching name. Bulk enrollment keeps its existing connection settings.
 - **CORS enforcement:** Strict CORS policy in production, configured via `CORS_ORIGINS` environment variable.
 - **Rate limits** allow 5 login attempts and 10 token refresh requests per minute per client IP.
 - **Cookie security** uses HttpOnly and SameSite=Lax. The API sets Secure when every configured CORS origin uses HTTPS. For production, serve the UI and API over HTTPS and avoid mixing HTTP and HTTPS in `CORS_ORIGINS`.

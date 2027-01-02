@@ -10,6 +10,16 @@ def read(path):
 
 
 class CertificateGuide(unittest.TestCase):
+    def test_single_router_default_and_first_use_are_distinct(self):
+        short = read("docs/guide/site/manual.txt").split("## devices |", 1)[1].split("\n## ", 1)[0]
+        for guide in (short, read("docs/10/devices.md"), read("docs/CONFIGURATION.md"), read("docs/SECURITY.md")):
+            with self.subTest(guide=guide[:32]):
+                self.assertIn("**Verify fingerprint before login** is the default", guide)
+                self.assertIn("trusts the first key", guide)
+                self.assertIn("TLS (automatic)", guide)
+        self.assertIn("Add Multiple", short)
+        self.assertIn("API clients", read("docs/CONFIGURATION.md"))
+
     def test_manual_and_reference_explain_the_first_login(self):
         manual = read("docs/guide/site/manual.txt")
         short = manual.split("## devices |", 1)[1].split("\n## ", 1)[0]

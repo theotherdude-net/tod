@@ -64,15 +64,15 @@ The device’s [pinned host key](#when-a-routers-key-changes) identifies the rou
 1. Open **Devices** and choose **Add Device**. The dialog asks "What are you adding?". Choose **A device by address**. The **RouterOS** tab is shown.
 2. Choose **Use a device credential** and select the login, or enter a **Username** and **Password**.
 3. Enter the **IP Address**. **Display Name** is optional: TOD uses the router's own identity when it is blank.
-4. Choose **API Connection**. For a self-signed certificate, you can [verify the router before login](#verify-the-router-before-login).
+4. Under **API Connection**, **Verify fingerprint before login** is the default. [Copy the fingerprint from WinBox](#verify-the-router-before-login) and paste it into TOD.
 5. Leave **SSH key** on **Use RouterOS login** or [select a separate key](#set-up-a-routeros-ssh-key). Choose **Add Device**.
 
 TOD checks the RouterOS connection before saving the device. Test SSH separately.
 
 | API Connection | What it does |
 | --- | --- |
-| TLS (automatic) | Checks the router's certificate against the configured CA, or remembers the router's key on first contact. If that key later changes, polling stops until someone accepts the new one. |
-| Verify fingerprint before login | Checks the certificate you identified before sending the RouterOS login. Available when you add one router. |
+| Verify fingerprint before login | Compares the certificate with your fingerprint before sending the RouterOS login. Available when adding one router by address. |
+| TLS (automatic) | If the configured certificate authority cannot verify the router and no key is saved, TOD trusts the first key it receives and sends the login. A changed key stops polling. |
 | TLS (skip certificate verification) | Encrypts, and checks nothing about who answers. |
 | Plain API (unencrypted) | Uses the API port and sends the user name and password without encryption. |
 
@@ -82,15 +82,17 @@ On an existing device, administrators can change **TLS Mode** in **Details**. Se
 
 ### Verify the router before login
 
-Use this option if you can check the router through a separate, trusted WinBox session.
+Use a separate, trusted WinBox session to identify the router. This also works with self-signed certificates.
 
 1. In WinBox, open **IP → Services**. Note the certificate assigned to **api-ssl**.
 2. In **System → Certificates**, open that certificate and copy its SHA-256 fingerprint. Use all 64 hexadecimal digits. Colons between pairs are fine.
-3. In TOD, choose **Verify fingerprint before login**, paste the fingerprint and choose **Add Device**.
+3. In TOD, leave **Verify fingerprint before login** selected, paste the fingerprint and choose **Add Device**.
 
 If the certificate differs, TOD sends no login and saves no device. Check the address, TLS port and certificate in WinBox before trying again. If the poller is unavailable, restore it first.
 
 After a successful login, TOD saves **TLS (automatic)** and remembers the public key. Renewing the certificate with the same key keeps the pin. SSH has its own host key.
+
+**Add Multiple** and existing API clients keep their connection settings. To compare a certificate before login, add that router individually.
 
 ### What you should see
 

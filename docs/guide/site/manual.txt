@@ -197,20 +197,20 @@ Closing an incident manually leaves firing alerts on the Alerts page. Verify cur
 Select one organization. Open **Network → Devices → Table → Add Device**. If you see **No devices yet**, choose **Add a device**.
 1. Choose **A device by address**, then **RouterOS** or **SNMP**.
 1. Enter the management IP and select a credential. Enter a display name if useful.
-1. For RouterOS, check **API Connection**. If you choose **Verify fingerprint before login**, paste the fingerprint as shown below.
+1. For RouterOS, **Verify fingerprint before login** is the default. Paste the SHA-256 fingerprint from WinBox as shown below.
 1. Review the settings. Choose **Add Device**.
 = Open the device. Check the system name, address and most recent readings.
 ++2 RouterOS settings
-Choose **Use a device credential** or enter the RouterOS login. **TLS (automatic)** uses the configured certificate authority or remembers the router’s public key on first contact. The usual **api-ssl** port is `8729`. You can [assign a separate SSH key](#manual/credentials).
+Choose **Use a device credential** or enter the RouterOS login. If you choose **TLS (automatic)** and no certificate authority verifies a new router, TOD trusts the first key it receives and sends the login. The usual **api-ssl** port is `8729`. You can [assign a separate SSH key](#manual/credentials).
 + Verify a router before login
 1. In a trusted WinBox session, check which certificate **IP → Services → api-ssl** uses.
 1. Open that certificate in **System → Certificates**. Copy its SHA-256 fingerprint.
-1. In TOD, set **API Connection** to **Verify fingerprint before login**. Paste the fingerprint and choose **Add Device**.
+1. In TOD, leave **API Connection** on **Verify fingerprint before login**. Paste the fingerprint and choose **Add Device**.
 If it differs, TOD sends no login. Check the address, port and certificate. After a match and successful login, TOD remembers the public key and returns to automatic TLS.
 +2 SNMP settings
 Select an SNMP v2c or v3 credential. Discover interfaces to choose which to chart or keep the default [collection template](#manual/snmp-templates).
 + Add several devices
-Choose **Add Multiple** on the appropriate tab. Group devices by type and credential. Enter one address per line, submit and inspect each result before retrying.
+Choose **Add Multiple** and group devices by type and credential. Enter one address per line. Check each result before retrying. To verify a fingerprint first, add that router individually.
 + A certificate or host key changed
 Compare the fingerprint through a trusted, independent connection to the device. Accept a replacement only after confirming the match.
 !end

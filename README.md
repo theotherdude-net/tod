@@ -5,7 +5,7 @@ It groups related alerts into incidents and shows device readings, logs and conf
 
 ## Release 10.0.2
 
-You can now [verify a MikroTik certificate before the first login](docs/10/devices.md#verify-the-router-before-login). This works with self-signed certificates. Existing devices keep their settings.
+When you add a MikroTik router by address, TOD now asks you to [verify its certificate before the first login](docs/10/devices.md#verify-the-router-before-login). Self-signed certificates work. Existing devices keep their settings.
 
 Already running V10? [Update in place](docs/10/install-and-upgrade.md#update-v10-in-place) after verifying your backup. V10.0.1 and V10.0.2 use the same database schema.
 
