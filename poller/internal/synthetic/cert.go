@@ -12,9 +12,8 @@ import (
 
 const maxCertNames = 10
 
-// certificate connects, completes a TLS handshake and reports on the certificate the
-// target presents. The handshake accepts any certificate so that a bad one can be read;
-// certResult then verifies it. A chain that does not verify is a finding about the target.
+// A rejected handshake still provides the peer certificates needed to report
+// the issuer, names and expiry. Never retry with verification disabled.
 func (p *probe) certificate() Result {
 	port := p.check.Port
 	if port == 0 {
@@ -33,24 +32,28 @@ func (p *probe) certificate() Result {
 		return connectFailure(err)
 	}
 	defer func() { _ = conn.Close() }()
-	config := &tls.Config{InsecureSkipVerify: true} //nolint:gosec // read first, verify in certResult
-	if name, err := hostName(host); err == nil {
-		config.ServerName = name
-	}
+	config := &tls.Config{ServerName: host, MinVersion: tls.VersionTLS12}
 	start := time.Now()
 	client := tls.Client(conn, config)
+	var chain []*x509.Certificate
 	if err = client.HandshakeContext(p.ctx); err != nil {
 		if p.ctx.Err() != nil {
 			return failed(StateFail, "The TLS handshake timed out.")
 		}
-		return failed(StateFail, "The TLS handshake failed.")
+		var rejected *tls.CertificateVerificationError
+		if !errors.As(err, &rejected) {
+			return failed(StateFail, "The TLS handshake failed.")
+		}
+		chain = rejected.UnverifiedCertificates
+	} else {
+		chain = client.ConnectionState().PeerCertificates
 	}
 	took := time.Since(start)
 	warn := p.check.Options.WarnDays
 	if warn <= 0 {
 		warn = 14
 	}
-	r := certResult(client.ConnectionState().PeerCertificates, host, warn, time.Now(), nil)
+	r := certResult(chain, host, warn, time.Now(), nil)
 	r.LatencyMS = msPtr(took)
 	r.Detail["address"] = ip.String()
 	return r

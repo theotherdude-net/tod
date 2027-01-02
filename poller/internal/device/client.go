@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/tls"
 	"crypto/x509"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net"
@@ -151,60 +152,66 @@ func ConnectDevice(ip string, sslPort, plainPort int, username, password string,
 	}
 }
 
-// connectPinned dials with chain verification off and checks the peer's public
-// key against the device's pin inside the handshake, so a mismatch ends the
-// connection before the login sentence is written. Without a pin it logs in
-// and then records the key it saw.
+// RouterOS auto mode authenticates self-signed peers by their public key.
+// Make the pin check part of the TLS configuration from construction. A
+// missing or canceled lookup is never a first-use decision.
+func (p *Pins) tlsConfig(ctx context.Context, addr string, info *TrustInfo) *tls.Config {
+	return &tls.Config{
+		MinVersion:         tls.VersionTLS12,
+		InsecureSkipVerify: true, // VerifyConnection replaces CA and DNS verification.
+		VerifyConnection: func(cs tls.ConnectionState) error {
+			if len(cs.PeerCertificates) == 0 || cs.PeerCertificates[0] == nil {
+				return fmt.Errorf("%s presented no certificate", addr)
+			}
+			if p == nil || ctx.Err() != nil {
+				return fmt.Errorf("%w for %s", ErrPinUnavailable, addr)
+			}
+			leaf := cs.PeerCertificates[0]
+			info.Fingerprint = SPKIFingerprint(leaf)
+			info.CertFingerprint = CertFingerprint(leaf)
+			pinned, err := p.lookup(ctx)
+			if err == nil {
+				err = ctx.Err()
+			}
+			if err != nil {
+				return fmt.Errorf("%w for %s: %v", ErrPinUnavailable, addr, err)
+			}
+			switch pinned {
+			case "":
+				info.Method = TrustFirstUse
+			case info.Fingerprint:
+				info.Method = TrustPin
+			default:
+				return &CertChangedError{
+					Address:      addr,
+					Pinned:       pinned,
+					Observed:     info.Fingerprint,
+					ObservedCert: info.CertFingerprint,
+				}
+			}
+			return nil
+		},
+	}
+}
+
+// connectPinned only records a first-use key after a successful login.
 func connectPinned(sslAddr, username, password string, timeout time.Duration, pins *Pins) (*routeros.Client, TrustInfo, error) {
 	// Bounds the pin lookup and the pin write, not the device exchange.
 	ctx, cancel := context.WithTimeout(context.Background(), 2*timeout)
 	defer cancel()
 
 	info := TrustInfo{Method: TrustPin}
-	var refused error
-	// Chain verification is off because nothing can verify a self-signed
-	// router; VerifyConnection below is the check that replaces it.
-	pinnedTLS := &tls.Config{InsecureSkipVerify: true} //nolint:gosec // #nosec G402 -- identity is checked in VerifyConnection
-	pinnedTLS.MinVersion = tls.VersionTLS12
-	pinnedTLS.VerifyConnection = func(cs tls.ConnectionState) error {
-		if len(cs.PeerCertificates) == 0 {
-			refused = fmt.Errorf("%s presented no certificate", sslAddr)
-			return refused
-		}
-		leaf := cs.PeerCertificates[0]
-		info.Fingerprint = SPKIFingerprint(leaf)
-		info.CertFingerprint = CertFingerprint(leaf)
-		pinned, err := pins.lookup(ctx)
-		if err != nil {
-			refused = fmt.Errorf("%w for %s: %v", ErrPinUnavailable, sslAddr, err)
-			return refused
-		}
-		switch pinned {
-		case "":
-			info.Method = TrustFirstUse
-		case info.Fingerprint:
-			info.Method = TrustPin
-		default:
-			refused = &CertChangedError{
-				Address:      sslAddr,
-				Pinned:       pinned,
-				Observed:     info.Fingerprint,
-				ObservedCert: info.CertFingerprint,
-			}
-			return refused
-		}
-		return nil
-	}
-
+	pinnedTLS := pins.tlsConfig(ctx, sslAddr, &info)
 	slog.Debug("connecting to RouterOS device (pinned TLS)", "address", sslAddr)
 	client, err := dialAndLogin(sslAddr, username, password, pinnedTLS, timeout)
-	if refused != nil {
-		// The handshake was aborted by the check above; report that reason
-		// itself rather than whatever the TLS stack made of it.
-		CloseDevice(client)
-		return nil, info, refused
-	}
 	if err != nil {
+		var changed *CertChangedError
+		if errors.As(err, &changed) {
+			return nil, info, changed
+		}
+		if errors.Is(err, ErrPinUnavailable) {
+			return nil, info, err
+		}
 		return nil, info, fmt.Errorf("TLS connection to %s failed (auto mode — no plain-text fallback): %w", sslAddr, err)
 	}
 
