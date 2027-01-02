@@ -170,9 +170,11 @@ describe('a RouterOS device', () => {
     expect(screen.getByLabelText('IP Address *')).toHaveValue('192.0.2.1')
     expect(screen.getByLabelText('Device credential *')).toHaveTextContent('Core routers')
     expect(document.body).not.toHaveTextContent('example-password')
+    fill(screen.getByLabelText(/SHA-256 certificate fingerprint/), 'cd'.repeat(32))
     await userEvent.click(screen.getByRole('button', { name: 'Add Device' }))
     await waitFor(() => expect(calls.createDevice).toHaveBeenCalledWith('org-1', expect.objectContaining({
       ip_address: '192.0.2.1', device_type: 'routeros', credential_profile_id: 'cp-new',
+      tls_mode: 'verify_first', expected_certificate_sha256: 'cd'.repeat(32),
     })))
     expect(calls.createDevice.mock.calls[0][1]).not.toHaveProperty('password')
   })

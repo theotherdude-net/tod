@@ -30,9 +30,9 @@ function form() {
   change(screen.getByLabelText('IP Address *'), '192.0.2.1')
   change(screen.getByLabelText('Username *'), 'operator')
   change(screen.getByLabelText('Password *'), 'fixture')
-  expect(mode()).toHaveValue('auto')
-  expect(screen.queryByLabelText(/SHA-256 certificate fingerprint/)).toBeNull()
-  change(mode(), 'verify_first')
+  expect(mode()).toHaveValue('verify_first')
+  expect(field()).toBeRequired()
+  expect(field()).toHaveValue('')
   return view
 }
 
@@ -42,6 +42,39 @@ beforeEach(() => {
 })
 
 describe('Verify the router before the first login', () => {
+  it('does not attempt a login when the default fingerprint is empty', () => {
+    form()
+    submit()
+    expect(field()).toBeInvalid()
+    expect(create).not.toHaveBeenCalled()
+  })
+
+  it('needs a fresh choice of automatic TLS when the form reopens', async () => {
+    const view = form()
+    change(mode(), 'auto')
+    expect(mode()).toHaveValue('auto')
+    expect(screen.queryByLabelText(/SHA-256 certificate fingerprint/)).toBeNull()
+    expect(screen.getByText(/trusts the first key/i)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    view.rerender(<AddDeviceForm tenantId={tenant} open={false} start="address" onClose={vi.fn()} />)
+    view.rerender(<AddDeviceForm tenantId={tenant} open start="address" onClose={vi.fn()} />)
+    expect(mode()).toHaveValue('verify_first')
+    expect(field()).toBeRequired()
+    expect(field()).toHaveValue('')
+    expect(screen.getByLabelText('Password *')).toHaveValue('')
+    expect(create).not.toHaveBeenCalled()
+  })
+
+  it('forgets credentials and the connection choice if the parent closes the dialog', () => {
+    const view = form()
+    change(mode(), 'auto')
+    view.rerender(<AddDeviceForm tenantId={tenant} open={false} start="address" onClose={vi.fn()} />)
+    view.rerender(<AddDeviceForm tenantId={tenant} open start="address" onClose={vi.fn()} />)
+    expect(mode()).toHaveValue('verify_first')
+    expect(field()).toHaveValue('')
+    expect(screen.getByLabelText('Password *')).toHaveValue('')
+  })
+
   it('accepts the colon-separated certificate shown in a trusted session', async () => {
     form()
     expect(field()).toBeRequired()
@@ -97,8 +130,8 @@ describe('Verify the router before the first login', () => {
     expect(field()).toHaveValue('')
     change(field(), fingerprint)
     view.rerender(<AddDeviceForm tenantId="another" open start="address" onClose={vi.fn()} />)
-    expect(mode()).toHaveValue('auto')
-    change(mode(), 'verify_first')
+    expect(mode()).toHaveValue('verify_first')
+    expect(field()).toBeRequired()
     expect(field()).toHaveValue('')
   })
 

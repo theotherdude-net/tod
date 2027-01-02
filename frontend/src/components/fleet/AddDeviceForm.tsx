@@ -83,8 +83,21 @@ interface Props {
 
 type ConnectionStatus = 'idle' | 'success' | 'error'
 
+const newRouter = {
+  hostname: '',
+  ip_address: '',
+  api_port: '8728',
+  api_ssl_port: '8729',
+  ssh_port: '22',
+  tls_mode: 'verify_first',
+  certificate: '',
+  username: '',
+  password: '',
+}
+
 export function AddDeviceForm(props: Props) {
-  // Changing organization clears pending secrets and all profile selections.
+  // Closing or changing organization clears pending secrets and trust choices.
+  if (!props.open && !props.inline) return null
   return <DeviceEntry key={props.tenantId} {...props} />
 }
 
@@ -146,17 +159,7 @@ function DeviceEntry({
   const [rosProfileId, setRosProfileId] = useState('')
   const [sshProfileId, setSshProfileId] = useState('')
   const certificateInput = useRef<HTMLInputElement>(null)
-  const [form, setForm] = useState({
-    hostname: '',
-    ip_address: '',
-    api_port: '8728',
-    api_ssl_port: '8729',
-    ssh_port: '22',
-    tls_mode: 'auto',
-    certificate: '',
-    username: '',
-    password: '',
-  })
+  const [form, setForm] = useState(newRouter)
   const verifyFirst = form.tls_mode === 'verify_first'
 
   // SNMP state
@@ -270,17 +273,7 @@ function DeviceEntry({
   })
 
   const handleClose = () => {
-    setForm({
-      hostname: '',
-      ip_address: '',
-      api_port: '8728',
-      api_ssl_port: '8729',
-      ssh_port: '22',
-      tls_mode: 'auto',
-      certificate: '',
-      username: '',
-      password: '',
-    })
+    setForm(newRouter)
     setSelection(null)
     setSnmpName('')
     setSnmpIp('')
@@ -523,8 +516,8 @@ function DeviceEntry({
           <NativeSelect id="ros-tls-mode" value={form.tls_mode}
             onChange={updateRos('tls_mode')}
             className="w-full rounded-md border border-border bg-panel px-3 py-2 text-sm">
-            <option value="auto">TLS (automatic)</option>
             <option value="verify_first">Verify fingerprint before login</option>
+            <option value="auto">TLS (automatic)</option>
             <option value="insecure">TLS (skip certificate verification)</option>
             <option value="plain">Plain API (unencrypted)</option>
           </NativeSelect>
@@ -542,7 +535,7 @@ function DeviceEntry({
             </div>
           ) : (
             <p className="text-xs text-text-muted">
-              {form.tls_mode === 'auto' && 'TOD checks the configured certificate authority or remembers the router’s key on first contact. A changed key stops polling.'}
+              {form.tls_mode === 'auto' && 'If a certificate authority cannot verify the router, TOD trusts the first key it receives and sends your login. A changed key stops polling.'}
               {form.tls_mode === 'insecure' && 'TLS encrypts the connection but skips certificate and public key checks.'}
               {form.tls_mode === 'plain' && 'Plain API uses the API port and sends credentials without encryption.'}
             </p>

@@ -222,6 +222,7 @@ it('adds a router with a distinct key and polling profile and keeps SSH out of S
   expect(within(selector).queryByText('Polling')).toBeNull()
   await userEvent.selectOptions(selector, key.id)
   expect(await screen.findByText(key.ssh_public_key_fingerprint)).toBeInTheDocument()
+  fill(/SHA-256 certificate fingerprint/, 'ab'.repeat(32))
   await userEvent.click(button('Add Device'))
   await waitFor(() =>
     expect(calls.add).toHaveBeenCalledWith(
@@ -229,6 +230,8 @@ it('adds a router with a distinct key and polling profile and keeps SSH out of S
       expect.objectContaining({
         credential_profile_id: poll.id,
         ssh_credential_profile_id: key.id,
+        tls_mode: 'verify_first',
+        expected_certificate_sha256: 'ab'.repeat(32),
       }),
     ),
   )
@@ -249,6 +252,7 @@ it('creates the first key while adding a device without losing the inline login'
   fill('Private key', 'key-fixture')
   await userEvent.click(button('Create device credential'))
   await waitFor(() => expect(field('SSH key')).toHaveValue('added'))
+  fill(/SHA-256 certificate fingerprint/, 'bc'.repeat(32))
   await userEvent.click(button('Add Device'))
   await waitFor(() =>
     expect(calls.add).toHaveBeenCalledWith(
@@ -257,6 +261,8 @@ it('creates the first key while adding a device without losing the inline login'
         username: 'api',
         password: 'only-for-polling',
         ssh_credential_profile_id: 'added',
+        tls_mode: 'verify_first',
+        expected_certificate_sha256: 'bc'.repeat(32),
       }),
     ),
   )

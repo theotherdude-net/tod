@@ -259,9 +259,14 @@ describe('first-run setup, step 2', () => {
     await userEvent.type(address, '192.0.2.1')
     await userEvent.type(screen.getByLabelText('Username *'), 'example-user')
     await userEvent.type(screen.getByLabelText('Password *'), 'example-password')
+    expect(screen.getByLabelText('API Connection')).toHaveValue('verify_first')
+    const fingerprint = screen.getByLabelText(/SHA-256 certificate fingerprint/)
+    expect(fingerprint).toBeRequired()
+    await userEvent.type(fingerprint, 'ab'.repeat(32))
     await userEvent.click(screen.getByRole('button', { name: 'Add Device' }))
     await waitFor(() => expect(calls.create).toHaveBeenCalledWith('org-1', expect.objectContaining({
       ip_address: '192.0.2.1', device_type: 'routeros', username: 'example-user',
+      tls_mode: 'verify_first', expected_certificate_sha256: 'ab'.repeat(32),
     })))
     // A blank display name is sent as blank: the server then names the device from the router's
     // identity, or from its address when the router reports none.

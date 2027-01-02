@@ -32,8 +32,12 @@ async function verifyStep() {
   fireEvent.change(await screen.findByLabelText('IP Address *'), { target: { value: '192.0.2.1' } })
   fireEvent.change(screen.getByLabelText('Username *'), { target: { value: 'example-user' } })
   fireEvent.change(screen.getByLabelText('Password *'), { target: { value: 'example-password' } })
+  fireEvent.change(screen.getByLabelText(/SHA-256 certificate fingerprint/), { target: { value: 'ef'.repeat(32) } })
   fireEvent.click(screen.getByRole('button', { name: 'Add Device' }))
   await waitFor(() => expect(calls.get).toHaveBeenCalled())
+  expect(calls.create).toHaveBeenCalledWith('org-1', expect.objectContaining({
+    tls_mode: 'verify_first', expected_certificate_sha256: 'ef'.repeat(32),
+  }))
 }
 
 beforeEach(() => {

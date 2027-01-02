@@ -29,12 +29,13 @@ describe('RouterOS initial display name', () => {
     render(<AddDeviceForm tenantId="tenant-id" open start="address" onClose={vi.fn()} />)
     fireEvent.change(screen.getByLabelText('IP Address *'), { target: { value: '192.0.2.1' } })
     fireEvent.change(screen.getByLabelText('Display Name'), { target: { value: name } })
+    fireEvent.change(screen.getByLabelText('API Connection'), { target: { value: 'auto' } })
     fireEvent.change(screen.getByLabelText('Username *'), { target: { value: 'test' } })
     fireEvent.change(screen.getByLabelText('Password *'), { target: { value: 'test' } })
     fireEvent.click(screen.getByRole('button', { name: /^Add Device$/ }))
     await waitFor(() => expect(createDevice).toHaveBeenCalledOnce())
     expect(createDevice).toHaveBeenCalledWith('tenant-id', expect.objectContaining({
-      hostname: expected, ip_address: '192.0.2.1',
+      hostname: expected, ip_address: '192.0.2.1', tls_mode: 'auto',
     }))
   })
 })
