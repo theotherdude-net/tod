@@ -22,12 +22,15 @@ export function RemoteWinBoxButton({ tenantId, deviceId, onClosed }: RemoteWinBo
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const queryClient = useQueryClient()
 
-  // Check for existing active sessions on mount
-  const { data: existingSessions, isPending: looking } = useQuery({
-    queryKey: ['remote-winbox-sessions', tenantId, deviceId],
+  // A closed display or an empty list can outlive the session in the shared cache.
+  const listKey = ['remote-winbox-sessions', tenantId, deviceId]
+  const listing = useQuery({
+    queryKey: listKey,
     queryFn: () => remoteWinboxApi.list(tenantId, deviceId),
+    refetchOnMount: 'always',
     refetchOnWindowFocus: false,
   })
+  const existingSessions = listing.isFetchedAfterMount && listing.isSuccess ? listing.data : undefined
 
   useEffect(() => {
     if (existingSessions && state === 'idle') {
@@ -117,7 +120,9 @@ export function RemoteWinBoxButton({ tenantId, deviceId, onClosed }: RemoteWinBo
       setState('idle')
       setSession(null)
       setError(null)
-      queryClient.invalidateQueries({ queryKey: ['remote-winbox-sessions', tenantId, deviceId] })
+      queryClient.setQueryData<RemoteWinBoxSession[]>(listKey, (rows) =>
+        rows?.filter((row) => row.session_id !== session?.session_id),
+      )
       onClosed?.()
     },
     onError: (err: unknown) => {
@@ -137,11 +142,11 @@ export function RemoteWinBoxButton({ tenantId, deviceId, onClosed }: RemoteWinBo
   // A session still open from before is taken up again. Otherwise a new one is asked for.
   const started = useRef(false)
   useEffect(() => {
-    if (!onClosed || looking || started.current) return
+    if (!onClosed || !existingSessions || started.current) return
     started.current = true
-    const open = existingSessions?.some((s) => s.status === 'active' || s.status === 'creating')
+    const open = existingSessions.some((s) => s.status === 'active' || s.status === 'creating')
     if (!open) createMutation.mutate()
-  }, [onClosed, looking, existingSessions, createMutation])
+  }, [onClosed, existingSessions, createMutation])
 
   const handleClose = useCallback(() => {
     setState('closing')
@@ -169,12 +174,15 @@ export function RemoteWinBoxButton({ tenantId, deviceId, onClosed }: RemoteWinBo
   // session routes; see xpraIframeSrc.
   const iframeSrc = session?.session_id ? xpraIframeSrc(tenantId, deviceId, session.session_id) : null
 
-  if (onClosed && (state === 'failed' || state === 'terminated')) {
+  const listFailed = state === 'idle' && listing.isError && !listing.isFetching
+  if (onClosed && (listFailed || state === 'failed' || state === 'terminated')) {
+    const reason = state === 'terminated' ? 'The WinBox session ended.' : error ?? 'WinBox did not open.'
+    const retry = listFailed ? () => void listing.refetch() : () => void handleReset().then(handleOpen)
     return (
       <div role="alert" className="connect-panel">
-        <p>{state === 'failed' ? (error ?? 'WinBox did not open.') : 'The WinBox session ended.'}</p>
+        <p>{listFailed ? 'Could not check for an open WinBox session.' : reason}</p>
         <div className="flex gap-4">
-          <button type="button" className="underline" onClick={() => void handleReset().then(handleOpen)}>Try again</button>
+          <button type="button" className="underline" onClick={retry}>Try again</button>
           <button type="button" className="underline" onClick={onClosed}>Close</button>
         </div>
       </div>
