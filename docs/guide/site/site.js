@@ -2,10 +2,25 @@
   'use strict'
   const $ = (q, root=document) => root.querySelector(q)
   const all = (q, root=document) => [...root.querySelectorAll(q)]
-  const {steps, films, pdf, manualPdf, clips} = JSON.parse($('#guide').textContent)
+  const {steps, films, pdf:installBook, manualPdf:productBook, clips} = JSON.parse($('#guide').textContent)
+  const bookName = name => typeof name==='string' && /^[\w -]+\.pdf$/i.test(name) ? name : ''
+  const pdf=bookName(installBook), manualPdf=bookName(productBook)
   const html = document.documentElement
-  const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-  const ic = name => '<svg class="icon" aria-hidden="true"><use href="#ic-'+name+'"/></svg>'
+  function element(tag, ...children) {
+    const node=document.createElement(tag)
+    node.append(...children)
+    return node
+  }
+  function icon(name) {
+    const ns='http://www.w3.org/2000/svg'
+    const svg=document.createElementNS(ns,'svg')
+    svg.classList.add('icon')
+    svg.setAttribute('aria-hidden','true')
+    const use=document.createElementNS(ns,'use')
+    use.setAttribute('href','#ic-'+name)
+    svg.append(use)
+    return svg
+  }
   const clock = t => Math.floor(t/60) + ':' + String(Math.floor(t%60)).padStart(2,'0')
   const reader = all('#instructions article'), topics=all('#reference article')
   const video = $('#player'), pause = $('#pause'), speed = $('#speed'), cc = $('#cc')
@@ -24,7 +39,7 @@
   function compatible(index,key) {
     return key && timeFor(index,key)===undefined ? 'full' : key
   }
-  const hash = (i,key) => '#' + (key ? key+'/' : '') + steps[i].id
+  const hash = (i,key,scene='') => '#' + [key,steps[i].id,scene].filter(Boolean).map(encodeURIComponent).join('/')
   const linkTo = i => hash(i,compatible(i,film))
   const brand='The Other Dude V10'
   const speak = value => $('#announce').textContent=value
@@ -52,9 +67,14 @@
     const tour=document.createElement('section')
     tour.className='tour'
     tour.setAttribute('aria-label','Product tour')
-    tour.innerHTML='<h2>In the video</h2>'+tours.map(([key,title])=>
-      '<a class="play" href="'+hash(0,'full')+'/'+key+'"><span>'+ic('play')+
-      clock(films.full.times[key])+'</span>'+esc(title)+'</a>').join('')
+    tour.append(element('h2','In the video'))
+    for(const [key,title] of tours){
+      const time=element('span',icon('play'),clock(films.full.times[key]))
+      const link=element('a',time,title)
+      link.className='play'
+      link.href=hash(0,'full',key)
+      tour.append(link)
+    }
     $('.prose',reader[0]).append(tour)
   }
   const guideStart=steps[0].id
@@ -68,12 +88,12 @@
     return {i,key,scene,id,topic:!key&&id==='manual'?parts[1]:''}
   }
   function setHash(suffix,replace=false) {
-    if(suffix===location.hash)return
+    if(!suffix.startsWith('#') || suffix===location.hash)return
     try {history[replace?'replaceState':'pushState'](null,'',suffix)}
-    catch {if(replace)location.replace(suffix);else location.hash=suffix}
+    catch {location.hash=suffix}
   }
   function address(key='',replace=false,scene=''){
-    setHash(hash(current,key)+(scene?'/'+scene:''),replace)
+    setHash(hash(current,key,scene),replace)
   }
   function selectNav(name){
     for(const a of all('.places a')){
@@ -140,7 +160,7 @@
     const art=article(topic)
     currentTopic=art?.dataset.ref||''
     const directory=id==='manual'
-    const fragment=art?'#manual/'+topic:directory?'#manual':'#home'
+    const fragment=art?'#manual/'+encodeURIComponent(topic):directory?'#manual':'#home'
     if(push)setHash(fragment)
     if(art){
       setPage('manual')
@@ -238,8 +258,23 @@
     speak('Step '+(i+1)+' of '+steps.length+'. '+s.title)
   }
   // Embedded movies are decoded once, on first use, in bounded chunks. Keep the blob for seeks and downloads.
+  // The web edition keeps files in media/. The standalone reader embeds
+  // images and captions, and creates object URLs for larger downloads.
+  function mediaFile(value, ext) {
+    if(typeof value!=='string' || !value.startsWith('media/') || !value.endsWith(ext))return null
+    const name=value.slice(6,-ext.length)
+    return /^[\w-]+$/.test(name)?'media/'+encodeURIComponent(name)+ext:null
+  }
+  function embedded(value, prefix) {
+    if(typeof value!=='string' || !value.startsWith(prefix))return null
+    const data=value.slice(prefix.length)
+    return data.length%4===0 && /^[A-Za-z0-9+/]+={0,2}$/.test(data)?prefix+data:null
+  }
+  function poster(film) {
+    return film.src?mediaFile(film.poster,'.jpg'):embedded(film.poster,'data:image/jpeg;base64,')
+  }
   function source(key) {
-    if (films[key]?.src) return films[key].src
+    if (films[key]?.src) return mediaFile(films[key].src,'.mp4')
     if (cache[key]) return cache[key]
     const tag = $('#payload-'+key)
     if (!tag) return null
@@ -298,15 +333,21 @@
       loaded=key
       $('#fault').hidden=true
       video.setAttribute('aria-label',key==='router'?'RouterOS clip':'Full installation video')
-      video.poster=films[key].poster
+      const cover=poster(films[key])
+      if(cover)video.poster=cover
+      else video.removeAttribute('poster')
       const track=document.createElement('track')
       track.kind='captions'; track.label='English'; track.srclang='en'
-      track.src=films[key].captions
-      video.replaceChildren(track)
+      const vtt=embedded(films[key].captions,'data:text/vtt;base64,')
+      video.replaceChildren()
+      if(vtt){
+        track.src=vtt
+        video.append(track)
+      }
       video.src=url
       video.defaultPlaybackRate=rate
       video.load()
-      track.track.mode=captions?'showing':'hidden'
+      if(vtt)track.track.mode=captions?'showing':'hidden'
     }
     seekPending()
     if (play) start()
@@ -581,15 +622,20 @@
     const rows=entries.filter(e=>(!stepOnly||e.guide)&&words.every(w=>e.text.includes(w)||e.extra.includes(w)))
     if(q) rows.sort((a,b)=>rank(a)-rank(b))
     let last=''
-    results.innerHTML=rows.map(({id,title,chapter,n,guide})=>{
+    const list=document.createDocumentFragment()
+    for(const {id,title,chapter,n,guide} of rows){
       const heading=guide&&!stepOnly?'Installation · '+chapter:chapter
-      const group=heading===last?'':'<h3>'+esc(heading)+'</h3>'
+      if(heading!==last)list.append(element('h3',heading))
       last=heading
-      const href=guide?linkTo(n):'#manual/'+id
-      const selected=page==='guide'&&n===current?' aria-current="step"':
-        page==='manual'&&currentTopic===id&&!guide?' aria-current="page"':''
-      return group+'<a href="'+href+'"'+selected+'><span class="order">'+(guide?n+1:ic("book"))+'</span>'+esc(title)+'</a>'
-    }).join('') || '<p>No results. Try a shorter search.</p>'
+      const order=element('span',guide?String(n+1):icon('book'))
+      order.className='order'
+      const link=element('a',order,title)
+      link.href=guide?linkTo(n):'#manual/'+encodeURIComponent(id)
+      if(page==='guide'&&guide&&n===current)link.setAttribute('aria-current','step')
+      if(page==='manual'&&!guide&&currentTopic===id)link.setAttribute('aria-current','page')
+      list.append(link)
+    }
+    results.replaceChildren(rows.length?list:element('p','No results. Try a shorter search.'))
     pick=-1
     results.scrollTop=0
     if (q) $('#matches').textContent=rows.length+(rows.length===1?' result':' results')
@@ -664,8 +710,12 @@
     if (shots.length===1) continue
     const nav=document.createElement('div')
     nav.className='gallery shots'
-    nav.innerHTML='<button aria-label="Previous screenshot">'+ic('left')+'</button><span role="status"></span>'+
-      '<button aria-label="Next screenshot">'+ic('right')+'</button>'
+    const prev=element('button',icon('left')), next=element('button',icon('right'))
+    prev.setAttribute('aria-label','Previous screenshot')
+    next.setAttribute('aria-label','Next screenshot')
+    const status=element('span')
+    status.setAttribute('role','status')
+    nav.append(prev,status,next)
     parent.append(nav)
     for(const img of shots){
       const reserve=document.createElement('span')
@@ -675,14 +725,13 @@
       parent.append(reserve)
     }
     let active=0
-    const [prev,next]=all('button',nav)
     function select(n) {
       if (n<0||n>=images.length)return
       active=n
       prev.disabled=n===0
       next.disabled=n===images.length-1
       images.forEach((f,i)=>f.hidden=n!==i)
-      $('span',nav).textContent=(n+1)+' / '+images.length
+      status.textContent=(n+1)+' / '+images.length
       speak(shots[n].alt)
     }
     prev.onclick=()=>select(active-1)
@@ -754,36 +803,54 @@
 
   const fileTab=location.protocol==='file:' && films.full.src
   for(const key of ['full','router']) {
-    const item=document.createElement('div')
-    item.className='movie'
+    const film=films[key]
     const title=key==='full'?'Full installation':'RouterOS clip'
-    item.innerHTML='<button><img loading="lazy" decoding="async" src="'+films[key].poster+'" alt=""><div><h3>'+title+'</h3>'+
-      '<span class="time">'+ic('play')+'Play · '+clock(films[key].duration)+'</span></div></button>'+
-      '<div class="saves"><a class="flat mp4" href="#" aria-label="'+title+' MP4">'+
-      (fileTab?ic('external')+'Open MP4':ic('download')+'Save MP4')+'</a>'+
-      '<a class="flat srt" aria-label="'+title+' English captions" download="'+films[key].name+'.srt" href="'+(fileTab?films[key].localSubs:films[key].subs)+'">'+
-      ic('download')+'Captions (.srt)</a></div>'
-    $('#film-list').append(item)
-    $('button',item).onclick=()=>{
+    const img=element('img')
+    img.loading='lazy'
+    img.decoding='async'
+    img.alt=''
+    const cover=poster(film)
+    if(cover)img.src=cover
+    const time=element('span',icon('play'),'Play · '+clock(film.duration))
+    time.className='time'
+    const play=element('button',img,element('div',element('h3',title),time))
+    play.onclick=()=>{
       library.close()
       navigate(first(key),key,true,true,0)
     }
-    const save=$('.mp4',item)
+    const save=element('a',icon(fileTab?'external':'download'),fileTab?'Open MP4':'Save MP4')
+    save.className='flat mp4'
+    save.href='#'
+    save.setAttribute('aria-label',title+' MP4')
     if (fileTab) {save.target='_blank';save.rel='noopener'}
-    else save.download=films[key].name+'.mp4'
+    else save.download=film.name+'.mp4'
     save.onclick=e=>{
       const url=source(key)
       if (url) save.href=url
       else {e.preventDefault();speak('The video is still loading. Try again in a moment.')}
     }
+    const saves=element('div',save)
+    saves.className='saves'
+    const subs=fileTab?embedded(film.localSubs,'data:text/plain;base64,'):
+      film.src?mediaFile(film.subs,'.srt'):embedded(film.subs,'data:text/plain;base64,')
+    if(subs){
+      const srt=element('a',icon('download'),'Captions (.srt)')
+      srt.className='flat srt'
+      srt.setAttribute('aria-label',title+' English captions')
+      srt.download=film.name+'.srt'
+      srt.href=subs
+      saves.append(srt)
+    }
+    const item=element('div',play,saves)
+    item.className='movie'
+    $('#film-list').append(item)
   }
   for(const [key,name,title] of [['pdf',pdf,'Installation guide'],['manual',manualPdf,'Product manual']]){
     if (!name) continue
-    const a=document.createElement('a')
+    const a=element('a',icon(fileTab?'external':'download'),element('span',title+' (PDF)'))
     a.id=key==='pdf'?'book':'manual-book'
     a.className='pdf-download'
-    a.href=films.full.src?name:'#'
-    a.innerHTML=ic(fileTab?'external':'download')+'<span>'+title+' (PDF)</span>'
+    a.href=films.full.src?encodeURIComponent(name):'#'
     if(fileTab) {a.target='_blank';a.rel='noopener'}
     else a.download=name
     if(!films.full.src) a.onclick=e=>{
