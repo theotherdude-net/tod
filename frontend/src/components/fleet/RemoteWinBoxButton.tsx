@@ -264,24 +264,26 @@ export function RemoteWinBoxButton({ tenantId, deviceId, onClosed }: RemoteWinBo
         className={
           expanded
             ? 'fixed inset-0 z-50 bg-background flex flex-col'
-            : 'w-full sm:w-[min(60rem,80vw)] rounded-md border flex flex-col'
+            : 'fixed right-4 bottom-4 z-50 flex flex-col overflow-hidden rounded-md border bg-background shadow-lg ' +
+              'w-[min(60rem,80vw)] max-h-[calc(100dvh-2rem)] ' +
+              'max-[831px]:w-[calc(100vw-2rem)] max-[831px]:bottom-[84px] max-[831px]:max-h-[calc(100dvh-100px)]'
         }
       >
         {/* Header bar */}
-        <div className="flex items-center justify-between px-3 py-2 border-b bg-elevated/50">
+        <div className="flex shrink-0 items-center justify-between px-3 py-2 border-b bg-elevated/50">
           <div className="flex items-center gap-2">
-            <Globe className="h-4 w-4 text-accent" />
-            <span className="text-sm font-medium">Remote WinBox</span>
+            <Globe className="h-4 w-4 text-accent max-[400px]:hidden" />
+            <span className="text-sm font-medium"><span className="max-[400px]:sr-only">Remote </span>WinBox</span>
             {countdown && (
               <span className="text-xs text-text-muted">
                 Expires in {countdown}
               </span>
             )}
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1 [@media(pointer:coarse)]:[&>button]:size-11">
             <button
               onClick={() => setExpanded(!expanded)}
-              className="p-1.5 rounded hover:bg-accent"
+              className="grid place-items-center p-1.5 rounded hover:bg-accent"
               title={expanded ? 'Minimize' : 'Maximize'}
             >
               {expanded ? (
@@ -293,7 +295,7 @@ export function RemoteWinBoxButton({ tenantId, deviceId, onClosed }: RemoteWinBo
             <button
               onClick={handleClose}
               disabled={closeMutation.isPending}
-              className="p-1.5 rounded hover:bg-accent disabled:opacity-50"
+              className="grid place-items-center p-1.5 rounded hover:bg-accent disabled:opacity-50"
               title="Close session"
             >
               <X className="h-4 w-4" />
@@ -326,6 +328,17 @@ export function WinBoxDisplay({ src, expanded }: { src: string; expanded: boolea
   const frame = useRef<HTMLIFrameElement>(null)
   const [attempt, setAttempt] = useState(0)
   const [stalled, setStalled] = useState(false)
+
+  // The resize button takes focus without reloading the Xpra client.
+  useEffect(() => {
+    const iframe = frame.current
+    if (!iframe) return
+    const input = iframe.contentDocument?.getElementById('pasteboard')
+    if (input) {
+      iframe.focus()
+      input.focus()
+    }
+  }, [expanded])
 
   useEffect(() => {
     const iframe = frame.current!
@@ -369,7 +382,7 @@ export function WinBoxDisplay({ src, expanded }: { src: string; expanded: boolea
         key={attempt}
         ref={frame}
         src={src}
-        className={expanded ? 'min-h-0 flex-1 w-full' : 'w-full h-[600px]'}
+        className={expanded ? 'min-h-0 flex-1 w-full' : 'min-h-0 w-full h-[600px]'}
         style={{ border: 'none' }}
         allow="clipboard-read; clipboard-write"
         title="Remote WinBox Session"

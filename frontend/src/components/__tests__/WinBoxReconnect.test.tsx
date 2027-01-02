@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import { Connect } from '@/components/fleet/Connect'
@@ -76,4 +76,23 @@ it('retries only the listing when the server was unavailable', async () => {
   expect(list).toHaveBeenCalledTimes(2)
   expect(create).not.toHaveBeenCalled()
   expect(close).not.toHaveBeenCalled()
+})
+
+it('keeps the same display and returns keyboard input to it after each resize', async () => {
+  vi.spyOn(remoteWinboxApi, 'list').mockResolvedValue([session('current')])
+  const { create } = show([])
+  await open()
+  const frame = await screen.findByTitle(display) as HTMLIFrameElement
+  const doc = frame.contentDocument!
+  doc.open()
+  doc.write('<body><textarea id="pasteboard"></textarea></body>')
+  doc.close()
+  fireEvent.load(frame)
+  for (const button of ['Minimize', 'Maximize']) {
+    await userEvent.click(screen.getByTitle(button))
+    expect(screen.getByTitle(display)).toBe(frame)
+    expect(document.activeElement).toBe(frame)
+    expect(doc.activeElement).toBe(doc.getElementById('pasteboard'))
+  }
+  expect(create).not.toHaveBeenCalled()
 })
