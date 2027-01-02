@@ -1,5 +1,6 @@
 """Pydantic schemas for Device, DeviceGroup, and DeviceTag endpoints."""
 
+import re
 import uuid
 from datetime import datetime
 from typing import Literal, Optional
@@ -12,6 +13,9 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 # does NOT fall back to plain text, so "plain" is the only mode that ever uses
 # api_port. Adopting a plain-API device without saying so leaves it unpollable.
 ALLOWED_TLS_MODES = {"auto", "insecure", "plain", "portal_ca"}
+# Enrollment only. An older API or poller must reject this mode instead of
+# silently ignoring a new optional field and logging in without checking it.
+VERIFY_FIRST = "verify_first"
 
 
 def _validate_tls_mode(v: Optional[str]) -> Optional[str]:
@@ -44,8 +48,6 @@ def _validate_color(v: Optional[str]) -> Optional[str]:
     """Validate hex color format if provided."""
     if v is None:
         return v
-    import re
-
     if not re.match(r"^#[0-9A-Fa-f]{6}$", v):
         raise ValueError("Color must be a valid 6-digit hex color (e.g. #FF5733)")
     return v
@@ -74,11 +76,22 @@ class DeviceCreate(BaseModel):
     # How the poller may reach this device. create_device reads this
     # unconditionally, so it has to exist here, not only on DeviceUpdate.
     tls_mode: Optional[str] = None
+    expected_certificate_sha256: str | None = Field(None, max_length=128)
 
     @field_validator("tls_mode")
     @classmethod
     def validate_tls_mode(cls, v: Optional[str]) -> Optional[str]:
-        return _validate_tls_mode(v)
+        return v if v == VERIFY_FIRST else _validate_tls_mode(v)
+
+    @field_validator("expected_certificate_sha256")
+    @classmethod
+    def normalize_certificate(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        value = value.strip().lower()
+        if not re.fullmatch(r"[0-9a-f]{64}|(?:[0-9a-f]{2}:){31}[0-9a-f]{2}", value):
+            raise ValueError("Enter a SHA-256 certificate fingerprint (64 hexadecimal digits).")
+        return value.replace(":", "")
 
     @field_validator("device_type")
     @classmethod
@@ -96,6 +109,13 @@ class DeviceCreate(BaseModel):
         has_user_pass = self.username is not None and self.password is not None
         has_profile = self.credential_profile_id is not None
         has_community = self.community is not None
+        if self.tls_mode == VERIFY_FIRST:
+            if self.device_type != "routeros" or not (has_user_pass or has_profile):
+                raise ValueError("Certificate verification requires RouterOS API credentials.")
+            if self.expected_certificate_sha256 is None:
+                raise ValueError("Enter the SHA-256 fingerprint of the api-ssl certificate.")
+        elif self.expected_certificate_sha256 is not None:
+            raise ValueError("A certificate fingerprint requires verify_first mode.")
         if not has_user_pass and not has_profile and not has_community:
             raise ValueError(
                 "Credentials required: provide (username + password), "

@@ -33,6 +33,7 @@ from app.middleware.rbac import (
 from app.middleware.tenant_context import _check_device_tenant_access as _check_tenant_access
 from app.middleware.tenant_context import CurrentUser, get_current_user
 from app.schemas.device import (
+    VERIFY_FIRST,
     BulkAddRequest,
     BulkTagRequest,
     BulkAddResult,
@@ -117,7 +118,7 @@ async def list_devices(
     "/tenants/{tenant_id}/devices",
     response_model=DeviceResponse,
     status_code=status.HTTP_201_CREATED,
-    summary="Add a device (validates TCP connectivity first)",
+    summary="Add a device",
     dependencies=[Depends(require_min_role("operator")), require_scope("devices:write")],
 )
 @limiter.limit("20/minute")
@@ -131,7 +132,9 @@ async def create_device(
     """
     Create a new device. Requires operator role or above.
 
-    The device IP/port is TCP-probed before the record is saved.
+    For RouterOS, use tls_mode=verify_first with expected_certificate_sha256
+    to require a matching api-ssl certificate before login. This saves the
+    verified public key and uses auto for subsequent connections.
     Credentials are encrypted with AES-256-GCM before storage and never returned.
     """
     await _check_tenant_access(current_user, tenant_id, db)
@@ -141,7 +144,10 @@ async def create_device(
         data=data,
         encryption_key=settings.get_encryption_key_bytes(),
     )
+    verified = data.tls_mode == VERIFY_FIRST
     details = {"hostname": result.hostname, "ip_address": data.ip_address}
+    if verified:
+        details["certificate_verified"] = True
     if data.ssh_credential_profile_id:
         details["ssh_credential_profile_id"] = str(data.ssh_credential_profile_id)
     try:
@@ -154,10 +160,14 @@ async def create_device(
             resource_id=str(result.id),
             details=details,
             transactional=True,
-            required=data.ssh_credential_profile_id is not None,
+            required=verified or data.ssh_credential_profile_id is not None,
             ip_address=request.client.host if request.client else None,
         )
     except Exception as exc:
+        if verified:
+            raise HTTPException(
+                503, "Could not record the verified connection. No changes saved."
+            ) from None
         if data.ssh_credential_profile_id:
             raise HTTPException(
                 503, "Could not record the SSH assignment. No changes saved."

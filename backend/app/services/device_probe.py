@@ -75,9 +75,11 @@ class ProbeOutcome:
         error = payload.get("error")
         if error:
             return cls.unavailable(error)
+        if not isinstance(payload.get("ok"), bool):
+            return cls.unavailable("The poller returned an invalid probe result.")
 
         return cls(
-            ok=bool(payload.get("ok", False)),
+            ok=payload["ok"],
             stage=payload.get("stage", "unknown"),
             reason=payload.get("reason", "unknown"),
             message=payload.get("message", ""),
@@ -151,6 +153,7 @@ async def probe_new_device(
     tls_mode: str = "auto",
     ca_cert_pem: Optional[str] = None,
     timeout: float = DEFAULT_PROBE_TIMEOUT,
+    expected_certificate_sha256: str | None = None,
 ) -> ProbeOutcome:
     """Probe a device that is not yet stored, for onboarding validation."""
     payload: dict[str, Any] = {
@@ -163,6 +166,8 @@ async def probe_new_device(
     }
     if ca_cert_pem:
         payload["ca_cert_pem"] = ca_cert_pem
+    if expected_certificate_sha256 is not None:
+        payload["expected_certificate_sha256"] = expected_certificate_sha256
 
     return await _request("device.probe.routeros", payload, timeout)
 

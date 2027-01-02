@@ -15,6 +15,7 @@ Credential policy:
 import asyncio
 import json
 import logging
+import re
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import NamedTuple, Optional
@@ -33,6 +34,7 @@ from app.models.device import (
     DeviceTagAssignment,
 )
 from app.schemas.device import (
+    VERIFY_FIRST,
     BulkAddDefaults,
     BulkAddDeviceResult,
     BulkAddWithProfileRequest,
@@ -275,6 +277,7 @@ async def validate_routeros_connectivity(
     username: str,
     password: str,
     tls_mode: str = "auto",
+    expected_certificate_sha256: str | None = None,
 ) -> device_probe.ProbeOutcome:
     """Validate a RouterOS device by completing a real protocol handshake.
 
@@ -288,12 +291,17 @@ async def validate_routeros_connectivity(
     Raises HTTPException(422) with the probe's own diagnosis when the device
     cannot complete a handshake.
 
-    If the poller cannot be reached the probe is skipped and the old TCP check
+    Explicit certificate verification requires a complete reply and never
+    falls back to TCP. Otherwise, if the poller cannot be reached the TCP check
     is applied instead, so a poller outage degrades onboarding rather than
     blocking it. The returned outcome reports ``probe_available=False`` in that
     case, and the caller must not mark the device online on that basis.
     """
     from fastapi import HTTPException, status
+
+    verifying = tls_mode == VERIFY_FIRST
+    if verifying != (expected_certificate_sha256 is not None):
+        raise HTTPException(422, "Check the TLS mode and the certificate fingerprint.")
 
     outcome = await device_probe.probe_new_device(
         ip_address=ip_address,
@@ -302,7 +310,27 @@ async def validate_routeros_connectivity(
         username=username,
         password=password,
         tls_mode=tls_mode,
+        expected_certificate_sha256=expected_certificate_sha256,
     )
+
+    if verifying:
+        if outcome.probe_available and not outcome.ok:
+            raise HTTPException(422, outcome.message or "Certificate verification failed.")
+        if not (
+            outcome.probe_available
+            and outcome.tls_mode == VERIFY_FIRST
+            and outcome.stage == "done"
+            and outcome.reason == "ok"
+            and outcome.tls_cert_fingerprint == expected_certificate_sha256
+            and isinstance(outcome.tls_fingerprint, str)
+            and re.fullmatch(r"[0-9a-f]{64}", outcome.tls_fingerprint)
+        ):
+            raise HTTPException(
+                503,
+                "Could not confirm the certificate. Check that the API and poller are up to "
+                "date and retry. No device was saved.",
+            )
+        return outcome
 
     if outcome.probe_available:
         if outcome.ok:
@@ -731,9 +759,9 @@ async def create_device(
     """
     Create a new device (RouterOS or SNMP).
 
-    - RouterOS: validates TCP connectivity, encrypts username/password.
+    - RouterOS: checks the API login and encrypts the credentials.
     - SNMP: skips TCP probe (UDP), encrypts community string if provided inline.
-    - Status set to "unknown" until the poller runs a full check.
+    - Only a successful handshake sets the initial status to online.
     """
     is_snmp = data.device_type == "snmp"
 
@@ -766,6 +794,10 @@ async def create_device(
             credential_profile_id=data.credential_profile_id,
         )
         if credentials is None:
+            if data.tls_mode == VERIFY_FIRST:
+                from fastapi import HTTPException
+
+                raise HTTPException(503, "Could not read the API credentials. No device was saved.")
             # No usable credentials (e.g. an unreadable credential profile).
             # Probing anonymously would fail the login and blame the user, so
             # fall back to the old reachability check instead.
@@ -782,6 +814,7 @@ async def create_device(
                 username=credentials[0],
                 password=credentials[1],
                 tls_mode=data.tls_mode,
+                expected_certificate_sha256=data.expected_certificate_sha256,
             )
 
     # Encrypt credentials via OpenBao Transit
@@ -807,9 +840,8 @@ async def create_device(
         api_port=data.api_port,
         api_ssl_port=data.api_ssl_port,
         ssh_port=data.ssh_port,
-        # Without this the caller's choice is discarded and every device falls
-        # to the column default "auto", which never uses api_port at all.
-        tls_mode=data.tls_mode or "auto",
+        # The first verified login pins the key. Future polls use that key in Auto.
+        tls_mode="auto" if data.tls_mode == VERIFY_FIRST else data.tls_mode or "auto",
         encrypted_credentials_transit=transit_ciphertext,
         # SNMP fields
         snmp_port=data.snmp_port if is_snmp else 161,
