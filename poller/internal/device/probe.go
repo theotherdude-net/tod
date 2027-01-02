@@ -50,16 +50,17 @@ const (
 type ProbeReason string
 
 const (
-	ReasonOK                ProbeReason = "ok"
-	ReasonUnreachable       ProbeReason = "unreachable"
-	ReasonTimeout           ProbeReason = "timeout"
-	ReasonTLSCipherMismatch ProbeReason = "tls_cipher_mismatch"
-	ReasonTLSCertUntrusted  ProbeReason = "tls_cert_untrusted"
-	ReasonTLSCertChanged    ProbeReason = "tls_cert_changed"
-	ReasonTLSOther          ProbeReason = "tls_error"
-	ReasonAuthFailed        ProbeReason = "auth_failed"
-	ReasonProtocolError     ProbeReason = "protocol_error"
-	ReasonUnknown           ProbeReason = "unknown"
+	ReasonOK                  ProbeReason = "ok"
+	ReasonUnreachable         ProbeReason = "unreachable"
+	ReasonTimeout             ProbeReason = "timeout"
+	ReasonTLSCipherMismatch   ProbeReason = "tls_cipher_mismatch"
+	ReasonTLSCertUntrusted    ProbeReason = "tls_cert_untrusted"
+	ReasonTLSCertChanged      ProbeReason = "tls_cert_changed"
+	ReasonFingerprintMismatch ProbeReason = "fingerprint_mismatch"
+	ReasonTLSOther            ProbeReason = "tls_error"
+	ReasonAuthFailed          ProbeReason = "auth_failed"
+	ReasonProtocolError       ProbeReason = "protocol_error"
+	ReasonUnknown             ProbeReason = "unknown"
 )
 
 // ProbeResult is the outcome of a live device probe.
@@ -304,6 +305,10 @@ func LoginRefused(err error) bool {
 // classifyConnectError maps a ConnectDevice failure to a stage, a reason, and a
 // message that names both the cause and the remedy.
 func classifyConnectError(err error, ip string, port int, tlsMode string) (ProbeStage, ProbeReason, string) {
+	if errors.Is(err, errFirstCertificate) {
+		return StageTLS, ReasonFingerprintMismatch,
+			"The certificate fingerprint did not match. No login was sent. Check the router address and the certificate assigned to api-ssl."
+	}
 	// A changed pinned certificate is decided by type, before any text
 	// matching: its message must never be read as a login or trust failure.
 	var changed *CertChangedError

@@ -44,14 +44,15 @@ const (
 // Credentials come directly in the request: at onboarding time the device is
 // not yet stored, so there is nothing to look up.
 type ProbeRequest struct {
-	IPAddress      string `json:"ip_address"`
-	APIPort        int    `json:"api_port,omitempty"`
-	APISSLPort     int    `json:"api_ssl_port,omitempty"`
-	Username       string `json:"username"`
-	Password       string `json:"password"`
-	TLSMode        string `json:"tls_mode,omitempty"`
-	CACertPEM      string `json:"ca_cert_pem,omitempty"`
-	TimeoutSeconds int    `json:"timeout_seconds,omitempty"`
+	IPAddress                 string `json:"ip_address"`
+	APIPort                   int    `json:"api_port,omitempty"`
+	APISSLPort                int    `json:"api_ssl_port,omitempty"`
+	Username                  string `json:"username"`
+	Password                  string `json:"password"`
+	TLSMode                   string `json:"tls_mode,omitempty"`
+	CACertPEM                 string `json:"ca_cert_pem,omitempty"`
+	ExpectedCertificateSHA256 string `json:"expected_certificate_sha256,omitempty"`
+	TimeoutSeconds            int    `json:"timeout_seconds,omitempty"`
 }
 
 // ProbeResponse carries the probe result back to the backend. Error is set only
@@ -260,6 +261,19 @@ func (r *ProbeResponder) handleRequest(msg *nats.Msg) {
 		return
 	}
 
+	pins := device.FirstContact()
+	if req.TLSMode == device.VerifyFirst {
+		var err error
+		pins, err = device.FirstContactWithCertificate(req.ExpectedCertificateSHA256)
+		if err != nil {
+			r.respond(msg, ProbeResponse{Error: err.Error()})
+			return
+		}
+	} else if req.ExpectedCertificateSHA256 != "" {
+		r.respond(msg, ProbeResponse{Error: "certificate verification requires verify_first"})
+		return
+	}
+
 	// Apply defaults.
 	if req.APISSLPort == 0 {
 		req.APISSLPort = defaultProbeSSLPort
@@ -297,9 +311,8 @@ func (r *ProbeResponder) handleRequest(msg *nats.Msg) {
 		timeout,
 		caCertPEM,
 		req.TLSMode,
-		// Not enrolled yet: there is no pin to compare. The fingerprint goes
-		// back in the result and the backend pins it with the new device.
-		device.FirstContact(),
+		// Return the public key from the same handshake for enrollment.
+		pins,
 	)
 
 	slog.Info("device probe complete",

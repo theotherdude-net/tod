@@ -84,7 +84,16 @@ func dialAndLogin(addr, username, password string, tlsConfig *tls.Config, timeou
 func ConnectDevice(ip string, sslPort, plainPort int, username, password string, timeout time.Duration, caCertPEM []byte, tlsMode string, pins *Pins) (*routeros.Client, TrustInfo, error) {
 	sslAddr := fmt.Sprintf("%s:%d", ip, sslPort)
 
+	if pins != nil && pins.firstCertificate != "" && tlsMode != VerifyFirst {
+		return nil, TrustInfo{}, fmt.Errorf("certificate confirmation requires %s", VerifyFirst)
+	}
 	switch tlsMode {
+	case VerifyFirst:
+		if pins == nil || pins.firstCertificate == "" {
+			return nil, TrustInfo{}, fmt.Errorf("first contact requires a certificate fingerprint")
+		}
+		return connectPinned(sslAddr, username, password, timeout, pins)
+
 	case "plain":
 		// Explicit opt-in: plain-text connection only
 		plainAddr := fmt.Sprintf("%s:%d", ip, plainPort)
@@ -169,6 +178,9 @@ func (p *Pins) tlsConfig(ctx context.Context, addr string, info *TrustInfo) *tls
 			leaf := cs.PeerCertificates[0]
 			info.Fingerprint = SPKIFingerprint(leaf)
 			info.CertFingerprint = CertFingerprint(leaf)
+			if p.firstCertificate != "" && info.CertFingerprint != p.firstCertificate {
+				return errFirstCertificate
+			}
 			pinned, err := p.lookup(ctx)
 			if err == nil {
 				err = ctx.Err()
@@ -209,7 +221,7 @@ func connectPinned(sslAddr, username, password string, timeout time.Duration, pi
 		if errors.As(err, &changed) {
 			return nil, info, changed
 		}
-		if errors.Is(err, ErrPinUnavailable) {
+		if errors.Is(err, ErrPinUnavailable) || errors.Is(err, errFirstCertificate) {
 			return nil, info, err
 		}
 		return nil, info, fmt.Errorf("TLS connection to %s failed (auto mode — no plain-text fallback): %w", sslAddr, err)

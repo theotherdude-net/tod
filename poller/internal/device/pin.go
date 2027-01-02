@@ -32,8 +32,9 @@ type PinStore interface {
 // Pins binds a PinStore to one device. Every RouterOS API connection in
 // "auto" mode needs one; ConnectDevice refuses to connect without it.
 type Pins struct {
-	store    PinStore
-	deviceID string
+	store            PinStore
+	deviceID         string
+	firstCertificate string
 }
 
 // DevicePins returns the pin handle for an enrolled device.
@@ -49,6 +50,25 @@ func DevicePins(store PinStore, deviceID string) *Pins {
 // recorded; the caller gets the fingerprint back and stores it with the device.
 func FirstContact() *Pins {
 	return &Pins{}
+}
+
+// VerifyFirst is an enrollment-only mode. A poller that predates it rejects
+// the unknown mode before login, even if it ignores the new request field.
+const VerifyFirst = "verify_first"
+
+var errFirstCertificate = errors.New("first certificate fingerprint did not match")
+
+// FirstContactWithCertificate requires the whole leaf certificate supplied
+// by the operator. Only its public key is pinned for subsequent connections.
+func FirstContactWithCertificate(digest string) (*Pins, error) {
+	if len(digest) != sha256.Size*2 {
+		return nil, errors.New("expected a SHA-256 certificate fingerprint")
+	}
+	raw, err := hex.DecodeString(digest)
+	if err != nil {
+		return nil, errors.New("expected a hexadecimal certificate fingerprint")
+	}
+	return &Pins{firstCertificate: hex.EncodeToString(raw)}, nil
 }
 
 func (p *Pins) lookup(ctx context.Context) (string, error) {
