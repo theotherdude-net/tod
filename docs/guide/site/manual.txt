@@ -52,6 +52,7 @@ Select one organization first. Available pages depend on your role and the devic
 - [Incidents](#manual/incidents) group related alerts. Alerts still send notifications.
 - [Link health](#manual/link-health) shows errors, drops and speed changes.
 - [Verify a router](#manual/devices) by its certificate before the first login.
+- Reopen [WinBox](#manual/remote-access) after reloading the page to resume your open session.
 - [Service checks](#manual/checks) compare results from TOD and remote sites.
 - The optional [collector](#manual/collector) receives syslog, SNMP traps, NetFlow, IPFIX and sFlow.
 = Moving to V10? Check the [backup and recovery steps](#manual/install-and-upgrade) first.
@@ -235,8 +236,9 @@ Sign in as a TOD operator or administrator. The saved router login needs permiss
 1. Open **Network → Devices**. Select an online RouterOS device and check its name and address.
 1. Choose **WinBox**. If you see **SSH**, use the arrow beside it to switch. Allow up to 90 seconds on a busy server.
 1. Check the router name in the WinBox title bar. The connection uses a local address on the TOD server.
-1. **Minimize** keeps the session running. Use **Maximize** to return to full size.
-= When finished, choose **Close session** in the TOD bar above WinBox. For SSH, type `quit`.
+1. Use **Minimize** or **Maximize** to resize WinBox. You can keep typing in the same session.
+1. If you reload the page, choose **WinBox** again to resume your open session.
+= Choose **Close session** above WinBox when finished. The next time you open WinBox, TOD starts a new session. For SSH, type `quit`.
 ++ The router is online but I can’t connect
 The monitoring account in the installation guide can poll the router but cannot open WinBox or SSH. Check the saved device or profile login for the required RouterOS permission. WinBox also needs a trusted route to TCP 8291 on the router.
 + WinBox starts but the display stays blank

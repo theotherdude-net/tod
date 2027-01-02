@@ -5,6 +5,7 @@ For a new installation, [verify the source archive](../../QUICKSTART.md#install)
 ## V10.0.2
 
 - **Router identity.** [Verify the certificate before login](devices.md#verify-the-router-before-login) when adding a MikroTik router. Self-signed certificates still work. Existing connections keep their settings.
+- **WinBox in the browser.** WinBox checks for an active session each time you open it. You can reconnect immediately after closing a session. Controls stay on screen on phones, and resizing returns keyboard focus to WinBox.
 - **Setup and monitoring.** Setup stops if it cannot hide a password. Certificate monitors now verify the server during the TLS handshake and still report certificate problems when the server is rejected.
 - **Backups and changes.** Configuration and firmware jobs check the organization when loading device logins. Shared logs omit template names, submitted backup references and provider error text on the affected paths.
 
