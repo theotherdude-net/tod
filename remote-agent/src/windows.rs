@@ -14,7 +14,7 @@ use std::{
     },
     path::{Component, Path, Prefix},
     process::{Command, ExitCode, Stdio},
-    ptr::{addr_of, null, null_mut},
+    ptr::{NonNull, addr_of, null, null_mut},
 };
 use windows_sys::Win32::{
     Foundation::{GENERIC_ALL, GENERIC_WRITE, LocalFree},
@@ -22,11 +22,11 @@ use windows_sys::Win32::{
     Storage::FileSystem::*,
     System::{
         JobObjects::*,
-        SystemServices::ACCESS_ALLOWED_ACE_TYPE,
         Threading::{GetCurrentProcess, OpenProcessToken},
     },
 };
 
+mod ace;
 pub(super) mod service;
 #[cfg(test)]
 mod tests;
@@ -219,9 +219,12 @@ fn permissions(file: &File, directory: bool, plugin: bool) -> Result<()> {
         if error != 0 {
             return Err(io::Error::from_raw_os_error(error as i32).into());
         }
-        let _guard = Local(sd);
+        let descriptor = NonNull::new(sd).context("Missing Windows security descriptor")?;
+        let _guard = Local(descriptor.as_ptr());
+        let owner = NonNull::new(owner).context("Missing Windows file owner")?;
+        let acl = NonNull::new(acl).context("A restricted ACL is required")?;
         ensure!(
-            !owner.is_null() && !acl.is_null() && IsValidAcl(acl) != 0,
+            IsValidSid(owner.as_ptr()) != 0 && IsValidAcl(acl.as_ptr()) != 0,
             "A restricted ACL is required"
         );
         with_user(|user| {
@@ -230,23 +233,17 @@ fn permissions(file: &File, directory: bool, plugin: bool) -> Result<()> {
                     || IsWellKnownSid(sid, WinBuiltinAdministratorsSid) != 0
                     || (!plugin && EqualSid(sid, user) != 0)
             };
-            ensure!(trusted(owner), "Unexpected Windows file owner");
+            ensure!(trusted(owner.as_ptr()), "Unexpected Windows file owner");
             let mut inherits = false;
-            for n in 0..u32::from((*acl).AceCount) {
+            for n in 0..u32::from(acl.as_ref().AceCount) {
                 let mut raw = null_mut();
-                check(GetAce(acl, n, &mut raw))?;
-                let header = &*raw.cast::<ACE_HEADER>();
-                ensure!(
-                    u32::from(header.AceType) == ACCESS_ALLOWED_ACE_TYPE
-                        && usize::from(header.AceSize) >= size_of::<ACCESS_ALLOWED_ACE>(),
-                    "Use a simple allow-only ACL"
-                );
-                let entry = &*raw.cast::<ACCESS_ALLOWED_ACE>();
-                let sid = addr_of!(entry.SidStart).cast_mut().cast();
+                check(GetAce(acl.as_ptr(), n, &mut raw))?;
+                let (entry, sid) = ace::read_allow(raw)?;
+                ensure!(IsValidSid(sid) != 0, "Invalid Windows ACL identifier");
                 if !plugin || entry.Mask & WRITE != 0 {
                     ensure!(trusted(sid), "Unexpected Windows permissions");
                 }
-                let flags = u32::from(header.AceFlags);
+                let flags = u32::from(entry.Header.AceFlags);
                 inherits |= EqualSid(sid, user) != 0
                     && flags & OBJECT_INHERIT_ACE != 0
                     && flags & INHERIT_ONLY_ACE == 0
