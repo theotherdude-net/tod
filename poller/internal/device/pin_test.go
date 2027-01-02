@@ -29,17 +29,18 @@ type fakeRouter struct {
 
 	mu        sync.Mutex
 	sentences []string // "/login name=admin password=secret"
-	conns     sync.WaitGroup
+	idle      *sync.Cond
+	active    int
 }
 
-// waitIdle blocks until every accepted connection has been served to its end,
-// so "no login arrived" is asserted after the server has finished reading.
-func (f *fakeRouter) waitIdle() { f.conns.Wait() }
-
+// Wait until each handler has finished reading. A new connection may arrive
+// between assertions when the same router is used for more than one login.
 func (f *fakeRouter) received() []string {
-	f.waitIdle()
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	for f.active != 0 {
+		f.idle.Wait()
+	}
 	return append([]string(nil), f.sentences...)
 }
 
@@ -133,6 +134,7 @@ func startFakeRouter(t *testing.T, cert tls.Certificate) *fakeRouter {
 		t.Fatal(err)
 	}
 	f := &fakeRouter{port: ln.Addr().(*net.TCPAddr).Port, cert: cert.Leaf}
+	f.idle = sync.NewCond(&f.mu)
 	t.Cleanup(func() { ln.Close() })
 	go func() {
 		for {
@@ -140,9 +142,18 @@ func startFakeRouter(t *testing.T, cert tls.Certificate) *fakeRouter {
 			if err != nil {
 				return
 			}
-			f.conns.Add(1)
+			f.mu.Lock()
+			f.active++
+			f.mu.Unlock()
 			go func(c net.Conn) {
-				defer f.conns.Done()
+				defer func() {
+					f.mu.Lock()
+					f.active--
+					if f.active == 0 {
+						f.idle.Broadcast()
+					}
+					f.mu.Unlock()
+				}()
 				defer c.Close()
 				_ = c.SetDeadline(time.Now().Add(5 * time.Second))
 				reader, writer := proto.NewReader(c), proto.NewWriter(c)
