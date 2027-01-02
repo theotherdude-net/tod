@@ -145,6 +145,7 @@ function DeviceEntry({
   const [showBulk, setShowBulk] = useState(false)
   const [rosProfileId, setRosProfileId] = useState('')
   const [sshProfileId, setSshProfileId] = useState('')
+  const certificateInput = useRef<HTMLInputElement>(null)
   const [form, setForm] = useState({
     hostname: '',
     ip_address: '',
@@ -152,9 +153,11 @@ function DeviceEntry({
     api_ssl_port: '8729',
     ssh_port: '22',
     tls_mode: 'auto',
+    certificate: '',
     username: '',
     password: '',
   })
+  const verifyFirst = form.tls_mode === 'verify_first'
 
   // SNMP state
   const [showSnmpBulk, setShowSnmpBulk] = useState(false)
@@ -200,6 +203,9 @@ function DeviceEntry({
         api_ssl_port: parseInt(form.api_ssl_port) || 8729,
         ssh_port: Number(form.ssh_port),
         tls_mode: form.tls_mode,
+        ...(verifyFirst && {
+          expected_certificate_sha256: form.certificate.trim().replaceAll(':', '').toLowerCase(),
+        }),
         ...(useProfile
           ? { credential_profile_id: rosProfileId }
           : { username: form.username, password: form.password }),
@@ -218,10 +224,11 @@ function DeviceEntry({
     },
     onError: (err: unknown) => {
       setConnectionStatus('error')
-      const detail =
-        (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ??
-        'Connection failed. Check the IP address, port, and credentials.'
-      setError(detail)
+      const detail = (err as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail
+      if (typeof detail === 'string') setError(detail)
+      else if (verifyFirst && Array.isArray(detail))
+        setError('Check the fingerprint and make sure the API and poller are up to date.')
+      else setError('Connection failed. Check the IP address, port, and credentials.')
     },
   })
 
@@ -270,6 +277,7 @@ function DeviceEntry({
       api_ssl_port: '8729',
       ssh_port: '22',
       tls_mode: 'auto',
+      certificate: '',
       username: '',
       password: '',
     })
@@ -302,6 +310,7 @@ function DeviceEntry({
 
   const handleRosSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    if (rosMutation.isPending) return
     if (!form.ip_address.trim()) {
       setError('IP address is required')
       return
@@ -312,6 +321,11 @@ function DeviceEntry({
     }
     if (!useProfile && (!form.username.trim() || !form.password.trim())) {
       setError('Username and password are required')
+      return
+    }
+    if (verifyFirst && !/^(?:[a-f\d]{64}|(?:[a-f\d]{2}:){31}[a-f\d]{2})$/i.test(form.certificate.trim())) {
+      setError('Enter 64 hexadecimal digits, with or without colons between pairs.')
+      certificateInput.current?.focus()
       return
     }
     setError(null)
@@ -335,8 +349,10 @@ function DeviceEntry({
   }
 
   const updateRos =
-    (field: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => {
-      setForm((f) => ({ ...f, [field]: e.target.value }))
+    (field: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+      const value = e.target.value
+      const reset = field === 'ip_address' || field === 'api_ssl_port' || field === 'tls_mode'
+      setForm((f) => ({ ...f, ...(reset && { certificate: '' }), [field]: value }))
       if (error) setError(null)
       setConnectionStatus('idle')
     }
@@ -349,8 +365,8 @@ function DeviceEntry({
           <p className="text-xs text-success">Device added successfully</p>
         </div>
       )}
-      {connectionStatus === 'error' && error && (
-        <div className="flex items-center gap-2 rounded-md bg-error/10 border border-error/50 px-3 py-2">
+      {error && (
+        <div role="alert" className="flex items-center gap-2 rounded-md bg-error/10 border border-error/50 px-3 py-2">
           <XCircle className="h-4 w-4 text-error flex-shrink-0" />
           <p className="text-xs text-error">{error}</p>
         </div>
@@ -422,13 +438,14 @@ function DeviceEntry({
         <button
           type="button"
           onClick={() => setUseProfile(!useProfile)}
+          disabled={rosMutation.isPending}
           className="text-xs text-accent hover:text-accent-hover transition-colors"
         >
           {useProfile ? 'Enter credentials manually' : 'Use a device credential'}
         </button>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <fieldset disabled={rosMutation.isPending} className="grid min-w-0 grid-cols-2 gap-3">
         {useProfile && (
           <div className="col-span-2 space-y-1.5">
             <Label htmlFor="ros-credential">Device credential *</Label>
@@ -459,7 +476,7 @@ function DeviceEntry({
           />
         </div>
 
-        <div className="space-y-1.5">
+        <div className="col-span-2 space-y-1.5">
           <Label htmlFor="ros-hostname">Display Name</Label>
           <Input
             id="ros-hostname"
@@ -501,25 +518,40 @@ function DeviceEntry({
         </div>
           </div>
         </details>
-        <div className="col-span-2 space-y-1.5">
+        <div className="col-span-2 min-w-0 space-y-1.5">
           <Label htmlFor="ros-tls-mode">API Connection</Label>
           <NativeSelect id="ros-tls-mode" value={form.tls_mode}
-            onChange={(e) => setForm((f) => ({ ...f, tls_mode: e.target.value }))}
+            onChange={updateRos('tls_mode')}
             className="w-full rounded-md border border-border bg-panel px-3 py-2 text-sm">
             <option value="auto">TLS (automatic)</option>
+            <option value="verify_first">Verify fingerprint before login</option>
             <option value="insecure">TLS (skip certificate verification)</option>
             <option value="plain">Plain API (unencrypted)</option>
           </NativeSelect>
-          <p className="text-xs text-text-muted">
-            Automatic TLS checks the certificate against the configured CA or pins the router’s key on first contact.
-            A changed pin stops polling. Skipping verification disables both checks.
-            Plain API uses the API port and sends credentials without encryption.
-          </p>
+          {verifyFirst ? (
+            <div className="space-y-1.5 pt-2">
+              <Label htmlFor="ros-cert">SHA-256 certificate fingerprint *</Label>
+              <Input id="ros-cert" ref={certificateInput} required maxLength={128}
+                aria-describedby="ros-cert-help" autoComplete="off" spellCheck={false}
+                className="font-mono" value={form.certificate} onChange={updateRos('certificate')} />
+              <p id="ros-cert-help" className="text-xs text-text-muted">
+                In a trusted WinBox session, check which certificate IP → Services → api-ssl uses.
+                Copy its fingerprint from System → Certificates. TOD checks it before login,
+                then remembers the public key.
+              </p>
+            </div>
+          ) : (
+            <p className="text-xs text-text-muted">
+              {form.tls_mode === 'auto' && 'TOD checks the configured certificate authority or remembers the router’s key on first contact. A changed key stops polling.'}
+              {form.tls_mode === 'insecure' && 'TLS encrypts the connection but skips certificate and public key checks.'}
+              {form.tls_mode === 'plain' && 'Plain API uses the API port and sends credentials without encryption.'}
+            </p>
+          )}
         </div>
 
         {!useProfile && (
           <>
-            <div className="space-y-1.5">
+            <div className="col-span-2 space-y-1.5">
               <Label htmlFor="ros-username">Username *</Label>
               <Input
                 id="ros-username"
@@ -546,7 +578,7 @@ function DeviceEntry({
         <div className="col-span-2 min-w-0">
           <SshKeySelect tenantId={tenantId} value={sshProfileId} onChange={setSshProfileId} />
         </div>
-      </div>
+      </fieldset>
 
       {statusBanner}
 
@@ -554,6 +586,7 @@ function DeviceEntry({
         <button
           type="button"
           onClick={() => setShowBulk(true)}
+          disabled={rosMutation.isPending}
           className="flex items-center gap-1.5 text-xs text-text-secondary hover:text-text-primary transition-colors"
         >
           <List className="h-3.5 w-3.5" />

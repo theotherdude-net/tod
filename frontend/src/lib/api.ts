@@ -383,6 +383,7 @@ export interface DeviceCreate {
   snmp_port?: number
   snmp_profile_id?: string
   tls_mode?: string
+  expected_certificate_sha256?: string
 }
 
 export interface DeviceUpdate {
