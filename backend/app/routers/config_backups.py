@@ -172,9 +172,8 @@ async def trigger_backup(
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except Exception as exc:
         logger.error(
-            "Manual backup failed for device %s tenant %s: %s",
+            "Manual backup failed for device %s (%s)",
             device_id,
-            tenant_id,
             type(exc).__name__,
         )
         raise HTTPException(
@@ -222,9 +221,8 @@ async def create_checkpoint(
         ) from exc
     except Exception as exc:
         logger.error(
-            "Checkpoint backup failed for device %s tenant %s: %s",
+            "Checkpoint backup failed for device %s (%s)",
             device_id,
-            tenant_id,
             type(exc).__name__,
         )
         raise HTTPException(
@@ -550,10 +548,8 @@ async def restore_config_endpoint(
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except Exception as exc:
         logger.error(
-            "Restore failed for device %s tenant %s commit %s: %s",
+            "Restore failed for device %s (%s)",
             device_id,
-            tenant_id,
-            body.commit_sha,
             type(exc).__name__,
         )
         raise HTTPException(
@@ -630,9 +626,8 @@ async def emergency_rollback(
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except Exception as exc:
         logger.error(
-            "Emergency rollback failed for device %s tenant %s: %s",
+            "Emergency rollback failed for device %s (%s)",
             device_id,
-            tenant_id,
             type(exc).__name__,
         )
         await _alert_unfinished(

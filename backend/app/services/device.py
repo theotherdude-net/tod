@@ -347,10 +347,7 @@ async def validate_routeros_connectivity(
 
     # Degraded: the poller did not answer. Fall back to the weaker TCP check
     # rather than making onboarding impossible during a poller outage.
-    logger.warning(
-        "Device probe unavailable for %s; falling back to a TCP reachability check",
-        ip_address,
-    )
+    logger.warning("Device probe unavailable. Checking TCP reachability only.")
     await _require_tcp_reachable(ip_address, api_port, api_ssl_port)
     return outcome
 
@@ -405,17 +402,9 @@ async def evaluate_bulk_routeros_device(
                     f"(checked without your credentials)."
                 )
             return BulkDeviceVerdict(rejection=reason, verified=False)
-        logger.warning(
-            "Device probe unavailable for %s during bulk import; "
-            "falling back to a TCP reachability check",
-            ip_address,
-        )
+        logger.warning("Device probe unavailable during bulk import. Checking TCP only.")
     else:
-        logger.warning(
-            "No usable credentials to probe %s during bulk import; "
-            "falling back to a TCP reachability check",
-            ip_address,
-        )
+        logger.warning("No usable credentials during bulk import. Checking TCP only.")
 
     if await _tcp_reachable(ip_address, api_ssl_port) or await _tcp_reachable(ip_address, api_port):
         return BulkDeviceVerdict(rejection=None, verified=False)
@@ -801,10 +790,7 @@ async def create_device(
             # No usable credentials (e.g. an unreadable credential profile).
             # Probing anonymously would fail the login and blame the user, so
             # fall back to the old reachability check instead.
-            logger.warning(
-                "No credentials available to probe %s; falling back to a TCP check",
-                data.ip_address,
-            )
+            logger.warning("No credentials available for the device probe. Checking TCP only.")
             await _require_tcp_reachable(data.ip_address, data.api_port, data.api_ssl_port)
         else:
             probe = await validate_routeros_connectivity(

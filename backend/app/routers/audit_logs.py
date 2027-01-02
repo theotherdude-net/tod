@@ -75,11 +75,10 @@ async def _decrypt_audit_details(
 
             decrypted_json = await decrypt_data_transit(encrypted_details, tenant_id)
             return json.loads(decrypted_json)
-        except Exception:
+        except Exception as exc:
             logger.warning(
-                "Failed to decrypt audit details for tenant %s, using plaintext fallback",
-                tenant_id,
-                exc_info=True,
+                "Failed to decrypt audit details (%s). Using the stored fallback.",
+                type(exc).__name__,
             )
             # Fall through to plaintext
     return plaintext_details if plaintext_details else {}

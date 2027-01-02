@@ -174,11 +174,7 @@ async def create_template(
     provided_names = {v.name for v in body.variables}
     unmatched = set(detected) - provided_names
     if unmatched:
-        logger.warning(
-            "Template '%s' has undeclared variables: %s",
-            body.name,
-            unmatched,
-        )
+        logger.warning("Template has %d undeclared variables", len(unmatched))
 
     # Create template
     template = ConfigTemplate(
